@@ -1,0 +1,7 @@
+# syn outputs
+syn
+out
+
+# python
+__pycache__
+.venv
