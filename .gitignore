@@ -1,7 +1,12 @@
 # syn outputs
 syn
 out
+build
+.cache
 
 # python
 __pycache__
 .venv
+
+# project
+setup_tools
