@@ -50,6 +50,8 @@ All modules operate from a common system clock, with the switch clock being an i
 
 ### Top Level Diagram
 
+![Switch Top Level RTL Diagram](diagrams/switch_top.drawio.png)
+
 *Figure 2: Switch Top Level*
 
 ### Switch Top Level
