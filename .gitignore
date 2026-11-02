@@ -10,3 +10,10 @@ __pycache__
 
 # project
 setup_tools
+setup_ececomp
+
+# syn lib
+synlib
+
+# fusesoc, run make for this
+fusesoc.conf
