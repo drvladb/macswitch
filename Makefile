@@ -33,9 +33,20 @@ setup_local: setup_tools fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
 	date > setup_local
 
+# cleaners
+clean:
+	rm -rf build
+
+veryclean: clean
+	rm -rf synlib .venv .cache fusesoc.conf 
+	# remove targets
+	rm -f setup_local setup_ececomp setup_tools
+
 help:
 	@echo "Mac Switch Makefile"
 	@echo "> setup_local: Setup for use on local machine"
 	@echo "> setup_ececomp: Setup for use on ececomp"
 	@echo "> setup_tools: Setup tools for running this project"
 	@echo "> list_cores: List cores"
+	@echo "> clean: Clean build related outputs"
+	@echo "> veryclean: Clean build related outputs AND project setup"
