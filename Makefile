@@ -42,11 +42,15 @@ veryclean: clean
 	# remove targets
 	rm -f setup_local setup_ececomp setup_tools
 
+gen_cores: setup_tools
+	.venv/bin/python3 scripts/gen_cores.py
+
 help:
 	@echo "Mac Switch Makefile"
 	@echo "> setup_local: Setup for use on local machine"
 	@echo "> setup_ececomp: Setup for use on ececomp"
 	@echo "> setup_tools: Setup tools for running this project"
 	@echo "> list_cores: List cores"
+	@echo "> gen_cores: Generate core files from cores.txt"
 	@echo "> clean: Clean build related outputs"
 	@echo "> veryclean: Clean build related outputs AND project setup"
