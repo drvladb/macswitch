@@ -99,7 +99,7 @@ We propose a “FIFO of FIFO” with flooding bitmap strategy as our memory. So 
 
 ## Resources
 
-- [IEEE 802.3 CFI presentation (page 7)](https://www.ieee802.org/3/cfi/1124_1/CFI_01_1124.pdf#page=7)
+- [IEEE 802.3 CFI presentation](https://www.ieee802.org/3/cfi/1124_1/CFI_01_1124.pdf)
 - [NSRC Layer 2 and VLANs lecture](https://nsrc.org/wrc/data/2010/15678359774b67528c8924a/lecture-02-wed-layer2-vlans.pdf)
-- [arXiv implementation reference (Section 6)](https://arxiv.org/html/2512.10318#S6)
+- [arXiv L2 Ethernet Switch VLSI Implementation](https://arxiv.org/html/2512.10318)
 - [cocotbext-eth](https://github.com/alexforencich/cocotbext-eth)
