@@ -41,6 +41,8 @@ veryclean: clean
 	rm -rf synlib .venv .cache fusesoc.conf 
 	# remove targets
 	rm -f setup_local setup_ececomp setup_tools
+	# remove the cores that are generated
+	find rtl -type d -name "core" -prune -exec rm -rf {} +
 
 gen_cores: setup_tools
 	.venv/bin/python3 scripts/gen_cores.py
