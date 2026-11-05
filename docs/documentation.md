@@ -37,6 +37,7 @@
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | rx_clk | Input | MII clock (2.5 or 25 MHz for MII) |
+| rx_tick | Input | |
 | rxd\[3:0\] | Input | 4 bit nibble from PHY |
 | rx_er | Input | Error signal from PHY |
 | rx_dv | Input | Active high signal indicating rxd data valid |
@@ -57,6 +58,7 @@
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | tx_clk | Input | MII clock (2.5 or 25 MHz for MII) |
+| tx_tick | Input | |
 | txd\[3:0\] | Output | |
 | tx_er | Output | |
 | tx_en | Output | |
