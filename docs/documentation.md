@@ -32,12 +32,13 @@
 
 #### RX Top Level
 
-#### RX Interface
+#### RX PHY Interface
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
-| rx_clk | Input | MII clock (2.5 or 25 MHz for MII) |
-| rx_tick | Input | |
+| clk | Input | Core clock used by the interface and rising-edge detector |
+| n_rst | Input | Async active low reset |
+| rx_clk | Input | MII clock, synchronous to clk|
 | rxd\[3:0\] | Input | 4 bit nibble from PHY |
 | rx_er | Input | Error signal from PHY |
 | rx_dv | Input | Active high signal indicating rxd data valid |
@@ -49,26 +50,32 @@
 
 #### RX MAC Controller
 
-#### RX CRC
-
 #### TX Top Level
 
-#### TX Interface
+#### TX PHY Interface
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
-| tx_clk | Input | MII clock (2.5 or 25 MHz for MII) |
-| tx_tick | Input | |
-| txd\[3:0\] | Output | |
-| tx_er | Output | |
+| clk | Input | Core clock used by the interface and rising-edge detector |
+| n_rst | Input | Async active low reset |
+| tx_clk | Input | MII clock, synchronous to clk|
 | tx_en | Output | |
 | tx_byte | Input | |
 | frame_active | Input | |
 
 #### TX MAC Controller
 
-#### TX CRC
-
 #### TX FIFO
+
+#### CRC
+
+#### Rising Edge Det
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| in | Input | Serial input |
+| det | Output | Registered active high signal for rising edge detected |
 
 ### References
