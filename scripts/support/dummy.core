@@ -28,7 +28,7 @@ JJJ
 
     synfiles:
         files:
-            - "scripts/syn_CCC.tcl"
+            - "tcl/syn_CCC.tcl"
         file_type: tclSource
         depend:
             - "AAA:BBB:synfiles"
@@ -98,4 +98,3 @@ targets:
         filesets:
             - synth
             - tb
-            
