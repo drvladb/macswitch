@@ -5,7 +5,7 @@ fi
 if [[ ! -d "./.venv" ]]; then
     echo "no venv, creating venv"
     python3 -m venv .venv
-fi 
+fi
 
 source .venv/bin/activate
 
@@ -18,6 +18,34 @@ if [[ ! -f ".venv/bin/fusesoc" ]]; then
     echo "fusesoc is not installed, installing"
     pip3 install fusesoc
 fi
+
+echo "==== (local) Verilator ===="
+
+which verilator
+while [ ! "$?" -eq 0 ]
+do
+    echo "verilator not installed. Install it using a method of your choice."
+    echo "Some options include: apt install verilator"
+    echo "                      pacman -S verilator"
+    echo "                      compile from source and add to path"
+    echo "Enter to continue (once installed): "
+    read
+    which verilator
+done
+
+# echo "==== (local) IVerilog ===="
+
+# which iverilog
+# while [ ! "$?" -eq 0 ]
+# do
+#     echo "icarus verilog not installed. Install it using a method of your choice."
+#     echo "Some options include: apt install iverilog"
+#     echo "                      pacman -S iverilog"
+#     echo "                      compile from source and add to path"
+#     echo "Enter to continue (once installed): "
+#     read
+#     which iverilog
+# done
 
 echo "fusesoc version"
 fusesoc --version
