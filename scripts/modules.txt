@@ -1,0 +1,9 @@
+# core specification file
+# path in rtl (eg ./rtl/common becomes common), top level name (CCC), core version (DDD), description (EEE),
+# extra syn deps (; separated, none if none), extra tb deps (; sep, none if none), core patch name (none if doesn't have one), tcl patch name
+# comma = delim only, not to be used in body
+# ex:
+# common,test,1.0.0,CRC Checker,aaa:bbb:ccc;ddd:eee:fff,ggg:hhh:iii;jjj:kkk:lll,none,none
+
+# common (crc)
+common,crc,1.0.0,CRC Checker,none,none,none,none

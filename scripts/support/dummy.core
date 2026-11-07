@@ -1,0 +1,101 @@
+CAPI=2:
+name: "AAA:BBB:CCC:DDD"
+description: "EEE"
+
+filesets:
+    rtl:
+        files:
+            - "source/CCC.sv"
+            # Add more design files here, lower-level modules first:
+            # - "source/submodule.sv"
+        file_type: systemVerilogSource
+
+    synth:
+        depend:
+            - "FFF"
+            - "AAA:BBB:CCC_syn"
+III
+
+    tb:
+        files:
+            - "testbench/tb_CCC.sv"
+            - "waves/CCC.do": { file_type: user }
+            - "waves/CCC.gtkw": { file_type: user }
+        file_type: systemVerilogSource
+        depend:
+            - "AAA:BBB:questafiles"
+JJJ
+
+    synfiles:
+        files:
+            - "scripts/syn_CCC.tcl"
+        file_type: tclSource
+        depend:
+            - "AAA:BBB:synfiles"
+
+targets:
+    default: &default
+        filesets:
+            - rtl
+        toplevel: CCC
+
+    sim: &sim
+        <<: *default
+        default_tool: verilator
+        filesets_append:
+            - tb
+        toplevel: tb_CCC
+        tools:
+            modelsim:
+                vsim_options:
+                    - -vopt
+                    - -voptargs='+acc'
+                    - -t ps
+                    - -do "source waves.tcl ; load_wave waves/CCC.do"
+                    - -onfinish stop
+                    - -do "set PrefSource(OpenOnFinish) 0 ; set PrefMain(LinePrefix) \"\" ; set PrefMain(colorizeTranscript) 1"
+                    - -coverage
+                vlog_options:
+                    - +cover
+            verilator:
+                verilator_options:
+                    - --cc
+                    - --trace
+                    - --main
+                    - --timing
+                    - --coverage
+                make_options:
+                    - -j
+
+    lint:
+        <<: *default
+        default_tool: verilator
+        filesets_append:
+            - tb
+        tools:
+            verilator:
+                mode: lint-only
+                verilator_options:
+                    - --timing
+                    - -Wall
+
+    syn:
+        <<: *default
+        filesets_append:
+            - synfiles
+        default_tool: design_compiler
+        toplevel: CCC
+        tools:
+            design_compiler:
+                script_dir: "src/AAA_BBB_synfiles_0"
+                dc_script: "synth.tcl"
+                report_dir: "reports"
+                target_library: "GGG"
+                libs: "GGG HHH"
+
+    syn_sim:
+        <<: *sim
+        filesets:
+            - synth
+            - tb
+            
