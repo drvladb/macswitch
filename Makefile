@@ -10,7 +10,7 @@ setup_tools:
 
 
 list_cores: setup_tools
-	@$(fusesoc) list-cores
+	@$(FUSESOC) list-cores
 
 fusesoc.conf:
 	@echo "[main]" > fusesoc.conf
