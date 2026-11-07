@@ -1,4 +1,8 @@
-fusesoc := ./.venv/bin/fusesoc
+FUSESOC := ./.venv/bin/fusesoc
+BUILD_DIR := ./build
+ORG := hsve
+PROJECT := macswitch
+
 
 setup_tools:
 	bash scripts/setuptools.sh
@@ -13,8 +17,14 @@ fusesoc.conf:
 	@echo "build_root = ./build" >> fusesoc.conf
 	@echo "cache_root = ./.cache" >> fusesoc.conf
 	@echo "" >> fusesoc.conf
+	@echo "# actual library (do not use --cores-root, it it will double count everything)" >> fusesoc.conf
 	@echo "[library.macswitch]" >> fusesoc.conf
 	@echo "location = ./rtl" >> fusesoc.conf
+	@echo "sync-type = local" >> fusesoc.conf
+	@echo "" >> fusesoc.conf
+	@echo "# support stuff" >> fusesoc.conf
+	@echo "[library.support]" >> fusesoc.conf
+	@echo "location = ./scripts/support" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
 	@echo "" >> fusesoc.conf
 
@@ -23,6 +33,7 @@ setup_ececomp: fusesoc.conf setup_tools gen_support
 	@echo "[library.ece337:tech:AMI_05_LIB]" >> fusesoc.conf
 	@echo "location = /home/ecegrid/a/ece337/summer24-refactor/tech/ami05" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
+	@mkdir -p build
 	date > setup_ececomp
 
 setup_local: setup_tools fusesoc.conf gen_support
@@ -31,6 +42,7 @@ setup_local: setup_tools fusesoc.conf gen_support
 	@echo "[library.ece337:tech:AMI_05_LIB]" >> fusesoc.conf
 	@echo "location = ./synlib" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
+	@mkdir -p build
 	date > setup_local
 
 # cleaners
@@ -38,18 +50,25 @@ clean:
 	rm -rf build
 
 veryclean: clean
-	rm -rf synlib .venv .cache fusesoc.conf 
+	rm -rf synlib .venv .cache fusesoc.conf build
 	# remove targets
 	rm -f setup_local setup_ececomp setup_tools
 	# remove the cores that are generated
-	find rtl -type d -name "core" -prune -exec rm -rf {} +
+	find rtl -type f -name "*.core" -delete
 
 # should be able to run multiple times and not interfere (by overwrite)
 gen_support: setup_tools
 	.venv/bin/python3 scripts/gen_support.py
 
+
+# picks up core locations thorugh fusesoc.conf
+lint_%:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target lint --tool verilator $(ORG):$(PROJECT):$*
+
 help:
 	@echo "Mac Switch Makefile"
+	@echo ""
+	@echo "Project Management:"
 	@echo "> setup_local: Setup for use on local machine"
 	@echo "> setup_ececomp: Setup for use on ececomp"
 	@echo "> setup_tools: Setup tools for running this project"
@@ -57,3 +76,9 @@ help:
 	@echo "> gen_support: Generate core files from cores.txt"
 	@echo "> clean: Clean build related outputs"
 	@echo "> veryclean: Clean build related outputs AND project setup"
+	@echo ""
+	@echo "Build & Sim:"
+	@echo "> syn_<module>: (NOT IMPLEMENTED) synthesize module"
+	@echo "> lint_<module>: Lint source sv using verilator"
+	@echo "> vsim_<module>_src: Simulate source sv using verilator"
+	@echo "> qsim_<module>_src: (NOT IMPLEMENTED) Simulate source sv using questa"
