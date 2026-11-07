@@ -65,6 +65,9 @@ gen_support: setup_tools
 lint_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target lint --tool verilator $(ORG):$(PROJECT):$*
 
+vsim_%:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool verilator $(ORG):$(PROJECT):$*
+
 help:
 	@echo "Mac Switch Makefile"
 	@echo ""
