@@ -29,3 +29,4 @@ tooling
 
 # fusesoc configuration, run make for this
 ./fusesoc.conf
+fusesoc.conf
