@@ -30,7 +30,32 @@
 
 #### Memory
 
+#### MAC LUT
+
 #### RX Top Level
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| rx_clk | Input | MII clock, synchronous to clk|
+| rxd\[3:0\] | Input | 4 bit nibble from PHY |
+| rx_er | Input | Error signal from PHY |
+| rx_dv | Input | Active high signal indicating rxd data valid |
+| w_addr\[FRAME_LEN-1:0\] | Output | Word offset within a frame for write transaction |
+| w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
+| w_frame\[FRAME_NUM-1:0\] | Output | Frame number to write to |
+| write | Output | Active high pulse indicating valid write transaction |
+| alloc | Output | Allocate free frame |
+| alloc_frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame number |
+| alloc_done | Input | Allocation complete, does not guarantee success |
+| alloc_er | Input | Allocation failed, valid when alloc_done is high |
+| frame_done | Output | Frame validation complete, does not guarantee success |
+| frame_er | Output | Frame validation failed, valid when frame_done is high |
+| frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame index |
+| frame_len\[FRAME_LEN-1:0\] | Output | Frame length excluding preamble, SFD, and FCS |
+| src_mac\[47:0\] | Output | Metadata for MAC learning |
+| dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
 
 #### RX PHY Interface
 
@@ -61,8 +86,8 @@
 | phy_er | Input | Latched rx_er to indicate PHY errors |
 | w_addr\[FRAME_LEN-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
-| write | Output | Active high pulse indicating valid write transaction |
 | w_frame\[FRAME_NUM-1:0\] | Output | Frame number to write to |
+| write | Output | Active high pulse indicating valid write transaction |
 | alloc | Output | Allocate free frame |
 | alloc_frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame number |
 | alloc_done | Input | Allocation complete, does not guarantee success |
@@ -73,7 +98,7 @@
 | frame_len\[FRAME_LEN-1:0\] | Output | Frame length excluding preamble, SFD, and FCS |
 | src_mac\[47:0\] | Output | Metadata for MAC learning |
 | dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
-| crc_o\[31:0\] | Input | Current CRC output |
+| crc_i\[31:0\] | Input | Current CRC output |
 | crc_init | Output | Initialize CRC for new frame |
 | crc_en | Output | Enable CRC calculation |
 
@@ -115,3 +140,5 @@
 | det | Output | Registered active high signal for rising edge detected |
 
 ### References
+
+![Ethernet frame Wikipedia](https://en.wikipedia.org/wiki/Ethernet_frame)
