@@ -12,7 +12,7 @@ module rx_phy_interface (
     output logic phy_er
 );
 
-    typedef enum logic [$clog2(4)-1:0] {
+    typedef enum logic [1:0] {
         IDLE,
         SFD, // Search for SFD bytes
         RX_LOW, // Save rxd into lower 4 bits
@@ -24,7 +24,7 @@ module rx_phy_interface (
     logic byte_valid_n, frame_start_n, frame_end_n, phy_er_n;
     logic rx_tick;
    
-    // Combinational enable signal rx_tick
+    // Registered enable signal rx_tick
     rising_edge_det edge_det (.clk(clk), .n_rst(n_rst), .in(rx_clk), .det(rx_tick));
 
     always_ff @(posedge clk or negedge n_rst) begin
@@ -85,6 +85,7 @@ module rx_phy_interface (
     end
 
     always_comb begin // Latch rx_er to phy_er and reset on IDLE
+        phy_er_n = phy_er;
         if (rx_tick && rx_dv) begin
             if (state == IDLE) phy_er_n = rx_er;
             else phy_er_n = phy_er | rx_er;
