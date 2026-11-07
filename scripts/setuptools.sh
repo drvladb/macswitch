@@ -1,3 +1,5 @@
+SURFER_URL="https://gitlab.com/api/v4/projects/42073614/jobs/artifacts/main/raw/surfer_linux.zip?job=linux_build"
+
 if [[ "$(hostname)" == "ececomp4.ecn.purdue.edu" ]]; then
     echo "(!!) On ececomp"
 fi
@@ -32,6 +34,19 @@ do
     read
     which verilator
 done
+
+echo "==== (local) Surfer (waveform viewer) ===="
+if [[ ! -d ./tooling/surfer ]]; then
+    read -p "Do you want surfer (a modern waveform viewer), yes to install: " install_surfer
+    if [[ "$install_surfer" == "yes" ]]; then
+        mkdir -p ./tooling/surfer
+        cd ./tooling/surfer
+        curl -o surfer_linux.zip $SURFER_URL
+        unzip surfer_linux.zip
+        # surfer is not at ./tooling/surfer/surfer
+        cd ../..
+    fi
+fi
 
 # echo "==== (local) IVerilog ===="
 
