@@ -18,14 +18,14 @@ fusesoc.conf:
 	@echo "sync-type = local" >> fusesoc.conf
 	@echo "" >> fusesoc.conf
 
-setup_ececomp: fusesoc.conf setup_tools
+setup_ececomp: fusesoc.conf setup_tools gen_support
 	@echo "" >> fusesoc.conf
 	@echo "[library.ece337:tech:AMI_05_LIB]" >> fusesoc.conf
 	@echo "location = /home/ecegrid/a/ece337/summer24-refactor/tech/ami05" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
 	date > setup_ececomp
 
-setup_local: setup_tools fusesoc.conf
+setup_local: setup_tools fusesoc.conf gen_support
 	./scripts/setuplocalsyn.sh
 	@echo "" >> fusesoc.conf
 	@echo "[library.ece337:tech:AMI_05_LIB]" >> fusesoc.conf
@@ -44,8 +44,9 @@ veryclean: clean
 	# remove the cores that are generated
 	find rtl -type d -name "core" -prune -exec rm -rf {} +
 
-gen_cores: setup_tools
-	.venv/bin/python3 scripts/gen_cores.py
+# should be able to run multiple times and not interfere (by overwrite)
+gen_support: setup_tools
+	.venv/bin/python3 scripts/gen_support.py
 
 help:
 	@echo "Mac Switch Makefile"
@@ -53,6 +54,6 @@ help:
 	@echo "> setup_ececomp: Setup for use on ececomp"
 	@echo "> setup_tools: Setup tools for running this project"
 	@echo "> list_cores: List cores"
-	@echo "> gen_cores: Generate core files from cores.txt"
+	@echo "> gen_support: Generate core files from cores.txt"
 	@echo "> clean: Clean build related outputs"
 	@echo "> veryclean: Clean build related outputs AND project setup"
