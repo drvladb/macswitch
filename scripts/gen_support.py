@@ -1,10 +1,9 @@
-import pathlib
 import os
-import shutil
+import re
 import socket
+
 # dict of core patch functions (str -> str)
 from support_patches import core_patches, tcl_patches
-import re
 
 # helpers
 on_ececomp = "ececomp" in socket.gethostname()
@@ -28,9 +27,9 @@ def create_core(rtldir: str, top_level_name: str, version: str, description: str
     syn_dep_str = "\n".join([f"\t\t\t- \"{dep}\"" for dep in srcdeps.split(";")]) if not srcdeps == "none" else ""
     tb_dep_str = "\n".join([f"\t\t\t- \"{dep}\"" for dep in tbdeps.split(";")]) if not tbdeps == "none" else ""
     # do find and replace
-    rep = {"AAA": vendor, "BBB": library, "CCC": top_level_name, "DDD": version, "EEE": description, 
+    rep = {"AAA": vendor, "BBB": library, "CCC": top_level_name, "DDD": version, "EEE": description,
            "FFF": tech_lib_core, "GGG": standard_cell_db, "HHH": extra_libs, "III": syn_dep_str, "JJJ": tb_dep_str} # define desired replacements here
-    rep = dict((re.escape(k), v) for k, v in rep.items()) 
+    rep = dict((re.escape(k), v) for k, v in rep.items())
     pattern = re.compile("|".join(rep.keys()))
     coretext = pattern.sub(lambda m: rep[re.escape(m.group(0))], coretext)
 
@@ -60,11 +59,25 @@ def create_tcl_script(rtldir: str, top_level_name: str, syn_patch: str):
 
     # run patches and write file
     tcl_script = tcl_patches[syn_patch](tcl_script)
-    
+
     f = open(os.path.join(scripts_folder_loc, f"syn_{top_level_name}.tcl"), "w")
     f.write(tcl_script)
     f.close()
 
+
+def create_wave_files(rtldir: str, top_level_name: str):
+    # wave folder
+    scripts_folder_loc = os.path.join("./rtl", rtldir, "waves")
+    # make sure dir exists
+    if not os.path.exists(scripts_folder_loc):
+        os.mkdir(scripts_folder_loc)
+
+    # just touch files
+    f = open(os.path.join(scripts_folder_loc, f"{top_level_name}.do"), "a")  # questa waves
+    f.close()
+
+    f = open(os.path.join(scripts_folder_loc, f"{top_level_name}.gtkw"), "a")  # gtkw
+    f.close()
 
 
 # defaults
@@ -94,3 +107,6 @@ for core in cores:
     rtldir, top_level_name, version, description, srcdep, tbdep, core_patch, tcl_script_patch = core.strip().split(",")
     create_core(rtldir, top_level_name, version, description, srcdep, tbdep, core_patch)
     create_tcl_script(rtldir, top_level_name, tcl_script_patch)
+
+    # creaete the trackable files (only if they don't exist, don't overwrite)
+    create_wave_files(rtldir, top_level_name)
