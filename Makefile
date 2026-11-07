@@ -37,7 +37,7 @@ setup_ececomp: fusesoc.conf setup_tools gen_support
 	date > setup_ececomp
 
 setup_local: setup_tools fusesoc.conf gen_support
-	./scripts/setuplocalsyn.sh
+	bash ./scripts/setuplocalsyn.sh
 	@echo "" >> fusesoc.conf
 	@echo "[library.ece337:tech:AMI_05_LIB]" >> fusesoc.conf
 	@echo "location = ./synlib" >> fusesoc.conf
