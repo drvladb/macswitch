@@ -12,14 +12,11 @@ on_ececomp = "ececomp" in socket.gethostname()
 
 def create_core(rtldir: str, top_level_name: str, version: str, description: str, srcdeps: str, tbdeps: str, patch: str):
     # core location
-    core_folder_loc = os.path.join("./rtl", rtldir, "core")
-    # make sure dir exists
-    if not os.path.exists(core_folder_loc):
-        os.mkdir(core_folder_loc)
+    core_folder_loc = os.path.join("./rtl", rtldir)
+    # IMPORTANT: cores must go in the root of the dir (will trigger warning otherwise)
 
     # copy dummy core
-    # shutil.copy("./scripts/support/dummy.core", os.path.join(core_folder_loc, f"{top_level_name}.core"))
-    f = open("./scripts/support/dummy.core", "r")
+    f = open("./scripts/dummy/dummy.core", "r")
     coretext = f.read()
     f.close()
 
@@ -44,8 +41,8 @@ def create_core(rtldir: str, top_level_name: str, version: str, description: str
 # create tcl syn scripts
 # TODO: separate between local yosys and/or remote tcl
 def create_tcl_script(rtldir: str, top_level_name: str, syn_patch: str):
-    if not on_ececomp:
-        print("doing this is stupid right now")
+    # if not on_ececomp:
+        # print("doing this is stupid right now")
 
     # script folder location
     scripts_folder_loc = os.path.join("./rtl", rtldir, "tcl")
@@ -53,7 +50,7 @@ def create_tcl_script(rtldir: str, top_level_name: str, syn_patch: str):
     if not os.path.exists(scripts_folder_loc):
         os.mkdir(scripts_folder_loc)
 
-    f = open("./scripts/support/dummy.tcl", "r")
+    f = open("./scripts/dummy/dummy.tcl", "r")
     tcl_script = f.read()
     f.close()
 
@@ -90,7 +87,7 @@ extra_libs = "dw_foundation.sldb" # HHH
 # file values
 # path in rtl (eg ./rtl/common becomes common), top level name (CCC), core version (DDD), description (EEE),
 # extra syn deps (; separated, none if none), extra tb deps (; sep, none if none), core patch name (none if doesn't have one), tcl patch name
-if not os.path.isfile("./scripts/support/dummy.core"):
+if not os.path.isfile("./scripts/dummy/dummy.core"):
     print("== Run this the root of the project ==")
     exit(1)
 

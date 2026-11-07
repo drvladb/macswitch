@@ -5,9 +5,7 @@ description: "EEE"
 filesets:
     rtl:
         files:
-            - "source/CCC.sv"
-            # Add more design files here, lower-level modules first:
-            # - "source/submodule.sv"
+            - "src/CCC.sv"
         file_type: systemVerilogSource
 
     synth:
@@ -18,7 +16,7 @@ III
 
     tb:
         files:
-            - "testbench/tb_CCC.sv"
+            - "tb/tb_CCC.sv"
             - "waves/CCC.do": { file_type: user }
             - "waves/CCC.gtkw": { file_type: user }
         file_type: systemVerilogSource
