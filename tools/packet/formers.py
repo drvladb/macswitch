@@ -1,5 +1,4 @@
 import random
-from socket import PACKET_OTHERHOST
 import zlib
 
 
