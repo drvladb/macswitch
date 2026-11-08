@@ -21,6 +21,7 @@
 ## Appendix
 
 ### Parameters
+
 Top level paramters for synthesis-time design parametrization
 
 | Parameter Name | Bounds | Description |
@@ -28,7 +29,6 @@ Top level paramters for synthesis-time design parametrization
 | MEM_FRAMES | `[4, 32]`, default `16` | Number of frame SRAMs to generate |
 | FRAME_SIZE | `1516, 9000`, default `1516` | The maximum size of any given frame |
 | PORT_NO | `[3, 16]`, default `4` | The number of full-duplex ports to be spawned in the final design, normally dicates `[n]` |
-||||
 | FRAME_NUM | `$clog2(MEM_FRAMES) == 4` | Width of the frame number bus|
 | FRAME_LEN | `$clog2(FRAME_SIZE) == 11` | Maximum size of the portion of a frame that needs to be stored |
 
@@ -38,6 +38,7 @@ Top level paramters for synthesis-time design parametrization
 ### Module Defintions
 
 #### Switch Top Level
+
 > [!NOTE] 
 >  `[n] a [b:0]` signifies a signal `a`, which is an unpacked array size `n` with a width of `b+1` (`[b:0]`), for an effective size of `a * b`.
 
@@ -45,14 +46,14 @@ Top level paramters for synthesis-time design parametrization
 | --------- | --------- | ----------- |
 | clk | Input | Core Clock |
 | n_rst | Input | Async active low reset |
-| [PORT_NO] rx_clk | Input | [RX] A clock input from every port MII for RX |
-| [PORT_NO] rxd [3:0] | Input | [RX] Recieved frame data, packet msb = lsb (rcv order) |
-| [PORT_NO] rx_er | Input | [RX] Recieving packet invalidation requests |
-| [PORT_NO] rx_dv | Input | [RX] Recieving packet data valid |
-| [PORT_NO] tx_clk | Input | [TX] A clock input per port MII for TX (eg when the PHY expects data) |
-| [PORT_NO] txd [3:0] | Output | [TX] Data to send as part of the packet |
-| [PORT_NO] rx_er | Output | [TX] PHY purposeful invalidation signal |
-| [PORT_NO] tx_en | Output | [TX] Start TX transaction |
+| \[PORT_NO\] rx_clk | Input | \[RX\] A clock input from every port MII for RX |
+| \[PORT_NO\] rxd \[3:0\] | Input | \[RX\] Recieved frame data, packet msb = lsb (rcv order) |
+| \[PORT_NO\] rx_er | Input | \[RX\] Recieving packet invalidation requests |
+| \[PORT_NO\] rx_dv | Input | \[RX\] Recieving packet data valid |
+| \[PORT_NO\] tx_clk | Input | \[TX\] A clock input per port MII for TX (eg when the PHY expects data) |
+| \[PORT_NO\] txd \[3:0\] | Output | \[TX\] Data to send as part of the packet |
+| \[PORT_NO\] rx_er | Output | \[TX\] PHY purposeful invalidation signal |
+| \[PORT_NO\] tx_en | Output | \[TX\] Start TX transaction |
 
 > [!NOTE]
 > RX and TX and be defined as interfaces and modports, which would simplify this table substantially
@@ -61,29 +62,31 @@ Top level paramters for synthesis-time design parametrization
 > SRAMs will be binded into the top level using `bind`, thus they do not have any top level signals
 
 #### Router Top Level (`core_top`)
+
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
 | RX Controls | | |
-| [PORT_NO] alloc_frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame number |
-| [PORT_NO] alloc_done | Output | Allocation complete, does not guarantee success |
-| [PORT_NO] alloc_er | Output | Allocation failed, valid when alloc_done is high |
-| [PORT_NO] frame_done | Input | Frame validation complete, does not guarantee success |
-| [PORT_NO] frame_er | Input | Frame validation failed, valid when frame_done is high |
-| [PORT_NO] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
-| [PORT_NO] frame_len\[FRAME_LEN-1:0\] | Input | Frame length excluding preamble and SFD, when frame is done |
-| [PORT_NO] src_mac\[47:0\] | Input | Metadata for MAC learning |
-| [PORT_NO] dst_mac\[47:0\] | Input | Metadata for MAC LUT and router |
+| \[PORT_NO\] alloc_frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame number |
+| \[PORT_NO\] alloc_done | Output | Allocation complete, does not guarantee success |
+| \[PORT_NO\] alloc_er | Output | Allocation failed, valid when alloc_done is high |
+| \[PORT_NO\] frame_done | Input | Frame validation complete, does not guarantee success |
+| \[PORT_NO\] frame_er | Input | Frame validation failed, valid when frame_done is high |
+| \[PORT_NO\] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
+| \[PORT_NO\] frame_len\[FRAME_LEN-1:0\] | Input | Frame length excluding preamble and SFD, when frame is done |
+| \[PORT_NO\] src_mac\[47:0\] | Input | Metadata for MAC learning |
+| \[PORT_NO\] dst_mac\[47:0\] | Input | Metadata for MAC LUT and router |
 | TX Controls | | |
-| [PORT_NO] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
-| [PORT_NO] tx_done | Input | Frame tx complete (everything handed off to phy) |
-| [PORT_NO] fifo_full | Input | The TX's send fifo is full, and it can not take any more reqs, this should not happen |
-| [PORT_NO] write_fifo | Ouput | Write to TX's fifo |
-| [PORT_NO] write_frame_len\[FRAME_LEN-1:0\] | Output | Frame length in memory, excluding preamble and SFD |
-| [PORT_NO] frame_num\[FRAME_NUM-1:0\] | Input | Frame index to read frame from |
+| \[PORT_NO\] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
+| \[PORT_NO\] tx_done | Input | Frame tx complete (everything handed off to phy) |
+| \[PORT_NO\] fifo_full | Input | The TX's send fifo is full, and it can not take any more reqs, this should not happen |
+| \[PORT_NO\] write_fifo | Ouput | Write to TX's fifo |
+| \[PORT_NO\] write_frame_len\[FRAME_LEN-1:0\] | Output | Frame length in memory, excluding preamble and SFD |
+| \[PORT_NO\] frame_num\[FRAME_NUM-1:0\] | Input | Frame index to read frame from |
 
 #### Arbiter
+
 Does memory access on behalf of the ports.
 
 For now, ports should should `read` or `write` high for one MII clock period, and data will be valid for on MII clock period after the end of the previous clock.
@@ -96,22 +99,23 @@ TODO: wavedrom?
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
-| [MEM_FRAMES] read | Output | SRAM read request |
-| [MEM_FRAMES] write | Output | SRAM write request |
-| [MEM_FRAMES] data_i[31:0] | Output | SRAM write to data |
-| [MEM_FRAMES] data_o[31:0] | Input | SRAM read from data |
+| \[MEM_FRAMES\] read | Output | SRAM read request |
+| \[MEM_FRAMES\] write | Output | SRAM write request |
+| \[MEM_FRAMES\] data_i\[31:0\] | Output | SRAM write to data |
+| \[MEM_FRAMES\] data_o\[31:0\] | Input | SRAM read from data |
 | RX Writes| |
-| [PORT_NO] w_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for write transaction |
-| [PORT_NO] w_data\[31:0\] | Input | 32 bit data assembled from 4 rx_bytes |
-| [PORT_NO] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to write to |
-| [PORT_NO] write | Input | Active high pulse indicating valid write transaction |
+| \[PORT_NO\] w_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for write transaction |
+| \[PORT_NO\] w_data\[31:0\] | Input | 32 bit data assembled from 4 rx_bytes |
+| \[PORT_NO\] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to write to |
+| \[PORT_NO\] write | Input | Active high pulse indicating valid write transaction |
 | RX Reads | |
-| [PORT_NO] r_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for read |
-| [PORT_NO] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to read from |
-| [PORT_NO] read | Input | Active high pulse indicating valid read transaction |
-| [PORT_NO] w_data\[31:0\] | Input | 32 bit data from memory |
+| \[PORT_NO\] r_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for read |
+| \[PORT_NO\] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to read from |
+| \[PORT_NO\] read | Input | Active high pulse indicating valid read transaction |
+| \[PORT_NO\] w_data\[31:0\] | Input | 32 bit data from memory |
 
 #### Memory
+
 "Fake" single-port SRAM simulator (equivalent to FFRAM). A word is 32 bits, or 4 bytes.
 
 It is predicted that single ported memory should be good enough for our timing constraints.
@@ -126,8 +130,8 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | n_rst | Input | Async active low reset |
 | read | Input | Read request |
 | write | Input | Write request |
-| data_i[31:0] | Input | Write (input) data |
-| data_o[31:0] | Output | Read (output) data |
+| data_i\[31:0\] | Input | Write (input) data |
+| data_o\[31:0\] | Output | Read (output) data |
 
 #### MAC LUT
 
@@ -141,9 +145,9 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | rxd\[3:0\] | Input | 4 bit nibble from PHY |
 | rx_er | Input | Error signal from PHY |
 | rx_dv | Input | Active high signal indicating rxd data valid |
+| w_frame\[FRAME_NUM-1:0\] | Output | Frame number to write to |
 | w_addr\[FRAME_LEN-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
-| w_frame\[FRAME_NUM-1:0\] | Output | Frame number to write to |
 | write | Output | Active high pulse indicating valid write transaction |
 | alloc | Output | Allocate free frame |
 | alloc_frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame number |
@@ -183,9 +187,9 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | frame_start | Input | Indicates SFD detected for new frame |
 | frame_end | Input | Indicates end of frame when rx_dv goes low |
 | phy_er | Input | Latched rx_er to indicate PHY errors |
+| w_frame\[FRAME_NUM-1:0\] | Output | Frame number to write to |
 | w_addr\[FRAME_LEN-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
-| w_frame\[FRAME_NUM-1:0\] | Output | Frame number to write to |
 | write | Output | Active high pulse indicating valid write transaction |
 | alloc | Output | Allocate free frame |
 | alloc_frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame number |
