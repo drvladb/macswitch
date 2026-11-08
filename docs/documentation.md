@@ -227,9 +227,11 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | clk | Input | Core clock used by the interface and rising-edge detector |
 | n_rst | Input | Async active low reset |
 | tx_clk | Input | MII clock, synchronous to clk|
-| tx_en | Output | |
-| tx_byte | Input | |
+| tx_byte\[7:0\] | Input | |
 | frame_active | Input | |
+| txd\[3:0\] | Output | 4 bit nibble to PHY |
+| tx_er | Output | |
+| tx_en | Output | |
 
 #### TX MAC Controller
 
