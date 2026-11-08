@@ -89,7 +89,7 @@ Top level paramters for synthesis-time design parametrization
 
 Does memory access on behalf of the ports.
 
-For now, ports should should `read` or `write` high for one MII clock period, and data will be valid for on MII clock period after the end of the previous clock.
+For now, ports should should `read` or `write` high for one core clock period, and data will be valid for on MII clock period after the end of the previous clock.
 
 Eventually, the plan is to switch a one core clock read and write, with ack, and the same guarantees.
 
@@ -103,12 +103,12 @@ TODO: wavedrom?
 | \[MEM_FRAMES\] write | Output | SRAM write request |
 | \[MEM_FRAMES\] data_i\[31:0\] | Output | SRAM write to data |
 | \[MEM_FRAMES\] data_o\[31:0\] | Input | SRAM read from data |
-| RX Writes| |
+| RX Writes| | |
 | \[PORT_NO\] w_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for write transaction |
 | \[PORT_NO\] w_data\[31:0\] | Input | 32 bit data assembled from 4 rx_bytes |
 | \[PORT_NO\] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to write to |
 | \[PORT_NO\] write | Input | Active high pulse indicating valid write transaction |
-| RX Reads | |
+| RX Reads | | |
 | \[PORT_NO\] r_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for read |
 | \[PORT_NO\] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to read from |
 | \[PORT_NO\] read | Input | Active high pulse indicating valid read transaction |
@@ -134,6 +134,19 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | data_o\[31:0\] | Output | Read (output) data |
 
 #### MAC LUT
+
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low rest |
+| req_valid | Input | Valid MAC table request for learning and searching from RX |
+| src_port\[PORT_NO-1:0\] | Input | Source port number to be learned/updated |
+| src_mac\[47:0\] | Input | Source MAC address to be learned/updated |
+| dst_mac\[47:0\] | Input | Destination MAC address to be searched in MAC table for port number |
+| req_done | Output | MAC table request done |
+| dst_hit | Output | Successful MAC table hit for `dst_mac` |
+| dst_port\[PORT_NO-1:0\] | Output | Destination port number |
 
 #### RX Top Level
 
