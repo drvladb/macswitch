@@ -44,6 +44,7 @@ Top level paramters for synthesis-time design parametrization
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core Clock |
+| n_rst | Input | Async active low reset |
 | [PORT_NO] rx_clk | Input | [RX] A clock input from every port MII for RX |
 | [PORT_NO] rxd [3:0] | Input | [RX] Recieved frame data, packet msb = lsb (rcv order) |
 | [PORT_NO] rx_er | Input | [RX] Recieving packet invalidation requests |
@@ -59,11 +60,57 @@ Top level paramters for synthesis-time design parametrization
 > [!NOTE]
 > SRAMs will be binded into the top level using `bind`, thus they do not have any top level signals
 
-#### Router
+#### Router (`core_top`)
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
 
 #### Arbiter
+Does memory access on behalf of the ports.
+
+For now, ports should should `read` or `write` high for one MII clock period, and data will be valid for on MII clock period after the end of the previous clock.
+
+Eventually, the plan is to switch a one core clock read and write, with ack, and the same guarantees.
+
+TODO: wavedrom?
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| [MEM_FRAMES] read | Output | SRAM read request |
+| [MEM_FRAMES] write | Output | SRAM write request |
+| [MEM_FRAMES] data_i[31:0] | Output | SRAM write to data |
+| [MEM_FRAMES] data_o[31:0] | Input | SRAM read from data |
+| RX Writes| |
+| [PORT_NO] w_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for write transaction |
+| [PORT_NO] w_data\[31:0\] | Input | 32 bit data assembled from 4 rx_bytes |
+| [PORT_NO] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to write to |
+| [PORT_NO] write | Input | Active high pulse indicating valid write transaction |
+| RX Reads | |
+| [PORT_NO] r_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for read |
+| [PORT_NO] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to read from |
+| [PORT_NO] read | Input | Active high pulse indicating valid read transaction |
+| [PORT_NO] w_data\[31:0\] | Input | 32 bit data from memory |
 
 #### Memory
+"Fake" single-port SRAM simulator (equivalent to FFRAM). A word is 32 bits, or 4 bytes.
+
+It is predicted that single ported memory should be good enough for our timing constraints.
+
+This design may be expanded to enable simultanious read and write (by using 2 addr lines).
+
+<!--Read and write requests can be done at the same time, provided they are not to the same address. If they are to the same address, RAW will NOT be handled (read will get stale value). In practice, this should not happen.-->
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| read | Input | Read request |
+| write | Input | Write request |
+| data_i[31:0] | Input | Write (input) data |
+| data_o[31:0] | Output | Read (output) data |
 
 #### MAC LUT
 
