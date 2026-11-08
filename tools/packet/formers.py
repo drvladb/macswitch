@@ -1,8 +1,10 @@
 import random
+from socket import PACKET_OTHERHOST
 import zlib
 
+
 def create_fcs(data: bytes) -> bytes:
-    zlib.crc32(data).to_bytes(4, 'little')
+    return zlib.crc32(data).to_bytes(4, 'little')
 
 # dest and src mac should be in the AA:BB:CC:DD:EE:FF format
 def data2frame(dest_mac: str, src_mac: str, data: bytes, variable_preamble: bool = False, preamble_ct: int = -1) -> bytes:
@@ -22,7 +24,7 @@ def data2frame(dest_mac: str, src_mac: str, data: bytes, variable_preamble: bool
         frame.extend(bytes.fromhex('55'))
 
     # sfd
-    frame.extend(bytes.fromhex('D5')) 
+    frame.extend(bytes.fromhex('D5'))
 
     # dest
     dest = bytes.fromhex(" ".join(dest_mac.split(":")))
@@ -55,7 +57,28 @@ def frame2data(frame: bytes) -> dict:
     if sfd_index == -1:
         raise ValueError("SFD not found")
 
-    dest_index = sfd_index + 1
-    src_index = dest_index + 6
-    type_index = src_index + 6
-    payload_index = type_index + 2
+    packet_format = { "preamble": sfd_index, "sdf": 1, "dest_mac": 6, "src_mac": 6, "size": 2 }
+    packet = {}
+    i = 0
+
+    for part in packet_format.items():
+        packet[part[0]] = frame[i : i + part[1]]
+        i += part[1]
+
+    # add data
+    data_size = int.from_bytes(packet["size"])
+    packet["data"] = frame[i : i + data_size]
+    i += data_size
+    # add fcs
+    packet["fcs"] = frame[i : i + 4]
+    # do validation using fcs
+    fcs_data = frame[sfd_index + 1 : sfd_index + 1 + 6 + 6 + 2 + data_size]
+    computed_fcs = create_fcs(fcs_data)
+    packet["valid"] = computed_fcs == packet["fcs"]
+    return packet
+
+if __name__ == "__main__":
+    frame = data2frame(dest_mac="AA:BB:CC:DD:EE:FF", src_mac="00:11:22:33:44:55", data=b"testing. abcd123")
+    print(frame)
+    data = frame2data(frame)
+    print(data)

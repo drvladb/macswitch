@@ -1,5 +1,7 @@
-import simpy
 import random
+
+import simpy
+
 from tools.sim.helpers import DuplexFIFO
 
 PORTS = 3
@@ -11,4 +13,6 @@ env = simpy.Environment()
 random.seed(RNG_SEED)
 
 # enable two way communication (crudely equivalent to signals)
-pipes = { n: { "core": DuplexFIFO(), "arb": DuplexFIFO() } for n in range(PORTS) }
+# core and arb are a, tx, rx are b
+rx_pipes = { n: { "core": DuplexFIFO(env), "arb": DuplexFIFO(env) } for n in range(PORTS) }
+tx_pipes = { n: { "core": DuplexFIFO(env), "arb": DuplexFIFO(env) } for n in range(PORTS) }
