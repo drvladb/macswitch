@@ -52,9 +52,9 @@ module rx_phy_interface (
         frame_start_n = 1'b0;
         frame_end_n = 1'b0;
         if (rx_tick) begin
-            if ((state != IDLE) && !rx_dv) begin
+            if (!rx_dv) begin
                 state_n = IDLE;
-                frame_end_n = 1'b1;
+                frame_end_n = (state == RX_LOW || state == RX_HIGH);
             end else begin
                 casez (state)
                     IDLE: begin
