@@ -60,11 +60,28 @@ Top level paramters for synthesis-time design parametrization
 > [!NOTE]
 > SRAMs will be binded into the top level using `bind`, thus they do not have any top level signals
 
-#### Router (`core_top`)
+#### Router Top Level (`core_top`)
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
+| RX Controls | | |
+| [PORT_NO] alloc_frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame number |
+| [PORT_NO] alloc_done | Output | Allocation complete, does not guarantee success |
+| [PORT_NO] alloc_er | Output | Allocation failed, valid when alloc_done is high |
+| [PORT_NO] frame_done | Input | Frame validation complete, does not guarantee success |
+| [PORT_NO] frame_er | Input | Frame validation failed, valid when frame_done is high |
+| [PORT_NO] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
+| [PORT_NO] frame_len\[FRAME_LEN-1:0\] | Input | Frame length excluding preamble and SFD, when frame is done |
+| [PORT_NO] src_mac\[47:0\] | Input | Metadata for MAC learning |
+| [PORT_NO] dst_mac\[47:0\] | Input | Metadata for MAC LUT and router |
+| TX Controls | | |
+| [PORT_NO] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
+| [PORT_NO] tx_done | Input | Frame tx complete (everything handed off to phy) |
+| [PORT_NO] fifo_full | Input | The TX's send fifo is full, and it can not take any more reqs, this should not happen |
+| [PORT_NO] write_fifo | Ouput | Write to TX's fifo |
+| [PORT_NO] write_frame_len\[FRAME_LEN-1:0\] | Output | Frame length in memory, excluding preamble and SFD |
+| [PORT_NO] frame_num\[FRAME_NUM-1:0\] | Input | Frame index to read frame from |
 
 #### Arbiter
 Does memory access on behalf of the ports.
