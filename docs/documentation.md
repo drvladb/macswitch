@@ -20,9 +20,44 @@
 
 ## Appendix
 
+### Parameters
+Top level paramters for synthesis-time design parametrization
+
+| Parameter Name | Bounds | Description |
+| --------- | --------- | ----------- |
+| MEM_FRAMES | `[4, 32]`, default `16` | Number of frame SRAMs to generate |
+| FRAME_SIZE | `1516, 9000`, default `1516` | The maximum size of any given frame |
+| PORT_NO | `[3, 16]`, default `4` | The number of full-duplex ports to be spawned in the final design, normally dicates `[n]` |
+||||
+| FRAME_NUM | `$clog2(MEM_FRAMES) == 4` | Width of the frame number bus|
+| FRAME_LEN | `$clog2(FRAME_SIZE) == 11` | Maximum size of the portion of a frame that needs to be stored |
+
+> [!WARNING]
+> TODO: Remove these `FRAME_NUM` and `FRAME_LEN` in exchange for `localparam` + `$clog2` in the systeem
+
 ### Module Defintions
 
 #### Switch Top Level
+> [!NOTE] 
+>  `[n] a [b:0]` signifies a signal `a`, which is an unpacked array size `n` with a width of `b+1` (`[b:0]`), for an effective size of `a * b`.
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core Clock |
+| [PORT_NO] rx_clk | Input | [RX] A clock input from every port MII for RX |
+| [PORT_NO] rxd [3:0] | Input | [RX] Recieved frame data, packet msb = lsb (rcv order) |
+| [PORT_NO] rx_er | Input | [RX] Recieving packet invalidation requests |
+| [PORT_NO] rx_dv | Input | [RX] Recieving packet data valid |
+| [PORT_NO] tx_clk | Input | [TX] A clock input per port MII for TX (eg when the PHY expects data) |
+| [PORT_NO] txd [3:0] | Output | [TX] Data to send as part of the packet |
+| [PORT_NO] rx_er | Output | [TX] PHY purposeful invalidation signal |
+| [PORT_NO] tx_en | Output | [TX] Start TX transaction |
+
+> [!NOTE]
+> RX and TX and be defined as interfaces and modports, which would simplify this table substantially
+
+> [!NOTE]
+> SRAMs will be binded into the top level using `bind`, thus they do not have any top level signals
 
 #### Router
 
