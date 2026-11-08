@@ -53,7 +53,7 @@
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
 | frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame index |
-| frame_len\[FRAME_LEN-1:0\] | Output | Frame length excluding preamble, SFD, and FCS |
+| frame_len\[FRAME_LEN-1:0\] | Output | Frame length excluding preamble and SFD |
 | src_mac\[47:0\] | Output | Metadata for MAC learning |
 | dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
 
@@ -95,7 +95,7 @@
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
 | frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame index |
-| frame_len\[FRAME_LEN-1:0\] | Output | Frame length excluding preamble, SFD, and FCS |
+| frame_len\[FRAME_LEN-1:0\] | Output | Frame length excluding preamble and SFD |
 | src_mac\[47:0\] | Output | Metadata for MAC learning |
 | dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
 | crc_i\[31:0\] | Input | Current CRC output |
@@ -141,4 +141,4 @@
 
 ### References
 
-![Ethernet frame Wikipedia](https://en.wikipedia.org/wiki/Ethernet_frame)
+[Ethernet frame Wikipedia](https://en.wikipedia.org/wiki/Ethernet_frame)
