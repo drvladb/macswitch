@@ -1,13 +1,15 @@
 from simpy import Store
+from simpy.core import Environment
+
 
 class DuplexFIFO:
 
-    def __init__(self):
+    def __init__(self, env: Environment):
         # a writes, b reads
-        self.atob = Store()
+        self.atob = Store(env)
 
         # b writes, a reads
-        self.btoa = Store()
+        self.btoa = Store(env)
 
     def get_a(self):
         return { "put": self.atob.put, "get": self.btoa.get }
