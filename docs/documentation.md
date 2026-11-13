@@ -12,14 +12,15 @@
 
 1. Core clock rate of 100 MHz and PHY clock rate of 2.5/25 MHz
 2. Data rate of 10/100 Mbps
-3. RX must drop incoming Ethernet frames for the following:
+3. RX PHY interface must be able to detect SOF and EOF
+4. RX must drop incoming Ethernet frames for the following:
     1. Invalid FCS (CRC)
     2. Invalid frame lengths
     3. PHY error
     4. Full memory
-4. TX must adhere to the 96 bits of Ethernet Interframe Gap between every transmission
-5. Unknown destination MAC address results in flooding (Ethernet frame is routed to every port except itself)
-6. MAC learning
+5. TX must adhere to the 96 bits of Ethernet Interframe Gap between every transmission
+6. Unknown destination MAC address results in flooding (Ethernet frame is routed to every port except itself)
+7. MAC learning
 
 ### MII/RMII
 
