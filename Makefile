@@ -62,11 +62,28 @@ gen_support: setup_tools
 
 
 # picks up core locations thorugh fusesoc.conf
+# default command: fusesoc run --build-root $(BUILD) --setup --build --target $(2) --tool $(3) $(MG):$(COURSE):$(1)
+dcsync_%:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target syn --tool design_compiler $(ORG):$(PROJECT):$*
+
 lint_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target lint --tool verilator $(ORG):$(PROJECT):$*
 
 vsim_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool verilator $(ORG):$(PROJECT):$*
+
+vsim_%_src:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool verilator $(ORG):$(PROJECT):$*
+
+qsim_%:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
+
+qsim_%_src:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
+
+qsimgui_%:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(MAKE) -C $$(dirname $$(find $(BUILD_DIR) -name Makefile)) run-gui
 
 help:
 	@echo "Mac Switch Makefile"
@@ -81,7 +98,9 @@ help:
 	@echo "> veryclean: Clean build related outputs AND project setup"
 	@echo ""
 	@echo "Build & Sim:"
-	@echo "> syn_<module>: (NOT IMPLEMENTED) synthesize module"
+	@echo "> dcsyn_<module>: synthesize module using design compiler"
+	@echo "> ysyn_<module>: (NOT IMPLEMENTED) synthesize module using yosys"
 	@echo "> lint_<module>: Lint source sv using verilator"
-	@echo "> vsim_<module>_src: Simulate source sv using verilator"
-	@echo "> qsim_<module>_src: (NOT IMPLEMENTED) Simulate source sv using questa"
+	@echo "> vsim_<module>(_src): Simulate source sv using verilator"
+	@echo "> qsim_<module>(_src): Simulate source sv using questasim (cli only)"
+	@echo "> qsimgui_<module>(_src): Simulate source sv using questasim w/ gui"
