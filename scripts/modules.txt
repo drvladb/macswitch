@@ -5,6 +5,11 @@
 # ex:
 # common,test,1.0.0,CRC Checker,aaa:bbb:ccc;ddd:eee:fff,ggg:hhh:iii;jjj:kkk:lll,none,none
 
-# common (crc)
+# common
 common,crc,1.0.0,CRC32,none,none,none,none
 common,rising_edge_det,1.0.0,Rising Edge Detector,none,none,none,none
+
+# rx
+rx,rx_top,1.0.0,RX Top Level,none,none,none,none
+rx,rx_controller,1.0.0,RX MAC Controller,none,none,none,none
+rx,rx_phy_interface,1.0.0,RX PHY Interface,none,none,none,none
