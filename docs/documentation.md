@@ -12,16 +12,25 @@
 
 1. Core clock rate of 100 MHz and PHY clock rate of 2.5/25 MHz [^top]
 2. Data rate of 10/100 Mbps [^top]
-3. RX PHY interface must be able to detect SOF and EOF
-4. RX must drop incoming Ethernet frames for the following:
+3. Packets must be routed correctly [^top]
+    1. Known destination MAC address packets must be routed to the saved destination port
+    2. Unknown destination MAC address must result in flooding (Ethernet frame is routed to every port except itself) 
+4. MAC address lifecycles must be properly managed [^top]
+    1. MAC addresses must be learned based on the source MAC of incoming packets 
+    2. MAC addresses must be evicted based on the priority table, at a timer or when full
+5. The RX must recieve and hand off the packet to the core using proper handshaking
+6. RX PHY interface must be able to detect SOF and EOF
+7. RX must drop incoming Ethernet frames for the following:
     1. Invalid FCS (CRC)
     2. Invalid frame lengths
     3. PHY error
     4. Full memory
     5. Failure by the core to write frame works in time (overrun)
-5. TX must adhere to the 96 bits of Ethernet Interframe Gap between every transmission
-6. Unknown destination MAC address results in flooding (Ethernet frame is routed to every port except itself) [^top]
-7. MAC addresses are learned based on src of incoming packets [^top]
+8. The TX must recieve packets into its queue 
+9. The TX must transmit valid packets over the wire, including FCS (CRC)
+10. TX must adhere to the 96 bits of Ethernet Interframe Gap between every transmission
+11. The TX must use proper handshaking when interacting with other modules
+10. ...fill in more TX ones here
 
 [^top]: This is a top level specification (e.g. it has an impact at the top level and is testable at the top level).
 
@@ -343,4 +352,4 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 ### References
 
 * [Ethernet frame Wikipedia](https://en.wikipedia.org/wiki/Ethernet_frame)
-* [Valid Ready Inspiration](vhdlwhiz.com/how-the-axi-style-ready-valid-handshake-works/)
+* [Valid Ready Inspiration](https://vhdlwhiz.com/how-the-axi-style-ready-valid-handshake-works/)
