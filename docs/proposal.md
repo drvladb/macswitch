@@ -1,3 +1,6 @@
+> [!NOTE]
+> This is an archive of our original proposal. For more up to date information, visit [documentation.md](./documentation.md)
+
 # 337 Custom CDL: Ethernet Switch
 
 **Vladimir Bondar, Simon Xu, Hubert Yang**
