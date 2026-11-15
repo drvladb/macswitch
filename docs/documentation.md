@@ -38,7 +38,8 @@
 14. TX must correctly retrieve packets from memory
 15. The TX must use proper handshaking when interacting with other modules
     1. Assert tx_en during active frames
-    2. Assert tx_done for PHY handoff 
+    2. Assert tx_done for PHY handoff
+16. CRC correctness while operating at maximum possible cycles per calculation
 
 [^top]: This is a top level specification (e.g. it has an impact at the top level and is testable at the top level).
 
