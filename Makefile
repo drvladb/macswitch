@@ -3,6 +3,7 @@ BUILD_DIR := ./build
 ORG := hsve
 PROJECT := macswitch
 
+default: help
 
 setup_tools:
 	bash scripts/setuptools.sh
@@ -101,6 +102,9 @@ help:
 	@echo "> dcsyn_<module>: synthesize module using design compiler"
 	@echo "> ysyn_<module>: (NOT IMPLEMENTED) synthesize module using yosys"
 	@echo "> lint_<module>: Lint source sv using verilator"
-	@echo "> vsim_<module>(_src): Simulate source sv using verilator"
-	@echo "> qsim_<module>(_src): Simulate source sv using questasim (cli only)"
-	@echo "> qsimgui_<module>(_src): Simulate source sv using questasim w/ gui"
+	@echo "> vsim_<module>: Simulate source sv using verilator"
+	@echo "> vsim_<module>_src: (alias for vsim_<module>) Simulate source sv using verilator"
+	@echo "> qsim_<module>: (alias for qsim_<module>) Simulate source sv using questasim (cli only)"
+	@echo "> qsim_<module>_src: (alias for qsim_<module>) Simulate source sv using questasim (cli only)"
+	@echo "> qsimgui_<module>: Simulate source sv using questasim w/ gui"
+	@echo "> qsimgui_<module>_src: (alias for qsimgui_<module>) Simulate source sv using questasim w/ gui"
