@@ -45,10 +45,13 @@ Will be done if time permits. The goal is to compare a cut through and store and
 | `switch_top` | Synthetic Task Comparison | N/A | Synthetic data to cut through vs our implementation | Latency, throughput, drop %, etc. |
 
 ## Core Modules
+
 ### Core Top
+
 Core top follows a lot the tests at the top level, with simulated TX/RX devices. To avoid duplication, they are not listed here again, and are marked with a * in the top level table.
 
 ### Router
+
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
 | `router` | Known MAC routing | 3.1 | Test vector based routing with simulated MAC LUT | Correct rounting based on simulated LUT |
@@ -56,6 +59,7 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 | `router` | Deallocation | 3.1, 5 | Done singals from TX | Deallocation signals from the router for the frame in question | 
 
 ### Allocator
+
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
 | `allocator` | Allocation | 5 | Allocation signal, empty buffer | Frame allocated successfully | 
@@ -64,6 +68,7 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 | `allocator` | Deallocation | 5 | Deallocation signal | Frame deallocated successfully, cleared from buffer, new frame takes its place | 
 
 ### Memory Aribiter
+
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
 | `aribter` | Random Arbitration | 5 | Random, configurable to number of requests at a time, to random addresses, with real memory populated with test values | Valid data with valid handshake for each request, timings for each request depending on load | 
@@ -74,24 +79,6 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
 | `mac_table` | MAC Learning | 4.1 | Sequences of source MAC addresses to be learned and destination MAC addresses to be searched | MAC table should output a hit for known destination MAC addresses |
 | `mac_table` | MAC Eviction | 4.2 | Enough MAC addresses to trigger eviction, or enough time | The table now misses on correctly evicated MACs |
-
-## Helper Modules
-
-### CRC
-
-| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
-| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
-| `crc` | CRC-32 Correctness | 9.1, 11 | Known byte sequences, including standard CRC test vectors and complete Ethernet frames | Correct CRC-32 result using reflected polynomial `0xEDB88320`, initial value `0xFFFFFFFF`, and final bitwise inversion |
-| `crc` | Pipelined CRC Operation | 2, 11 | Continuous byte inputs at maximum supported Ethernet rate, including `init`, `en`, and readiness conditions | CRC state correctly updated for every byte, with no dropped inputs and correct completion timing |
-| `crc` | CRC Initialization and Frame Independence | 9.1, 11 | Multiple consecutive frames with CRC initialization between frames | CRC resets correctly for each frame; previous frame data does not affect subsequent CRC results |
-
-### Generic Arbitor
-| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
-| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
-| `generic_arbiter` | Arbitration on one line | 6 | One request line is high | One line is served, and not reserved until 1 -> 0 -> 1 |
-| `generic_arbiter` | Arbitration, n lines | 6 | N lines are high | lines are served in a selected order, and not reserved until 1 -> 0 -> 1 |
-| `generic_arbiter` | Arbitration, random testing | 6 | lines are randomly high | lines are served in a selected order, and not reserved until 1 -> 0 -> 1, statistics related to selection match the seletected mode |
-
 
 ## RX Modules
 
@@ -105,7 +92,6 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 | `rx_controller` | Memory Arbitration | 9.4 | RX memory transactions | `frame_er` should be high if outgoing memory request could not be fullfilled before next one |
 | `rx_controller` | Memory Handshake | 7 | RX memory transaction requests | Request should only be fulfilled when both `valid` and `ready` are high |
 | `rx_controller` | Allocation Handshake | 7 | RX allocation requests | Allocation should only be fulfilled when both `valid` and `ready` are high |
-
 
 ## TX Modules
 
@@ -123,4 +109,22 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 | `tx_phy_interface` | MII Byte Serialization | 11 | Known 8-bit byte sequences with `phy_valid` and `tx_clk` | Correct 4-bit MII output with lower nibble transmitted first; `tx_en` asserted during transmission |
 | `tx_phy_interface` | Clock Rate and Continuous Transmission | 1, 2, 11 | Continuous byte stream at 2.5 MHz and 25 MHz MII clock rates | Correct 10/100 Mbps output timing without duplicated, skipped, or corrupted nibbles |
 | `tx_phy_interface` | Byte Handshaking | 13 | Bytes supplied with varying valid conditions and PHY transmission activity | `phy_ready` and byte-completion signals correctly indicate byte acceptance and transmission progress |
+
+## Helper Modules
+
+### CRC
+
+| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
+| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
+| `crc` | CRC-32 Correctness | 9.1, 11 | Known byte sequences, including standard CRC test vectors and complete Ethernet frames | Correct CRC-32 result using reflected polynomial `0xEDB88320`, initial value `0xFFFFFFFF`, and final bitwise inversion |
+| `crc` | Pipelined CRC Operation | 2, 11 | Continuous byte inputs at maximum supported Ethernet rate, including `init`, `en`, and readiness conditions | CRC state correctly updated for every byte, with no dropped inputs and correct completion timing |
+| `crc` | CRC Initialization and Frame Independence | 9.1, 11 | Multiple consecutive frames with CRC initialization between frames | CRC resets correctly for each frame; previous frame data does not affect subsequent CRC results |
+
+### Generic Arbitor
+
+| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
+| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
+| `generic_arbiter` | Arbitration on one line | 6 | One request line is high | One line is served, and not reserved until 1 -> 0 -> 1 |
+| `generic_arbiter` | Arbitration, n lines | 6 | N lines are high | lines are served in a selected order, and not reserved until 1 -> 0 -> 1 |
+| `generic_arbiter` | Arbitration, random testing | 6 | lines are randomly high | lines are served in a selected order, and not reserved until 1 -> 0 -> 1, statistics related to selection match the seletected mode |
 
