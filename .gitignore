@@ -6,14 +6,18 @@ out
 build
 .cache
 
+# md2pdf outputs, as well as style library
+buildpdf
+
 # python
 __pycache__
 .venv
 
-# project
+# project setup targets (so make doesn't run them multiple times)
 setup_tools
 setup_ececomp
 setup_local
+setup_pdf
 
 # syn lib
 synlib

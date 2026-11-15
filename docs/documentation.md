@@ -366,3 +366,4 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 
 * [Ethernet frame Wikipedia](https://en.wikipedia.org/wiki/Ethernet_frame)
 * [Valid Ready Inspiration](https://vhdlwhiz.com/how-the-axi-style-ready-valid-handshake-works/)
+* PDF styling, exported using pandoc and Weasyprint, using [lostatc/markdown.css](https://github.com/lostatc/markdown.css) under MIT licence

@@ -58,6 +58,8 @@ veryclean: clean
 	rm -f setup_local setup_ececomp setup_tools
 	# remove the cores that are generated
 	find rtl -type f -name "*.core" -delete
+	# remove pdf stuff
+	rm -rf buildpdf
 
 # should be able to run multiple times and not interfere (by overwrite)
 gen_support: setup_tools
@@ -90,6 +92,32 @@ qsimgui_%:
 	# is a stupid prgram and thinks that % is actually %.s (?????), and thus produces a . that needs to be removed
 	@$(MAKE) -C $$(dirname $$(find $(BUILD_DIR)/$(ORG)_$(PROJECT)_$(patsubst %.,%,$*)* -name Makefile)) run-gui
 
+setup_pdf:
+	# delete buildpdf if it exists
+	@rm -rf ./buildpdf
+	@mkdir -p ./buildpdf
+	@git clone https://github.com/lostatc/markdown.css ./buildpdf/markdown.css
+	@date > setup_pdf
+	@echo "Make sure you have pandoc and weasyprint installed"
+	@echo "eg. sudo pacman -S pandoc-cli python-weasyprint"
+	@echo " or sudo apt install pandoc weasyprint"
+	@pandoc --version
+	@weasyprint --version
+
+docs/deliverables/%.pdf:
+	@pandoc -f gfm docs/deliverables/$*.md -o buildpdf/$*.pdf --pdf-engine=weasyprint --css="./buildpdf/markdown.css/themes/stain.css"
+	@echo "finished $*.md"
+
+docs/%.pdf:
+	@pandoc -f gfm docs/$*.md -o buildpdf/$*.pdf --pdf-engine=weasyprint --css="./buildpdf/markdown.css/themes/stain.css"
+	@echo "finished $*.md"
+
+documentation_pdf: docs/documentation.pdf
+
+verif_plan: docs/documentation.pdf docs/verifplan.pdf docs/deliverables/verifplanforeword.pdf
+	@echo "Creating verification plan"
+	@pdfunite buildpdf/verifplanforeword.pdf buildpdf/verifplan.pdf buildpdf/documentation.pdf buildpdf/ms_prelim_verification_plan.pdf
+
 help:
 	@echo "Mac Switch Makefile"
 	@echo "Getting Started:"
@@ -115,3 +143,8 @@ help:
 	@echo "> qsim_<module>_src: (alias for qsim_<module>) Simulate source sv using questasim (cli only)"
 	@echo "> qsimgui_<module>: Simulate source sv using questasim w/ gui"
 	@echo "> qsimgui_<module>_src: (alias for qsimgui_<module>) Simulate source sv using questasim w/ gui"
+	@echo ""
+	@echo "Produce submission artifacts (./buildpdf):"
+	@echo "> setup_pdf: setup some things to produce nice-ish pdfs"
+	@echo "> documentation_pdf: Export just documentation.md"
+	@echo "> verif_plan: export the submission for the verification plan"
