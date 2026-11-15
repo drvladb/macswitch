@@ -119,9 +119,8 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
-| `crc` | CRC-32 Correctness | 9.1, 11 | Known byte sequences, including standard CRC test vectors and complete Ethernet frames | Correct CRC-32 result using reflected polynomial `0xEDB88320`, initial value `0xFFFFFFFF`, and final bitwise inversion |
-| `crc` | Pipelined CRC Operation | 11 | Continuous byte inputs at maximum supported Ethernet rate, including `init`, `en`, and readiness conditions | CRC state correctly updated for every byte, with no dropped inputs and correct completion timing |
-| `crc` | CRC Initialization and Frame Independence | 9.1, 11 | Multiple consecutive frames with CRC initialization between frames | CRC resets correctly for each frame; previous frame data does not affect subsequent CRC results |
+| `crc` | CRC-32 Correctness | 15 | Known byte sequences, including standard CRC test vectors and complete Ethernet frames | Correct CRC-32 result using reflected polynomial `0xEDB88320`, initial value `0xFFFFFFFF`, and final bitwise inversion |
+| `crc` | Staged CRC Operation | 15 | Continuous byte inputs at maximum supported Ethernet rate | CRC state correctly updated for every byte, with no dropped inputs and correct completion timing |
 
 ### Generic Arbitor
 
