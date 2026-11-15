@@ -103,6 +103,8 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 | `rx_controller` | Invalid Frame Length | 9.2 | Ethernet frame with varying lengths | `frame_er` should be high for frame lengths less than 64 and more than 1518 bytes |
 | `rx_controller` | PHY Error | 9.3 | Ethernet frame with and without `phy_er` | `frame_er` should be high if `phy_er` is high |
 | `rx_controller` | Memory Arbitration | 9.4 | RX memory transactions | `frame_er` should be high if outgoing memory request could not be fullfilled before next one |
+| `rx_controller` | Memory Handshake | 7 | RX memory transaction requests | Request should only be fulfilled when both `valid` and `ready` are high |
+| `rx_controller` | Allocation Handshake | 7 | RX allocation requests | Allocation should only be fulfilled when both `valid` and `ready` are high |
 
 
 ## TX Modules
