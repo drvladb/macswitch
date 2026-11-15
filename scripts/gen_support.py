@@ -20,12 +20,14 @@ def create_core(rtldir: str, top_level_name: str, version: str, description: str
     coretext = f.read()
     f.close()
 
-    # compute syn and tb dep strings
-    syn_dep_str = "\n".join([f"\t\t\t- \"{dep}\"" for dep in srcdeps.split(";")]) if not srcdeps == "none" else ""
-    tb_dep_str = "\n".join([f"\t\t\t- \"{dep}\"" for dep in tbdeps.split(";")]) if not tbdeps == "none" else ""
+    # The RTL placeholder needs a complete dependency block; YAML requires spaces.
+    rtl_dep_str = ""
+    if srcdeps != "none":
+        rtl_dep_str = "        depend:\n" + "\n".join(f'            - "{dep}"' for dep in srcdeps.split(";"))
+    tb_dep_str = "\n".join(f'            - "{dep}"' for dep in tbdeps.split(";")) if tbdeps != "none" else ""
     # do find and replace
     rep = {"AAA": vendor, "BBB": library, "CCC": top_level_name, "DDD": version, "EEE": description,
-           "FFF": tech_lib_core, "GGG": standard_cell_db, "HHH": extra_libs, "III": syn_dep_str, "JJJ": tb_dep_str} # define desired replacements here
+           "FFF": tech_lib_core, "GGG": standard_cell_db, "HHH": extra_libs, "III": rtl_dep_str, "JJJ": tb_dep_str} # define desired replacements here
     rep = dict((re.escape(k), v) for k, v in rep.items())
     pattern = re.compile("|".join(rep.keys()))
     coretext = pattern.sub(lambda m: rep[re.escape(m.group(0))], coretext)
