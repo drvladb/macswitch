@@ -18,14 +18,6 @@ module tb_template ();
         #1ps;
     endtask
 
-    task automatic check(
-        input logic exp,
-        input logic actual
-    );
-        if (exp !== actual)
-            $error("FAILED at %0t", $time);
-    endtask
-
     initial begin
         reset_dut();
 
