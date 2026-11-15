@@ -3,6 +3,8 @@ BUILD_DIR := ./build
 ORG := hsve
 PROJECT := macswitch
 
+.PHONY: list_cores clean very_clean gen_support test_%s
+
 default: help
 
 setup_tools:
@@ -84,10 +86,15 @@ qsim_%_src:
 
 qsimgui_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
-	@$(MAKE) -C $$(dirname $$(find $(BUILD_DIR) -name Makefile)) run-gui
+	# ensure we grab the correct makefile by using a custom find (a_b_c_*, * to get ver). patsubst is needed because make
+	# is a stupid prgram and thinks that % is actually %.s (?????), and thus produces a . that needs to be removed
+	@$(MAKE) -C $$(dirname $$(find $(BUILD_DIR)/$(ORG)_$(PROJECT)_$(patsubst %.,%,$*)* -name Makefile)) run-gui
 
 help:
 	@echo "Mac Switch Makefile"
+	@echo "Getting Started:"
+	@echo "On ececomp: make setup_ececomp"
+	@echo "On any other machine: make setup_local"
 	@echo ""
 	@echo "Project Management:"
 	@echo "> setup_local: Setup for use on local machine"
