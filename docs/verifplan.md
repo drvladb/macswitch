@@ -97,19 +97,22 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
-| `tx_fifo` | FIFO Push/Pop | 10, 13 | Sequence of frame descriptors with varying frame numbers and lengths, with push and pop requests | Descriptors are output in FIFO order, with correct frame numbers and lengths |
-| `tx_fifo` | FIFO Full/Empty | 10, 13 | Push descriptors until FIFO is full, attempt additional pushes, then pop until empty | `full` and `empty` asserted correctly; no accepted descriptors are lost or overwritten |
-| `tx_read_controller` | Memory Read Handshaking | 5, 13 | Frame descriptor and memory reads with varying `r_ready` and `r_done` delays | `r_valid`, `r_frame`, and `r_addr` remain stable until acceptance; returned words are captured only when `r_done` is asserted |
-| `tx_read_controller` | Frame Data Retrieval | 11, 13 | Frames stored across multiple 32-bit memory words, including partial final words | Correct sequence of 8-bit bytes output, excluding the original four-byte FCS |
-| `tx_read_controller` | Buffering and Backpressure | 11, 13 | Continuous memory responses with varying `tx_ready`, including periods where TX cannot accept bytes | Bytes remain stable while stalled; no bytes are duplicated, skipped, or reordered; buffer occupancy remains valid |
-| `tx_controller` | Preamble and SFD Generation | 11 | Valid frame descriptor and frame data | Seven `0x55` preamble bytes followed by one `0xD5` SFD before frame data |
-| `tx_controller` | Frame Construction and FCS | 11 | Frame data of varying lengths with known expected CRC values | Correct frame data, padding if required, and regenerated four-byte FCS; original stored FCS is not retransmitted |
-| `tx_controller` | Interframe Gap | 12 | Multiple consecutive queued frames | At least 96 bit-times between the end of one frame and the start of the next |
-| `tx_controller` | Transmission Handshaking and Completion | 10, 13 | Consecutive frames with varying Read Controller and PHY Interface readiness | Data accepted only during valid/ready handshakes; `tx_done` asserted once per completed frame with the correct frame number |
-| `tx_phy_interface` | MII Byte Serialization | 11 | Known 8-bit byte sequences with `phy_valid` and `tx_clk` | Correct 4-bit MII output with lower nibble transmitted first; `tx_en` asserted during transmission |
-| `tx_phy_interface` | Clock Rate and Continuous Transmission | 1, 2, 11 | Continuous byte stream at 2.5 MHz and 25 MHz MII clock rates | Correct 10/100 Mbps output timing without duplicated, skipped, or corrupted nibbles |
-| `tx_phy_interface` | Byte Handshaking | 13 | Bytes supplied with varying valid conditions and PHY transmission activity | `phy_ready` and byte-completion signals correctly indicate byte acceptance and transmission progress |
-
+| `tx_fifo` | FIFO Push/Pop | 10 | Sequence of frame descriptors with varying frame numbers and lengths, including simultaneous push and pop requests | Descriptors are output in FIFO order, with correct frame numbers and lengths|
+| `tx_fifo` | FIFO Full/Empty | 10 | Push descriptors until FIFO is full, attempt additional pushes, then pop until empty | `full` and `empty` asserted correctly, no accepted descriptors are lost or overwritten |
+| `tx_read_controller` | Memory Read Handshaking | 14 | Frame descriptor and memory reads with varying `r_ready` and `r_done` delays | `r_valid`, `r_frame`, and `r_addr` remain stable until request acceptance, returned words are captured only when `r_done` is asserted |
+| `tx_read_controller` | Frame Data Retrieval | 13 | Frames stored across multiple 32-bit memory words, including partial final words | Correct frame slot and word addresses requested, and 8-bit bytes output in the correct order without duplication or omission |
+| `tx_read_controller` | FCS Exclusion | 11.2 | Stored frames containing an existing four-byte FCS | Exactly `frame_len - 4` bytes are forwarded to the TX Controller, with original FCS bytes excluded |
+| `tx_read_controller` | Buffering and Backpressure | 14 | Memory responses with varying `tx_ready`, including prolonged stalls | `tx_byte` remains stable while stalled, buffer occupancy remains valid, bytes advance only on valid/ready handshakes |
+| `tx_controller` | Preamble and SFD Generation | 11.1 | Valid frame descriptor and frame data | Seven `0x55` preamble bytes followed by one `0xD5` SFD before frame data |
+| `tx_controller` | FCS Generation and Appending | 11.2 | Frame data with known expected CRC values and completion signals from the CRC module | Newly calculated four-byte FCS appended in correct byte order, and original FCS is not transmitted |
+| `tx_controller` | Minimum Frame Length Handling | 11.3 | Frame data at, below, and above the configured minimum length | Valid frames transmitted with correct length, invalid frame lengths rejected according to specification |
+| `tx_controller` | Interframe Gap | 12 | Multiple consecutive frames queued for transmission | At least 96 bit-times between consecutive frame transmissions |
+| `tx_controller` | Transmission Handshaking | 14 | Frame bytes supplied with varying Read Controller and PHY Interface readiness | Bytes accepted only on valid/ready handshakes, no duplicated, skipped, or reordered data |
+| `tx_controller` | Transmission Completion | 14.2 | Valid frames transmitted to the PHY Interface, including consecutive frames | `tx_done` asserted exactly once per frame after PHY handoff, with the correct frame number |
+| `tx_phy_interface` | MII Byte Serialization | 11 | Known 8-bit byte sequences with `phy_valid` and `tx_clk` | Correct 4-bit MII output with lower nibble transmitted before upper nibble |
+| `tx_phy_interface` | Clock Rate and Continuous Transmission | 1, 2 | Continuous byte streams with 2.5 MHz and 25 MHz `tx_clk` | Correct 10/100 Mbps output timing without duplicated, skipped, or corrupted nibbles |
+| `tx_phy_interface` | TX Enable Control | 14.1 | Valid frames with preamble, SFD, data, and FCS, followed by idle periods | `tx_en` asserted throughout active frame transmission and deasserted during idle periods |
+| `tx_phy_interface` | Byte Handshaking | 14 | Bytes supplied with varying `phy_valid` and interface availability | `phy_ready` and byte-completion signals correctly indicate byte acceptance and transmission progress without data loss |
 ## Helper Modules
 
 ### CRC
@@ -117,7 +120,7 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
 | `crc` | CRC-32 Correctness | 9.1, 11 | Known byte sequences, including standard CRC test vectors and complete Ethernet frames | Correct CRC-32 result using reflected polynomial `0xEDB88320`, initial value `0xFFFFFFFF`, and final bitwise inversion |
-| `crc` | Pipelined CRC Operation | 2, 11 | Continuous byte inputs at maximum supported Ethernet rate, including `init`, `en`, and readiness conditions | CRC state correctly updated for every byte, with no dropped inputs and correct completion timing |
+| `crc` | Pipelined CRC Operation | 11 | Continuous byte inputs at maximum supported Ethernet rate, including `init`, `en`, and readiness conditions | CRC state correctly updated for every byte, with no dropped inputs and correct completion timing |
 | `crc` | CRC Initialization and Frame Independence | 9.1, 11 | Multiple consecutive frames with CRC initialization between frames | CRC resets correctly for each frame; previous frame data does not affect subsequent CRC results |
 
 ### Generic Arbitor
