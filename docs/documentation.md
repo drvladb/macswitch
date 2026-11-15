@@ -219,6 +219,11 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 
 #### MAC LUT
 
+| Parmeter Name | Bounds | Description |
+| ------------- | ------ | ----------- |
+| SIZE | `[4, 32]`, default `16` | Number of entries in the MAC table |
+| EVICT | `0` or `1` | 1 to enable eviction with LFU policy, 0 to disable eviction |
+
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
