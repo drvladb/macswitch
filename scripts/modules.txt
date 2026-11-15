@@ -1,6 +1,6 @@
 # core specification file
 # path in rtl (eg ./rtl/common becomes common), top level name (CCC), core version (DDD), description (EEE),
-# extra syn deps (; separated, none if none), extra tb deps (; sep, none if none), core patch name (none if doesn't have one), tcl patch name
+# extra RTL deps (; separated, none if none), extra tb deps (; sep, none if none), core patch name (none if doesn't have one), tcl patch name
 # comma = delim only, not to be used in body
 # ex:
 # common,test,1.0.0,CRC Checker,aaa:bbb:ccc;ddd:eee:fff,ggg:hhh:iii;jjj:kkk:lll,none,none
@@ -11,5 +11,5 @@ common,rising_edge_det,1.0.0,Rising Edge Detector,none,none,none,none
 
 # rx
 rx,rx_top,1.0.0,RX Top Level,none,none,none,none
-rx,rx_controller,1.0.0,RX MAC Controller,none,none,none,none
-rx,rx_phy_interface,1.0.0,RX PHY Interface,none,none,none,none
+rx,rx_controller,1.0.0,RX MAC Controller,hsve:macswitch:rx_phy_interface:1.0.0;hsve:macswitch:crc:1.0.0,none,none,none
+rx,rx_phy_interface,1.0.0,RX PHY Interface,hsve:macswitch:rising_edge_det:1.0.0,none,none,none
