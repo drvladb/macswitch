@@ -5,6 +5,23 @@
 | a | b | c | d | e | -->
 
 ## Top
+All top level tests should be parametrizable to correspond to the parameters of `switch_top`. Due to resynthesis time, it is likely only one varient of the `switch_top` tb will shown during the CDL.
+
+For "Criteria Number" at the top level, only directly relevant criteria is menitioned. Indirect critera may also be tested, but its exact functionality won't be verified. 
+
+### Basic (will be demoed at CDL)
+| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
+| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
+| `switch_top` | POR (Power-On Reset), Idle | 1 | Clocks at set speeds | Idle outputs, no metastability inside the design |
+| `switch_top` | At speed switching | 2, 3.1 | Max speed packets to one port, at speed, with prepopulated MAC table | Packets come out of the prepopulated port, at speed (equivalent to the input speed) | 
+| `switch_top` | At size switching | 2, 3.3 | Packets to one port, at min and max size, with prepopulated MAC table | Packets come out of the prepopulated port, with correct size | 
+| `switch_top` | At speed flood switching | 2, 3.2, 4.1 | Max speed packets to one port, at speed | Packets flood, at speed (equivalent to the input speed) | 
+| `switch_top` | System MAC Learning/"2-way exchange" | 3.1, 4.1 | Packets to two ports | Initial packets flood, subsequent packets are directed as appropriate, MAC table populated with 2 entries. |
+| `switch_top` | "n-way exchange" | 3, 5 | Packets to n ports, each direct at another port (at random) | Initial packets flood, subsequent packets are directed as appropriate, MAC table populated with n (`n < MAX_ENTRIES`) entries. |
+| `switch_top` | "excess n-way exchange" | 5, 9.4 | Packets to n ports, each direct at another port (at random), in such a way that the memory fills up (e.g. max size, min size, min size). Prepopulated MAC table | Initial packets flood, subsequent packets are directed as appropriate, MAC table populated with n (`n < MAX_ENTRIES`) entries. |
+| `switch_top` | Invalid Packets (Top Level) | 9.1, 9.2, 9.3? | Invalid Packet Stream (FCS, frame len, formatting violation, etc.) | No outputs, packets dropped. |
+
+<!--### Advanced (may be demoed at CDL)-->
 
 ## Core Modules
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
@@ -15,9 +32,9 @@
 ## RX Modules
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
-| `rx_phy_interface` | SOF Detection | 6 | Correct sequence of preabmle and SFD bytes | `frame_start` pulsed high when SFD byte is detected |
-| `rx_phy_interface` | EOF Detection | 6 | Sequence of Ethernet frame bytes | `frame_end` pulsed high when `rx_dv` pulls low |
-| `rx_controller` | Invalid FCS | 7.1 | Ethernet frame without valid and invalid FCS | `frame_er` should be high if the CRC residual does not match |
-| `rx_controller` | Invalid Frame Length | 7.2 | Ethernet frame with varying lengths | `frame_er` should be high for frame lengths less than 64 and more than 1518 bytes |
-| `rx_controller` | PHY Error | 7.3 | Ethernet frame with and without `phy_er` | `frame_er` should be high if `phy_er` is high |
-| `rx_controller` | Memory Arbitration | 7.4 | RX memory transactions | `frame_er` should be high if outgoing memory request could not be fullfilled before next one |
+| `rx_phy_interface` | SOF Detection | 8 | Correct sequence of preabmle and SFD bytes | `frame_start` pulsed high when SFD byte is detected |
+| `rx_phy_interface` | EOF Detection | 8 | Sequence of Ethernet frame bytes | `frame_end` pulsed high when `rx_dv` pulls low |
+| `rx_controller` | Invalid FCS | 9.1 | Ethernet frame without valid and invalid FCS | `frame_er` should be high if the CRC residual does not match |
+| `rx_controller` | Invalid Frame Length | 9.2 | Ethernet frame with varying lengths | `frame_er` should be high for frame lengths less than 64 and more than 1518 bytes |
+| `rx_controller` | PHY Error | 9.3 | Ethernet frame with and without `phy_er` | `frame_er` should be high if `phy_er` is high |
+| `rx_controller` | Memory Arbitration | 9.4 | RX memory transactions | `frame_er` should be high if outgoing memory request could not be fullfilled before next one |
