@@ -6,7 +6,7 @@
 
 ## Top
 
-All top level tests should be parametrizable to correspond to the parameters of `switch_top`. Due to resynthesis time, it is likely only one varient of the `switch_top` tb will shown during the CDL.
+All top level tests should be parametrizable to correspond to the parameters of `switch_top`. Due to resynthesis time, it is likely only one variant of the `switch_top` tb will shown during the CDL.
 
 For "Criteria Number" at the top level, only directly relevant criteria is menitioned. Indirect critera may also be tested, but its exact functionality won't be verified directly. 
 
