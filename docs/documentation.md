@@ -29,11 +29,16 @@
     3. PHY error
     4. Full memory [^top]
     5. Failure by the core to write frame works in time (overrun)
-10. The TX must recieve packets into its queue 
-11. The TX must transmit valid packets over the wire, including FCS (CRC)
-12. TX must adhere to the 96 bits of Ethernet Interframe Gap between every transmission
-13. The TX must use proper handshaking when interacting with other modules
-14. ...fill in more TX ones here
+10. The TX must correctly receive and handle packets in consecutive queue 
+12. The TX must transmit valid packets over the wire, including FCS (CRC)
+    1. Must generate Preamble and SFD
+    2. Must discard old FCS and append the newly calculated FCS
+    3. Must discern minimum payload length and discard invalid payloads
+13. TX must adhere to the 96 bits of Ethernet Interframe Gap between every transmission
+14. TX must correctly retrieve packets from memory
+15. The TX must use proper handshaking when interacting with other modules
+    1. Assert tx_en during active frames
+    2. Assert tx_done for PHY handoff 
 
 [^top]: This is a top level specification (e.g. it has an impact at the top level and is testable at the top level).
 
