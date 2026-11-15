@@ -15,14 +15,16 @@ For "Criteria Number" at the top level, only directly relevant criteria is menit
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
 | `switch_top` | POR (Power-On Reset), Idle | 1 | Clocks at set speeds | Idle outputs, no metastability inside the design |
-| `switch_top` | At speed switching | 2, 3.1 | Max speed packets to one port, at speed, with prepopulated MAC table | Packets come out of the prepopulated port, at speed (equivalent to the input speed) | 
+| `switch_top` | At speed switching* | 2, 3.1 | Max speed packets to one port, at speed, with prepopulated MAC table | Packets come out of the prepopulated port, at speed (equivalent to the input speed) | 
 | `switch_top` | At size switching | 2, 3.3 | Packets to one port, at min and max size, with prepopulated MAC table | Packets come out of the prepopulated port, with correct size | 
-| `switch_top` | At speed flood switching | 2, 3.2, 4.1 | Max speed packets to one port, at speed | Packets flood, at speed (equivalent to the input speed) | 
-| `switch_top` | MAC Invalidation (Top Level) | 4.1, 4.2 | Enough packets to trigger evicion / enough time to run out the timer | MAC table state is valid |
-| `switch_top` | System MAC Learning/"2-way exchange" | 3.1, 4.1 | Packets to two ports | Initial packets flood, subsequent packets are directed as appropriate, MAC table populated with 2 entries. |
-| `switch_top` | "n-way exchange" | 3, 5 | Packets to n ports, each direct at another port (at random) | Initial packets flood, subsequent packets are directed as appropriate, MAC table populated with n (`n < MAX_ENTRIES`) entries. |
-| `switch_top` | "excess n-way exchange" | 5, 9.4 | Packets to n ports, each direct at another port (at random), in such a way that the memory fills up (e.g. max size, min size, min size). Prepopulated MAC table | Packets are directed as appropriate, excess packets are dropped, MAC table populated with ~n entries. |
+| `switch_top` | At speed flood switching* | 2, 3.2, 4.1 | Max speed packets to one port, at speed | Packets flood, at speed (equivalent to the input speed) | 
+| `switch_top` | MAC Invalidation (Top Level)* | 4.1, 4.2 | Enough packets to trigger evicion / enough time to run out the timer | MAC table state is valid |
+| `switch_top` | System MAC Learning/"2-way exchange"* | 3.1, 4.1 | Packets to two ports | Initial packets flood, subsequent packets are directed as appropriate, MAC table populated with 2 entries. |
+| `switch_top` | "n-way exchange"* | 3, 5 | Packets to n ports, each direct at another port (at random) | Initial packets flood, subsequent packets are directed as appropriate, MAC table populated with n (`n < MAX_ENTRIES`) entries. |
+| `switch_top` | "excess n-way exchange"* | 5, 9.4 | Packets to n ports, each direct at another port (at random), in such a way that the memory fills up (e.g. max size, min size, min size). Prepopulated MAC table | Packets are directed as appropriate, excess packets are dropped, MAC table populated with ~n entries. |
 | `switch_top` | Invalid Packets (Top Level) | 9.1, 9.2, 9.3? | Invalid Packet Stream (FCS, frame len, formatting violation, etc.) | No outputs, packets dropped. |
+
+A * indicates that the test is also applicable at the `core_top` level.
 
 ### Advanced 
 
@@ -43,6 +45,28 @@ Will be done if time permits. The goal is to compare a cut through and store and
 | `switch_top` | Synthetic Task Comparison | N/A | Synthetic data to cut through vs our implementation | Latency, throughput, drop %, etc. |
 
 ## Core Modules
+### Core Top
+Core top follows a lot the tests at the top level, with simulated TX/RX devices. To avoid duplication, they are not listed here again, and are marked with a * in the top level table.
+
+### Router
+| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
+| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
+| `router` | Known MAC routing | 3.1 | Test vector based routing with simulated MAC LUT | Correct rounting based on simulated LUT |
+| `router` | Unknown MAC routing | 3.2 | Random mac with empty LUT | Flooding |
+| `router` | Deallocation | 3.1, 5 | Done singals from TX | Deallocation signals from the router for the frame in question | 
+
+### Allocator
+| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
+| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
+| `allocator` | Allocation | 5 | Allocation signal, empty buffer | Frame allocated successfully | 
+| `allocator` | Allocation up to full | 5 | Allocation signal x frame size, empty buffer | Buffer full | 
+| `allocator` | Allocation, full | 5 | Allocation signal, full buffer | Error | 
+| `allocator` | Deallocation | 5 | Deallocation signal | Frame deallocated successfully, cleared from buffer, new frame takes its place | 
+
+### Memory Aribiter
+| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
+| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
+| `aribter` | Random Arbitration | 5 | Random, configurable to number of requests at a time, to random addresses, with real memory populated with test values | Valid data with valid handshake for each request, timings for each request depending on load | 
 
 ### MAC Table
 
@@ -50,6 +74,18 @@ Will be done if time permits. The goal is to compare a cut through and store and
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
 | `mac_table` | MAC Learning | 4.1 | Sequences of source MAC addresses to be learned and destination MAC addresses to be searched | MAC table should output a hit for known destination MAC addresses |
 | `mac_table` | MAC Eviction | 4.2 | Enough MAC addresses to trigger eviction, or enough time | The table now misses on correctly evicated MACs |
+
+## Helper Modules
+### CRC
+TODO
+
+### Generic Arbitor
+| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
+| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
+| `generic_arbiter` | Arbitration on one line | 6 | One request line is high | One line is served, and not reserved until 1 -> 0 -> 1 |
+| `generic_arbiter` | Arbitration, n lines | 6 | N lines are high | lines are served in a selected order, and not reserved until 1 -> 0 -> 1 |
+| `generic_arbiter` | Arbitration, random testing | 6 | lines are randomly high | lines are served in a selected order, and not reserved until 1 -> 0 -> 1, statistics related to selection match the seletected mode |
+
 
 ## RX Modules
 
