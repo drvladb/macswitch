@@ -86,6 +86,16 @@ The RX consists of a couple submodules: `rx_phy_interface`, `rx_controller`, and
 
 ## TX Operation
 
+The TX is responsible for obtaining frames stored in the shared memory, packaging them for transmitting, and sending them to the PHY through MII/RMII.
+
+The TX contains several submodules: `tx_phy_interface`, `tx_controller`, `tx_read_controller`, `tx_fifo` and `crc`.
+
+- `tx_phy_interface` receives bytes from the tx_controller and serializes them into MII/RMII output signals synchronized to the PHY transmission clock.
+- `tx_controller` manages Ethernet frame transmission, including generating the preamble (7 bytes of 0x55), SFD (0xD5), padding if necessary, and regenerated FCS. It also enforces the 96-bit interframe gap and reports transmission completion to the router.
+- `tx_read_controller` retrieves 32-bit frame data from shared memory through the arbiter, buffers the returned words, and converts them into an 8-bit byte stream for the tx_controller. It excludes the stored four-byte FCS.
+- `tx_fifo` stores frame descriptors containing the frame number and length received from the router, allowing frames to be queued while the transmitter is busy.
+- `crc` is identical to the crc module utilized in RX operation. 
+
 ## Appendix
 
 ### Parameters
