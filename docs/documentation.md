@@ -33,7 +33,7 @@
 12. The TX must transmit valid packets over the wire, including FCS (CRC)
     1. Must generate Preamble and SFD
     2. Must discard old FCS and append the newly calculated FCS
-    3. Must discern minimum payload length and discard invalid payloads
+    3. Must discern minimum payload length and pad short payloads to 46 bytes
 13. TX must adhere to the 96 bits of Ethernet Interframe Gap between every transmission
 14. TX must correctly retrieve packets from memory
 15. The TX must use proper handshaking when interacting with other modules
