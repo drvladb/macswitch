@@ -2,6 +2,8 @@ FUSESOC := ./.venv/bin/fusesoc
 BUILD_DIR := ./build
 ORG := hsve
 PROJECT := macswitch
+PDF_STYLESHEET := ./buildpdf/mdstyles/styles/minimal.css
+# or ./buildpdf/markdown.css/themes/stain.css
 
 .PHONY: list_cores clean very_clean gen_support test_%s
 
@@ -96,7 +98,9 @@ setup_pdf:
 	# delete buildpdf if it exists
 	@rm -rf ./buildpdf
 	@mkdir -p ./buildpdf
+	# clone stylesheets
 	@git clone https://github.com/lostatc/markdown.css ./buildpdf/markdown.css
+	@git clone https://github.com/Capitalmind/md2pdf ./buildpdf/mdstyles
 	@date > setup_pdf
 	@echo "Make sure you have pandoc and weasyprint installed"
 	@echo "eg. sudo pacman -S pandoc-cli python-weasyprint"
@@ -105,11 +109,11 @@ setup_pdf:
 	@weasyprint --version
 
 docs/deliverables/%.pdf:
-	@pandoc -f gfm docs/deliverables/$*.md -o buildpdf/$*.pdf --pdf-engine=weasyprint --css="./buildpdf/markdown.css/themes/stain.css"
+	@pandoc -f gfm docs/deliverables/$*.md -o buildpdf/$*.pdf --pdf-engine=weasyprint --css="$(PDF_STYLESHEET)"
 	@echo "finished $*.md"
 
 docs/%.pdf:
-	@pandoc -f gfm docs/$*.md -o buildpdf/$*.pdf --pdf-engine=weasyprint --css="./buildpdf/markdown.css/themes/stain.css"
+	@pandoc -f gfm docs/$*.md -o buildpdf/$*.pdf --pdf-engine=weasyprint --css="$(PDF_STYLESHEET)"
 	@echo "finished $*.md"
 
 documentation_pdf: docs/documentation.pdf
