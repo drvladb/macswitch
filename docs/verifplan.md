@@ -76,8 +76,14 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 | `mac_table` | MAC Eviction | 4.2 | Enough MAC addresses to trigger eviction, or enough time | The table now misses on correctly evicated MACs |
 
 ## Helper Modules
+
 ### CRC
-TODO
+
+| Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
+| ------------- | -------------- | --------------- | --------------------- | ---------------------- |
+| `crc` | CRC-32 Correctness | 9.1, 11 | Known byte sequences, including standard CRC test vectors and complete Ethernet frames | Correct CRC-32 result using reflected polynomial `0xEDB88320`, initial value `0xFFFFFFFF`, and final bitwise inversion |
+| `crc` | Pipelined CRC Operation | 2, 11 | Continuous byte inputs at maximum supported Ethernet rate, including `init`, `en`, and readiness conditions | CRC state correctly updated for every byte, with no dropped inputs and correct completion timing |
+| `crc` | CRC Initialization and Frame Independence | 9.1, 11 | Multiple consecutive frames with CRC initialization between frames | CRC resets correctly for each frame; previous frame data does not affect subsequent CRC results |
 
 ### Generic Arbitor
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
@@ -115,6 +121,4 @@ TODO
 | `tx_phy_interface` | MII Byte Serialization | 11 | Known 8-bit byte sequences with `phy_valid` and `tx_clk` | Correct 4-bit MII output with lower nibble transmitted first; `tx_en` asserted during transmission |
 | `tx_phy_interface` | Clock Rate and Continuous Transmission | 1, 2, 11 | Continuous byte stream at 2.5 MHz and 25 MHz MII clock rates | Correct 10/100 Mbps output timing without duplicated, skipped, or corrupted nibbles |
 | `tx_phy_interface` | Byte Handshaking | 13 | Bytes supplied with varying valid conditions and PHY transmission activity | `phy_ready` and byte-completion signals correctly indicate byte acceptance and transmission progress |
-| `crc` | CRC-32 Correctness | 9.1, 11 | Known byte sequences, including standard CRC test vectors and complete Ethernet frames | Correct CRC-32 result using reflected polynomial `0xEDB88320`, initial value `0xFFFFFFFF`, and final bitwise inversion |
-| `crc` | Pipelined CRC Operation | 2, 11 | Continuous byte inputs at maximum supported Ethernet rate, including `init`, `en`, and readiness conditions | CRC state correctly updated for every byte, with no dropped inputs and correct completion timing |
-| `crc` | CRC Initialization and Frame Independence | 9.1, 11 | Multiple consecutive frames with CRC initialization between frames | CRC resets correctly for each frame; previous frame data does not affect subsequent CRC results |
+
