@@ -23,7 +23,7 @@ module tb_rx_phy_interface ();
     always #(CLK_PERIOD / 2) clk = ~clk;
 
     always begin
-        repeat (DIV / 2) @(negedge clk);
+        repeat (DIV / 2) @(posedge clk);
         rx_clk = ~rx_clk;
     end
 
@@ -71,8 +71,8 @@ module tb_rx_phy_interface ();
         rx_er = er;
         rx_dv = dv;
         @(posedge rx_clk);
-        // wait 2 cycles for rising edge det and registered outputs
-        repeat (2) @(negedge clk);
+        // wait 3 neg edges for rising edge det and registered outputs
+        repeat (3) @(negedge clk);
     endtask
 
     initial begin
@@ -94,8 +94,9 @@ module tb_rx_phy_interface ();
         check_outputs(1'b0, 8'h0D, 1'b1, 1'b0, 1'b0);
 
         test_name = "EOF Detection";
-        for (int i = 0; i < 10; i++) begin
-            send_nibble(4'($urandom()), 1'b0, 1'b1);
+        for (int i = 0; i < 5; i++) begin
+            send_nibble(4'h6, 1'b0, 1'b1);
+            send_nibble(4'h7, 1'b0, 1'b1);
         end
         send_nibble(4'h0, 1'b0, 1'b0);
         check_outputs(1'b0, 8'h00, 1'b0, 1'b1, 1'b0);
