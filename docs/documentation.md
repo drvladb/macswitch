@@ -90,6 +90,8 @@ The RX consists of a couple submodules: `rx_phy_interface`, `rx_controller`, and
 - `rx_controller` is responsible for interfacing with the switch and keeping track of the current Ethernet frame. It handles frame allocation, memory accesses, and extracting key information like source MAC address.
 - `crc` is responsible for calculating the CRC of the incoming Ethernet frame from header to FCS (Correct CRC residual should be `0x2144DF1C`).
 
+The `rx_phy_interface` relies on a rising edge detector to generate an enable signal from `clk` and `rx_clk`. This means that if `clk` and `rx_clk` are synchronous, it will take minimal 2 `clk` cycles for combinational logic to be registered (1 cycle for enable signal `rx_tick` to be registered and 1 cycle for combinational logic to be registered).
+
 ## TX Operation
 
 The TX is responsible for obtaining frames stored in the shared memory, packaging them for transmitting, and sending them to the PHY through MII/RMII.
