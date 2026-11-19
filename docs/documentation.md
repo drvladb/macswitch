@@ -378,6 +378,22 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | in | Input | Serial input |
 | det | Output | Registered active high signal for rising edge detected |
 
+#### Flex Counter
+
+| Parmeter Name | Bounds | Description |
+| ------------- | ------ | ----------- |
+| Size | Any, default `8` | Width of the counter register |
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| clear | Input | Sync active high clear signal, highest priority |
+| count_enable | Input | Sync active high enable counting signal |
+| rollover_val\[SIZE-1:0\] | Input | Rollover value |
+| count_out\[SIZE-1:0\] | Output | Counter value |
+| rollover_flag | Output | Active high 1 cycle pulse when counter rolls over |
+
 ### References
 
 * [Ethernet frame Wikipedia](https://en.wikipedia.org/wiki/Ethernet_frame)
