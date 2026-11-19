@@ -154,9 +154,10 @@ Top level paramters for synthesis-time design parametrization
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
 | RX Controls | | |
-| \[PORT_NO\] alloc_frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame number |
+| \[PORT_NO\] alloc_ready | Output | Allocator can accept the allocate request |
 | \[PORT_NO\] alloc_done | Output | Allocation complete, does not guarantee success |
 | \[PORT_NO\] alloc_er | Output | Allocation failed, valid when alloc_done is high |
+| \[PORT_NO\] alloc_frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame number |
 | \[PORT_NO\] frame_done | Input | Frame validation complete, does not guarantee success |
 | \[PORT_NO\] frame_er | Input | Frame validation failed, valid when frame_done is high |
 | \[PORT_NO\] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
@@ -254,10 +255,11 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | w_addr\[FRAME_LEN-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
 | w_valid | Output | Write request valid; held until accepted with w_ready |
+| alloc_ready | Input | Allocator can accept the allocate request |
 | alloc_done | Input | Allocation complete, does not guarantee success |
 | alloc_er | Input | Allocation failed, valid when alloc_done is high |
 | alloc_frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame number |
-| alloc | Output | Allocate free frame |
+| alloc_valid | Output | Allocate request valid; held until accepted with alloc_ready |
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
 | frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame index |
@@ -298,10 +300,11 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | w_addr\[FRAME_LEN-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
 | w_valid | Output | Write request valid; held until accepted with w_ready |
+| alloc_ready | Input | Allocator can accept the allocate request |
 | alloc_done | Input | Allocation complete, does not guarantee success |
 | alloc_er | Input | Allocation failed, valid when alloc_done is high |
 | alloc_frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame number |
-| alloc | Output | Allocate free frame |
+| alloc_valid | Output | Allocate request valid; held until accepted with alloc_ready |
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
 | frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame index |
