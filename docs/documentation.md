@@ -390,9 +390,7 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | n_rst | Input | Async active low reset |
 | clear | Input | Sync active high clear signal, highest priority |
 | count_enable | Input | Sync active high enable counting signal |
-| rollover_val\[SIZE-1:0\] | Input | Rollover value |
 | count_out\[SIZE-1:0\] | Output | Counter value |
-| rollover_flag | Output | Active high 1 cycle pulse when counter rolls over |
 
 ### References
 
