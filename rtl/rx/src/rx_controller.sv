@@ -18,10 +18,11 @@ module rx_controller # (
     output logic [FRAME_LEN_W-1:0] w_addr,
     output logic [31:0] w_data,
     // allocator
+    input logic alloc_ready,
     input logic alloc_done,
     input logic alloc_er,
     input logic [FRAME_NUM_W-1:0] alloc_frame_num,
-    output logic alloc,
+    output logic alloc_valid,
     // switch core
     output logic frame_done,
     output logic frame_er,

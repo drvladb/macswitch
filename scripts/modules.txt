@@ -8,8 +8,9 @@
 # common
 common,crc,1.0.0,CRC32,none,none,none,none
 common,rising_edge_det,1.0.0,Rising Edge Detector,none,none,none,none
+common,flex_counter,1.0.0,Flexible Counter,none,none,none,none
 
 # rx
 rx,rx_top,1.0.0,RX Top Level,none,none,none,none
-rx,rx_controller,1.0.0,RX MAC Controller,hsve:macswitch:rx_phy_interface:1.0.0;hsve:macswitch:crc:1.0.0,none,none,none
+rx,rx_controller,1.0.0,RX MAC Controller,hsve:macswitch:rx_phy_interface:1.0.0;hsve:macswitch:crc:1.0.0;hsve:flex_counter:1.0.0,none,none,none
 rx,rx_phy_interface,1.0.0,RX PHY Interface,hsve:macswitch:rising_edge_det:1.0.0,none,none,none
