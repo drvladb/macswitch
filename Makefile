@@ -1,4 +1,5 @@
 FUSESOC := ./.venv/bin/fusesoc
+# FUSESOC := fusesoc
 BUILD_DIR := ./build
 ORG := hsve
 PROJECT := macswitch
@@ -84,15 +85,20 @@ vsim_%_src:
 
 qsim_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --run --target sim --tool modelsim $(ORG):$(PROJECT):$*
+
 
 qsim_%_src:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --run --target sim --tool modelsim $(ORG):$(PROJECT):$*
 
 qsimgui_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
-	# ensure we grab the correct makefile by using a custom find (a_b_c_*, * to get ver). patsubst is needed because make
-	# is a stupid prgram and thinks that % is actually %.s (?????), and thus produces a . that needs to be removed
-	@$(MAKE) -C $$(dirname $$(find $(BUILD_DIR)/$(ORG)_$(PROJECT)_$(patsubst %.,%,$*)* -name Makefile)) run-gui
+	@# copy waves.tcl, not sure how it picks it up in the 337 make
+	# @cp scripts/support/waves.tcl $(BUILD_DIR)/$(ORG)_$(PROJECT)_$(patsubst %.,%,$*)_1.0.0/sim-modelsim/
+	@# ensure we grab the correct makefile by using a custom find (a_b_c_*, * to get ver). patsubst is needed because make
+	@# is a stupid prgram and thinks that % is actually %.s (?????), and thus produces a . that needs to be removed
+	@$(MAKE) -C $$(dirname $$(find $(BUILD_DIR)/$(ORG)_$(PROJECT)_$(patsubst %.,%,$*)_1.0.0 -name Makefile)) run-gui
 
 setup_pdf:
 	# delete buildpdf if it exists

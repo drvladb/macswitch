@@ -4,7 +4,7 @@ name: "hsve:macswitch:questafiles"
 filesets:
     scripts:
         files:
-            - "waves.tcl"
+            - "waves.tcl": {copyto: "waves.tcl"}
         file_type: user
 
 targets:

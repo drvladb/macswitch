@@ -18,6 +18,7 @@ echo "==== (local) FuseSoC ===="
 # if ! command -v fusesoc >/dev/null 2>&1; then
 if [[ ! -f ".venv/bin/fusesoc" ]]; then
     echo "fusesoc is not installed, installing"
+    # pip3 install fusesoc==2.3
     pip3 install fusesoc
 fi
 
