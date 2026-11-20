@@ -95,8 +95,10 @@ module tb_rx_phy_interface ();
 
         test_name = "EOF Detection";
         for (int i = 0; i < 5; i++) begin
-            send_nibble(4'h6, 1'b0, 1'b1);
-            send_nibble(4'h7, 1'b0, 1'b1);
+            send_nibble(4'hA, 1'b0, 1'b1);
+            send_nibble(4'hB, 1'b0, 1'b1);
+            send_nibble(4'hC, 1'b0, 1'b1);
+            send_nibble(4'hD, 1'b0, 1'b1);
         end
         send_nibble(4'h0, 1'b0, 1'b0);
         check_outputs(1'b0, 8'h00, 1'b0, 1'b1, 1'b0);
