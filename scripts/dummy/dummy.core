@@ -17,8 +17,8 @@ III
     tb:
         files:
             - "tb/tb_CCC.sv"
-            - "waves/CCC.do": { file_type: user }
-            - "waves/CCC.gtkw": { file_type: user }
+            - "waves/CCC.do": { file_type: user, copyto: "waves/CCC.do" }
+            - "waves/CCC.gtkw": { file_type: user, copyto: "waves/CCC.gtkw" }
         file_type: systemVerilogSource
         depend:
             - "AAA:BBB:questafiles"
