@@ -5,7 +5,7 @@ module flex_counter #(
     input logic n_rst,
     input logic clear,
     input logic count_enable,
-    output logic [SIZE-1:0] count_out,
+    output logic [SIZE-1:0] count_out
 );
 
     logic [SIZE-1:0] out_n;
