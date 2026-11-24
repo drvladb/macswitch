@@ -3,6 +3,10 @@ import zlib
 
 
 def create_fcs(data: bytes) -> bytes:
+    # this operation is inspired by
+    # https://stackoverflow.com/questions/59953944/how-to-get-ethernet-magical-number-0xc704dd7b-from-zlib-crc32-calculator
+    # which shows a simple way to compute a crc for ethernet in python without implementing the algo itself
+    # which is not hard, but this is done to verify that we match an existing impl
     return zlib.crc32(data).to_bytes(4, 'little')
 
 # dest and src mac should be in the AA:BB:CC:DD:EE:FF format
@@ -77,6 +81,7 @@ def frame2data(frame: bytes) -> dict:
     return packet
 
 if __name__ == "__main__":
+    # some inline testing
     frame = data2frame(dest_mac="AA:BB:CC:DD:EE:FF", src_mac="00:11:22:33:44:55", data=b"testing. abcd123")
     print(frame)
     data = frame2data(frame)
