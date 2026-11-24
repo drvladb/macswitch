@@ -15,26 +15,12 @@ module tb_rx_controller ();
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
         @(posedge clk);
-        #1ps;
-    endtask
-
-    task automatic check(
-        input logic exp,
-        input logic actual
-    );
-        if (exp !== actual)
-            $error("FAILED at %0t", $time);
     endtask
 
     initial begin
         reset_dut();
 
         $finish;
-    end
-
-    initial begin
-        #(CLK_PERIOD * 10000);
-        $fatal(1, "Testbench timeout");
     end
 
 endmodule

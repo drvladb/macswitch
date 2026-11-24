@@ -15,18 +15,12 @@ module tb_template ();
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
         @(posedge clk);
-        #1ps;
     endtask
 
     initial begin
         reset_dut();
 
         $finish;
-    end
-
-    initial begin
-        #(CLK_PERIOD * 10000);
-        $fatal(1, "Testbench timeout");
     end
 
 endmodule
