@@ -92,7 +92,6 @@ lint_%:
 vsim_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool verilator $(ORG):$(PROJECT):$*
 
-<<<<<<< HEAD
 vsim_%_src:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool verilator $(ORG):$(PROJECT):$*
 
@@ -141,12 +140,10 @@ documentation_pdf: docs/documentation.pdf
 verif_plan: docs/documentation.pdf docs/verifplan.pdf docs/deliverables/verifplanforeword.pdf
 	@echo "Creating verification plan"
 	@pdfunite buildpdf/verifplanforeword.pdf buildpdf/verifplan.pdf buildpdf/documentation.pdf buildpdf/ms_prelim_verification_plan.pdf
-=======
 
 # simulation tools
 sim_base:
 	PYTHONPATH="." .venv/bin/python3 tools/sim/main.py
->>>>>>> 021c56c (tool: makefile defaults to help, sim_base target)
 
 help:
 	@echo "Mac Switch Makefile"
@@ -163,7 +160,6 @@ help:
 	@echo "> clean: Clean build related outputs"
 	@echo "> veryclean: Clean build related outputs AND project setup"
 	@echo ""
-<<<<<<< HEAD
 	@echo "Build & Sim:"
 	@echo "> syn_<module>: synthesize module using design compiler"
 	@echo "> ysyn_<module>: (NOT IMPLEMENTED) synthesize module using yosys"
@@ -179,13 +175,5 @@ help:
 	@echo "> setup_pdf: setup some things to produce nice-ish pdfs"
 	@echo "> documentation_pdf: Export just documentation.md"
 	@echo "> verif_plan: export the submission for the verification plan"
-=======
-	@echo "SV Build and Sim:"
-	@echo "> syn_<module>: (NOT IMPLEMENTED) synthesize module"
-	@echo "> lint_<module>: Lint source sv using verilator"
-	@echo "> vsim_<module>_src: Simulate source sv using verilator"
-	@echo "> qsim_<module>_src: (NOT IMPLEMENTED) Simulate source sv using questa"
-	@echo ""
 	@echo "Functional Sim:"
 	@echo "> sim_base: Run a basic simulation"
->>>>>>> 021c56c (tool: makefile defaults to help, sim_base target)
