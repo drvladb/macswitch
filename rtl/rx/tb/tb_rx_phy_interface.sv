@@ -96,11 +96,26 @@ module tb_rx_phy_interface ();
         for (int i = 0; i < 5; i++) begin
             send_nibble(4'hA, 1'b0, 1'b1);
             send_nibble(4'hB, 1'b0, 1'b1);
+            check_outputs(1'b1, 8'hBA, 1'b0, 1'b0, 1'b0);
             send_nibble(4'hC, 1'b0, 1'b1);
             send_nibble(4'hD, 1'b0, 1'b1);
+            check_outputs(1'b1, 8'hDC, 1'b0, 1'b0, 1'b0);
         end
         send_nibble(4'h0, 1'b0, 1'b0);
         check_outputs(1'b0, 8'h00, 1'b0, 1'b1, 1'b0);
+
+        test_name = "PHY Error";
+        send_nibble(4'h5, 1'b0, 1'b1);
+        send_nibble(4'hD, 1'b0, 1'b1);
+        check_outputs(1'b0, 8'h0D, 1'b1, 1'b0, 1'b0);
+        send_nibble(4'hA, 1'b0, 1'b1);
+        send_nibble(4'hB, 1'b0, 1'b1);
+        check_outputs(1'b1, 8'hBA, 1'b0, 1'b0, 1'b0);
+        send_nibble(4'hC, 1'b0, 1'b1);
+        send_nibble(4'hD, 1'b1, 1'b1);
+        check_outputs(1'b1, 8'hDC, 1'b0, 1'b0, 1'b1);
+
+        repeat (10) @(negedge clk);
 
         $finish;
     end
