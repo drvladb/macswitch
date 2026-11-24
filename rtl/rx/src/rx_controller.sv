@@ -12,7 +12,7 @@ module rx_controller # (
     input logic phy_er,
     // arbiter
     input logic w_ready,
-    input logic w_done,
+    // input logic w_done,
     output logic w_valid,
     output logic [FRAME_NUM_W-1:0] w_frame,
     output logic [FRAME_LEN_W-1:0] w_addr,
@@ -58,7 +58,7 @@ module rx_controller # (
 
     state_t state, state_n;
     logic frame_done_n, frame_er_n;
-    logic [FRAME_NUM_W-1:0] frame_len_n;
+    logic [FRAME_LEN_W-1:0] frame_len_n;
     logic [47:0] src_mac_n, dst_mac_n;
     logic error;
 
@@ -121,16 +121,19 @@ module rx_controller # (
                 end
             end
             FINALIZE: begin
-                state_n = IDLE;
-                frame_len_n = byte_cnt;
-                frame_done_n = 1'b1;
-                if (byte_cnt < MIN_LEN || byte_cnt > FRAME_LEN || crc_i != RESIDUAL) begin
+                if (w_last) begin
+                    state_n = IDLE;
+                    frame_done_n = 1'b1;
+                end
+                if (error || byte_cnt < MIN_LEN || byte_cnt > FRAME_LEN || crc_i != RESIDUAL) begin
                     frame_er_n = 1'b1;
                 end
+                frame_len_n = byte_cnt;
             end
             DROP: begin
                 if (frame_end) state_n = FINALIZE;
             end
+            default: state_n = state;
         endcase
     end : FSM
 
@@ -141,6 +144,7 @@ module rx_controller # (
         alloc_valid_n = alloc_valid;
         allocated_n = allocated;
         w_frame_n = w_frame;
+        alloc_drop = 1'b0;
         if (state_n == DST_MAC) begin
             alloc_valid_n = 1'b1;
         end else if (alloc_valid && alloc_ready) begin
@@ -154,28 +158,34 @@ module rx_controller # (
                 allocated_n = 1'b1;
             end
         end
-        if (!allocated && field_cnt == '3 && byte_valid) begin
+        if (!allocated && field_cnt == 3 && byte_valid) begin
             alloc_drop = 1'b1;
         end
     end : ALLOC
 
-    logic w_valid_n, w_drop;
+    logic w_valid_n, w_drop, w_last;
     logic [FRAME_NUM_W-1:0] w_frame_n;
-    logic [FRAME_LEN_W-1:0] w_addr_n, word_cnt;
+    logic [FRAME_LEN_W-1:0] w_addr_n;
     logic [31:0] w_data_n, w_buf, w_buf_n;
+    logic [1:0] word_cnt;
 
     always_comb begin : MEM
         w_valid_n = w_valid;
         w_addr_n = w_addr;
         w_data_n = w_data;
         w_buf_n = w_buf;
+        w_drop = 1'b0;
+        w_last = 1'b0;
         word_cnt = byte_cnt[1:0];
         if (w_valid && w_ready) begin
             w_valid_n = 1'b0;
+            if (state == FINALIZE) begin
+                w_last = 1'b1;
+            end
         end
         if (byte_valid && state != IDLE && state != DROP) begin
             w_buf_n[word_cnt*8+:8] = rx_byte;
-            if (word_cnt == '3) begin
+            if (word_cnt == 3) begin
                 if (!w_valid || (w_valid && w_ready)) begin
                     w_addr_n = byte_cnt >> 2;
                     w_data_n = w_buf_n;
@@ -184,7 +194,7 @@ module rx_controller # (
                     w_drop = 1'b1;
                 end
             end
-        end else if (frame_end && word_cnt != '0) begin
+        end else if (state == FINALIZE && word_cnt != 0 && (!w_valid || (w_valid && w_ready))) begin
             w_addr_n = byte_cnt >> 2;
             w_data_n = w_buf_n;
             w_valid_n = 1'b1;
@@ -196,30 +206,32 @@ module rx_controller # (
             state <= IDLE;
             frame_done <= 1'b0;
             frame_er <= 1'b0;
+            frame_num <= '0;
             frame_len <= '0;
             src_mac <= 48'h0;
             dst_mac <= 48'h0;
             allocated <= 1'b0;
-            allo_valid <= 1'b0;
+            alloc_valid <= 1'b0;
             w_valid <= 1'b0;
             w_frame <= '0;
-            w_addr = '0;
-            w_data = 32'h0;
-            w_buf = 32'h0;
+            w_addr <= '0;
+            w_data <= 32'h0;
+            w_buf <= 32'h0;
         end else begin
             state <= state_n;
             frame_done <= frame_done_n;
             frame_er <= frame_er_n;
             frame_len <= frame_len_n;
+            frame_num <= w_frame_n;
             src_mac <= src_mac_n;
             dst_mac <= dst_mac_n;
             allocated <= allocated_n;
-            allo_valid <= alloc_valid_n;
+            alloc_valid <= alloc_valid_n;
             w_valid <= w_valid_n;
             w_frame <= w_frame_n;
-            w_addr = w_addr_n;
-            w_data = w_data_n;
-            w_buf = w_buf_n;
+            w_addr <= w_addr_n;
+            w_data <= w_data_n;
+            w_buf <= w_buf_n;
         end
     end : REG
 
