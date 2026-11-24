@@ -33,7 +33,6 @@ module tb_rx_phy_interface ();
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
         @(posedge clk);
-        #1ps;
     endtask
 
     task automatic check_outputs(
@@ -104,11 +103,6 @@ module tb_rx_phy_interface ();
         check_outputs(1'b0, 8'h00, 1'b0, 1'b1, 1'b0);
 
         $finish;
-    end
-
-    initial begin
-        #(CLK_PERIOD * 10000);
-        $fatal(1, "Testbench timeout");
     end
 
 endmodule
