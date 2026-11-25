@@ -37,8 +37,6 @@ module rx_controller #(
 );
 
     import switch_pkg::*;
-    localparam FRAME_NUM_W = $clog2(FRAME_NUM);
-    localparam FRAME_LEN_W = $clog2(FRAME_LEN + 1);
 
     typedef enum logic [2:0] {
         IDLE,
