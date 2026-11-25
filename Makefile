@@ -71,7 +71,7 @@ gen_support: setup_tools
 
 # picks up core locations thorugh fusesoc.conf
 # default command: fusesoc run --build-root $(BUILD) --setup --build --target $(2) --tool $(3) $(MG):$(COURSE):$(1)
-dcsync_%:
+syn_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target syn --tool design_compiler $(ORG):$(PROJECT):$*
 
 lint_%:
@@ -144,7 +144,7 @@ help:
 	@echo "> veryclean: Clean build related outputs AND project setup"
 	@echo ""
 	@echo "Build & Sim:"
-	@echo "> dcsyn_<module>: synthesize module using design compiler"
+	@echo "> syn_<module>: synthesize module using design compiler"
 	@echo "> ysyn_<module>: (NOT IMPLEMENTED) synthesize module using yosys"
 	@echo "> lint_<module>: Lint source sv using verilator"
 	@echo "> vsim_<module>: Simulate source sv using verilator"
