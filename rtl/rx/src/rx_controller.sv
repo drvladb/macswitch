@@ -1,6 +1,6 @@
-module rx_controller # (
-    parameter FRAME_NUM = 16,
-    parameter FRAME_LEN = 1518
+module rx_controller #(
+    parameter FRAME_NUM = switch_pkg::FRAME_NUM,
+    parameter FRAME_LEN = switch_pkg::FRAME_LEN
 ) (
     input logic clk,
     input logic n_rst,
@@ -36,10 +36,9 @@ module rx_controller # (
     output logic crc_en
 );
 
+    import switch_pkg::*;
     localparam FRAME_NUM_W = $clog2(FRAME_NUM);
-    localparam FRAME_LEN_W = $clog2(FRAME_LEN);
-    localparam logic [FRAME_LEN_W-1:0] MIN_LEN = 'd64;
-    localparam logic [31:0] RESIDUAL = 32'h2144DF1C;
+    localparam FRAME_LEN_W = $clog2(FRAME_LEN + 1);
 
     typedef enum logic [2:0] {
         IDLE,
@@ -133,7 +132,7 @@ module rx_controller # (
                     state_n = IDLE;
                     frame_done_n = 1'b1;
                 end
-                if (error || byte_cnt < MIN_LEN || crc_i != RESIDUAL) begin
+                if (error || byte_cnt < MIN_LEN || crc_i != CRC_RESIDUAL) begin
                     frame_er_n = 1'b1;
                 end
                 frame_len_n = byte_cnt;

@@ -86,7 +86,7 @@ The RX is responsible for receiving inputs from the Ethernet PHY in the form of 
 
 The RX consists of a couple submodules: `rx_phy_interface`, `rx_controller`, and `crc`.
 
-- `rx_phy_interface` receives the MII/RMII inputs and assembles the input data into a byte for the `rx_controller` and `crc`. It also handles frame detection by searching the input nibbles for the preamble and SFD bytes (7 bytes of 0x5 for preamble and 0xD5 for SFD).
+- `rx_phy_interface` receives the MII/RMII inputs and assembles the input data into a byte for the `rx_controller` and `crc`. It also handles frame detection by searching the input nibbles for the preamble and SFD bytes (7 bytes of 0x55 for preamble and 0xD5 for SFD).
 - `rx_controller` is responsible for interfacing with the switch and keeping track of the current Ethernet frame. It handles frame allocation, memory accesses, and extracting key information like source MAC address.
 - `crc` is responsible for calculating the CRC of the incoming Ethernet frame from header to FCS (Correct CRC residual should be `0x2144DF1C`).
 
@@ -112,11 +112,13 @@ Top level paramters for synthesis-time design parametrization
 
 | Parameter Name | Bounds | Description |
 | --------- | --------- | ----------- |
-| MEM_FRAMES | `[4, 32]`, default `16` | Number of frame SRAMs to generate |
-| FRAME_SIZE | `1516, 9000`, default `1516` | The maximum size of any given frame |
 | PORT_NO | `[3, 16]`, default `4` | The number of full-duplex ports to be spawned in the final design, normally dicates `[n]` |
-| FRAME_NUM | `$clog2(MEM_FRAMES) == 4` | Width of the frame number bus|
-| FRAME_LEN | `$clog2(FRAME_SIZE) == 11` | Maximum size of the portion of a frame that needs to be stored |
+| FRAME_NUM | `[4, 32]`, default `16` | Number of SRAM frames |
+| FRAME_LEN | `[1518, 9000]`, default `1518` | Maximum size of a single frame in bytes |
+| FRAME_NUM_W | `$clog2(FRAME_NUM)` | Bus width of `FRAME_NUM` |
+| FRAME_LEN_W | `$clog2(FRAME_LEN)` | Bus width of `FRAME_LEN` |
+| MIN_LEN | `64` | Minimum size of a singe frame in bytes |
+| CRC_RESIDUAL | `0x2144DF1C` | Expected CRC output including FCS |
 
 > [!WARNING]
 > TODO: Remove these `FRAME_NUM` and `FRAME_LEN` in exchange for `localparam` + `$clog2` in the system.
@@ -182,10 +184,10 @@ TODO: wavedrom?
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
-| \[MEM_FRAMES\] read | Output | SRAM read request |
-| \[MEM_FRAMES\] write | Output | SRAM write request |
-| \[MEM_FRAMES\] data_i\[31:0\] | Output | SRAM write to data |
-| \[MEM_FRAMES\] data_o\[31:0\] | Input | SRAM read from data |
+| \[FRAME_NUM_W\] read | Output | SRAM read request |
+| \[FRAME_NUM_W\] write | Output | SRAM write request |
+| \[FRAME_NUM_W\] data_i\[31:0\] | Output | SRAM write to data |
+| \[FRAME_NUM_W\] data_o\[31:0\] | Input | SRAM read from data |
 | RX Writes| | |
 | \[PORT_NO\] w_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for write transaction |
 | \[PORT_NO\] w_data\[31:0\] | Input | 32 bit data assembled from 4 rx_bytes |
@@ -234,25 +236,9 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | req_valid | Input | Valid MAC table request for learning and searching from RX |
 | src_port\[PORT_NO-1:0\] | Input | Source port number to be learned/updated |
 | src_mac\[47:0\] | Input | Source MAC address to be learned/updated |
-| dst_mac\[47:0\] | Input | Destination MAC address to be searched in MAC table for port number |
-| req_done | Output | MAC table request done |
-| dst_hit | Output | Successful MAC table hit for `dst_mac` |
-| dst_port\[PORT_NO-1:0\] | Output | Destination port number |
-
-#### RX Top Level
-
-| Port Name | Direction | Description |
-| --------- | --------- | ----------- |
-| clk | Input | Core clock |
-| n_rst | Input | Async active low reset |
-| rx_clk | Input | MII clock, synchronous to clk|
-| rxd\[3:0\] | Input | 4 bit nibble from PHY |
-| rx_er | Input | Error signal from PHY |
-| rx_dv | Input | Active high signal indicating rxd data valid |
-| w_ready | Input | Arbiter can accept the write request |
-| w_done | Input | One-core-cycle pulse indicating the write completed |
-| w_frame\[FRAME_NUM-1:0\] | Output | Frame number to write to |
-| w_addr\[FRAME_LEN-1:0\] | Output | Word offset within a frame for write transaction |
+| dst_mac\[47:0\] | Input | Destination MAC address to be searched in MAC table for port number | | req_done | Output | MAC table request done | | dst_hit | Output | Successful MAC table hit for `dst_mac` | | dst_port\[PORT_NO-1:0\] | Output | Destination port number | #### RX Top Level | Port Name | Direction | Description | | --------- | --------- | ----------- | | clk | Input | Core clock | | n_rst | Input | Async active low reset | | rx_clk | Input | MII clock, synchronous to clk| | rxd\[3:0\] | Input | 4 bit nibble from PHY | | rx_er | Input | Error signal from PHY | | rx_dv | Input | Active high signal indicating rxd data valid | | w_ready | Input | Arbiter can accept the write request | | w_done | Input | One-core-cycle pulse indicating the write completed |
+| w_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to write to |
+| w_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
 | w_valid | Output | Write request valid; held until accepted with w_ready |
 | alloc_ready | Input | Allocator can accept the allocate request |
@@ -262,8 +248,8 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | alloc_valid | Output | Allocate request valid; held until accepted with alloc_ready |
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
-| frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame index |
-| frame_len\[FRAME_LEN-1:0\] | Output | Frame length excluding preamble and SFD |
+| frame_num\[FRAME_NUM_W-1:0\] | Output | Allocated frame index |
+| frame_len\[FRAME_LEN_W-1:0\] | Output | Frame length excluding preamble and SFD |
 | src_mac\[47:0\] | Output | Metadata for MAC learning |
 | dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
 
@@ -296,19 +282,19 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | phy_er | Input | Latched rx_er to indicate PHY errors |
 | w_ready | Input | Arbiter can accept the write request |
 | w_done | Input | One-core-cycle pulse indicating the write completed |
-| w_frame\[FRAME_NUM-1:0\] | Output | Frame number to write to |
-| w_addr\[FRAME_LEN-1:0\] | Output | Word offset within a frame for write transaction |
+| w_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to write to |
+| w_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
 | w_valid | Output | Write request valid; held until accepted with w_ready |
 | alloc_ready | Input | Allocator can accept the allocate request |
 | alloc_done | Input | Allocation complete, does not guarantee success |
 | alloc_er | Input | Allocation failed, valid when alloc_done is high |
-| alloc_frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame number |
+| alloc_frame_num\[FRAME_NUM_W-1:0\] | Input | Allocated frame number |
 | alloc_valid | Output | Allocate request valid; held until accepted with alloc_ready |
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
-| frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame index |
-| frame_len\[FRAME_LEN-1:0\] | Output | Frame length excluding preamble and SFD |
+| frame_num\[FRAME_NUM_W-1:0\] | Output | Allocated frame index |
+| frame_len\[FRAME_LEN_W-1:0\] | Output | Frame length excluding preamble and SFD |
 | src_mac\[47:0\] | Output | Metadata for MAC learning |
 | dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
 | crc_i\[31:0\] | Input | Current CRC output |
@@ -325,8 +311,8 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | r_ready | Input | Arbiter can accept the read request |
 | r_done | Input | One-core-cycle pulse indicating read completion and valid r_data |
 | r_data\[31:0\] | Input | Returned memory word, captured when r_done is high |
-| r_frame\[FRAME_NUM-1:0\] | Output | Frame number to read from |
-| r_addr\[FRAME_LEN-1:0\] | Output | Word offset within the frame |
+| r_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to read from |
+| r_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within the frame |
 | r_valid | Output | Read request valid; held until accepted with r_ready |
 
 #### TX PHY Interface
@@ -352,8 +338,8 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | r_ready | Input | Arbiter can accept the read request |
 | r_done | Input | One-core-cycle pulse indicating read completion and valid r_data |
 | r_data\[31:0\] | Input | Returned memory word, captured when r_done is high |
-| r_frame\[FRAME_NUM-1:0\] | Output | Frame number to read from |
-| r_addr\[FRAME_LEN-1:0\] | Output | Word offset within the frame |
+| r_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to read from |
+| r_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within the frame |
 | r_valid | Output | Read request valid; held until accepted with r_ready |
 
 #### TX FIFO
