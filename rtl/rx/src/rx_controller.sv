@@ -1,6 +1,6 @@
 module rx_controller #(
-    parameter FRAME_NUM = switch_pkg::FRAME_NUM,
-    parameter FRAME_LEN = switch_pkg::FRAME_LEN
+    parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W,
+    parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W
 ) (
     input logic clk,
     input logic n_rst,
@@ -49,16 +49,25 @@ module rx_controller #(
         DROP
     } state_t;
 
-    logic [FRAME_LEN_W-1:0] byte_cnt, field_cnt;
-
-    flex_counter #(.SIZE(FRAME_LEN_W)) U1 (.clk(clk), .n_rst(n_rst), .clear(state != DST_MAC && state_n == DST_MAC), .count_enable(byte_valid), .count_out(byte_cnt));
-    flex_counter #(.SIZE(FRAME_LEN_W)) U2 (.clk(clk), .n_rst(n_rst), .clear(state_n != state), .count_enable(byte_valid), .count_out(field_cnt));
-
     state_t state, state_n;
     logic frame_done_n, frame_er_n;
     logic [FRAME_LEN_W-1:0] frame_len_n;
     logic [47:0] src_mac_n, dst_mac_n;
     logic error;
+
+    logic allocated, alloc_rsvp, alloc_drop;
+    logic alloc_valid_n, allocated_n, alloc_rsvp_n;
+
+    logic w_valid_n, w_drop;
+    logic [FRAME_NUM_W-1:0] w_frame_n;
+    logic [FRAME_LEN_W-1:0] w_addr_n;
+    logic [31:0] w_data_n, w_buf, w_buf_n;
+    logic [1:0] word_cnt;
+
+    logic [FRAME_LEN_W-1:0] byte_cnt, field_cnt;
+
+    flex_counter #(.SIZE(FRAME_LEN_W)) U1 (.clk(clk), .n_rst(n_rst), .clear(state != DST_MAC && state_n == DST_MAC), .count_enable(byte_valid), .count_out(byte_cnt));
+    flex_counter #(.SIZE(FRAME_LEN_W)) U2 (.clk(clk), .n_rst(n_rst), .clear(state_n != state), .count_enable(byte_valid), .count_out(field_cnt));
 
     always_comb begin : FSM
         state_n = state;
@@ -142,9 +151,6 @@ module rx_controller #(
         endcase
     end : FSM
 
-    logic allocated, alloc_rsvp, alloc_drop;
-    logic alloc_valid_n, allocated_n, alloc_rsvp_n;
-
     always_comb begin : ALLOC
         alloc_valid_n = alloc_valid;
         allocated_n = allocated;
@@ -173,12 +179,6 @@ module rx_controller #(
             alloc_rsvp_n = 1'b0;
         end
     end : ALLOC
-
-    logic w_valid_n, w_drop;
-    logic [FRAME_NUM_W-1:0] w_frame_n;
-    logic [FRAME_LEN_W-1:0] w_addr_n;
-    logic [31:0] w_data_n, w_buf, w_buf_n;
-    logic [1:0] word_cnt;
 
     always_comb begin : MEM
         w_valid_n = w_valid;
