@@ -54,6 +54,12 @@ def miisignals2bites(miisignals: list[int]) -> int | None:
 
     return None
 
+def mii_to_str(miisignals: list[list[int]]) -> str:
+    return "\n".join(["".join([str(z) for z in k]) for k in miisignals])
+
+def str_to_mii(miisignals: str) -> list[list[int]]:
+    return [[int(z) for z in k] for k in miisignals.split("\n")]
+
 # inline testing
 if __name__ == "__main__":
     print("Testing frame2mii")
