@@ -1,3 +1,4 @@
+import base64
 import random
 import zlib
 
@@ -50,7 +51,7 @@ def data2frame(dest_mac: str, src_mac: str, data: bytes, variable_preamble: bool
     return bytes(frame) # convert back to regular bytes
 
 
-def frame2data(frame: bytes) -> dict:
+def frame2rawdata(frame: bytes) -> dict:
     sfd_index = -1
     for i in range(10):
         if frame[i] == 0xD5:
@@ -79,6 +80,27 @@ def frame2data(frame: bytes) -> dict:
     computed_fcs = create_fcs(fcs_data)
     packet["valid"] = computed_fcs == packet["fcs"]
     return packet
+
+def frame2data(frame: bytes) -> dict:
+    # process to the raw output
+    # {'preamble': b'UUUUUUU', 'sdf': b'\xd5', 'dest_mac': b'\xaa\xbb\xcc\xdd\xee\xff',
+    # 'src_mac': b'\x00\x11"3DU', 'size': b'\x00\x10', 'data': b'testing. abcd123', 'fcs': b'\x86/\xa9\x19', 'valid': True}
+    raw = frame2rawdata(frame)
+    # include all data in the file format
+
+    # dest_mac src_mac data(base64) variable_preamble preamble_ct valid
+    preamble_count = len(raw["preamble"])
+    var_pre = preamble_count != 7
+    out = {
+        "dest_mac": raw["dest_mac"].hex(":"),
+        "src_mac": raw["src_mac"].hex(":"),
+        "data": base64.b64encode(raw["data"]).decode("ascii"),
+        "variable_preamble": var_pre,
+        "preamble_ct": preamble_count if var_pre else -1,
+        "valid": raw["valid"]
+    }
+
+    return out
 
 if __name__ == "__main__":
     # some inline testing

@@ -6,6 +6,9 @@ out
 build
 .cache
 
+# packet data
+tmpdata
+
 # md2pdf outputs, as well as style library
 buildpdf
 

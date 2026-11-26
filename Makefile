@@ -145,6 +145,12 @@ verif_plan: docs/documentation.pdf docs/verifplan.pdf docs/deliverables/verifpla
 sim_base:
 	PYTHONPATH="." .venv/bin/python3 tools/sim/main.py
 
+# data tools
+gen_data:
+	@mkdir -p tmpdata
+	@mkdir -p tmpdata/basic
+	@scripts/packettool.sh -o r tmpdata/basic/basic
+
 help:
 	@echo "Mac Switch Makefile"
 	@echo "Getting Started:"
@@ -175,5 +181,7 @@ help:
 	@echo "> setup_pdf: setup some things to produce nice-ish pdfs"
 	@echo "> documentation_pdf: Export just documentation.md"
 	@echo "> verif_plan: export the submission for the verification plan"
-	@echo "Functional Sim:"
+	@echo ""
+	@echo "Functional Sim & Data:"
 	@echo "> sim_base: Run a basic simulation"
+	@echo "> gen_data: Generate some test data"
