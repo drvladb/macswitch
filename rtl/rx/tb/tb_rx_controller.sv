@@ -3,6 +3,13 @@ module tb_rx_controller ();
     import switch_pkg::*;
 
     localparam time CLK_PERIOD = 10ns;
+    string test_name;
+
+    int alloc_delay, alloc_cur_delay;
+    logic alloc_fail;
+    int w_delay, w_cur_delay;
+    logic [FRAME_LEN_W-1:0] exp_frame_len;
+    logic [47:0] exp_dst_mac, exp_src_mac;
 
     logic clk = 1'b0;
     logic n_rst = 1'b1;
@@ -29,6 +36,8 @@ module tb_rx_controller ();
 
     rx_controller DUT (.*);
 
+    logic [7:0] byte_queue[$];
+
     always #(CLK_PERIOD / 2) clk = ~clk;
 
     task automatic reset_dut;
@@ -39,8 +48,168 @@ module tb_rx_controller ();
         @(posedge clk);
     endtask
 
+    task automatic reset_inputs;
+        rx_byte = 8'h0;
+        byte_valid = 1'b0;
+        frame_start = 1'b0;
+        frame_end = 1'b0;
+        phy_er = 1'b0;
+        crc_i = 32'h0;
+    endtask
+
+    task automatic send_frame(
+        input int length,
+        input logic phy_er_en,
+        input int phy_er_delay,
+        input logic crc
+    );
+        @(negedge clk);
+        frame_start = 1'b1;
+        @(negedge clk);
+        frame_start = 1'b0;
+        for (int i = 0; i < length; i++) begin
+            if (i < 6) begin
+                rx_byte = exp_dst_mac[i*8+:8];
+            end else if (i < 12) begin
+                rx_byte = exp_src_mac[(i-6)*8+:8];
+            end else begin
+                rx_byte = $urandom();
+            end
+            byte_valid = 1'b1;
+            byte_queue.push_back(rx_byte);
+            if (i == phy_er_delay) begin
+                phy_er = phy_er_en;
+            end
+            @(negedge clk);
+            byte_valid = 1'b0;
+            repeat (79) @(negedge clk);
+        end
+        frame_end = 1'b1;
+        if (crc) begin
+            crc_i = CRC_RESIDUAL;
+        end
+        @(negedge clk);
+        frame_end = 1'b0;
+        test_name = "96 bits IFG";
+        repeat (960) @(negedge clk); // 96 bits IFG
+        crc_i = 32'h0;
+    endtask
+
+    task automatic check_frame(
+        input logic exp_frame_er,
+        input logic [FRAME_NUM_W-1:0] exp_frame_num,
+        input logic [FRAME_LEN_W-1:0] exp_frame_len,
+        input logic [47:0] exp_src_mac,
+        input logic [47:0] exp_dst_mac
+    );
+        
+    endtask
+
+    always_ff @(posedge clk or negedge n_rst) begin // allocation model
+        if (!n_rst) begin
+            alloc_ready <= 1'b0;
+            alloc_cur_delay <= 0;
+            alloc_done <= 1'b0;
+            alloc_er <= 1'b0;
+            alloc_frame_num <= '0;
+        end else begin
+            alloc_done <= 1'b0;
+            if (alloc_valid && alloc_ready) begin // handshake
+                alloc_ready <= 1'b0;
+                alloc_cur_delay <= 0;
+                alloc_done <= 1'b1;
+                alloc_er <= alloc_fail;
+                alloc_frame_num <= alloc_fail ? '0 : '1;
+            end else if (alloc_cur_delay != 0) begin // allocation queued
+                alloc_cur_delay <= alloc_cur_delay - 1;
+                if (alloc_cur_delay == 1) begin
+                    alloc_ready <= 1'b1;
+                end
+            end else if (alloc_valid && !alloc_ready) begin // queue allocation
+                alloc_cur_delay <= alloc_delay;
+                if (alloc_delay == 0) begin
+                    alloc_ready <= 1'b1;
+                end
+            end
+        end
+    end
+
+    always_ff @(posedge clk or negedge n_rst) begin // memory model
+        if (!n_rst) begin
+            w_ready <= 1'b0;
+            w_cur_delay <= 0;
+        end else begin
+            if (w_valid && w_ready) begin // handshake
+                w_ready <= 1'b0;
+                w_cur_delay <= 0;
+            end else if (w_cur_delay != 0) begin // write queued
+                w_cur_delay <= w_cur_delay - 1;
+                if (w_cur_delay == 1) begin
+                    w_ready <= 1'b1;
+                end
+            end else if (w_valid && !w_ready) begin // queue write
+                w_cur_delay <= w_delay;
+                if (w_delay == 0) begin
+                    w_ready <= 1'b1;
+                end
+            end
+        end
+    end
+
     initial begin
+        test_name = "Reset";
+        reset_inputs();
         reset_dut();
+
+        test_name = "PHY Error";
+        alloc_delay = 10;
+        alloc_fail = 1'b0;
+        w_delay = 10;
+        send_frame(64, 1'b1, 32, 1'b1);
+
+        test_name = "Min Length Error";
+        alloc_delay = 10;
+        alloc_fail = 1'b0;
+        w_delay = 10;
+        send_frame(10, 1'b0, 0, 1'b1);
+
+        test_name = "Max Length Error";
+        alloc_delay = 10;
+        alloc_fail = 1'b0;
+        w_delay = 10;
+        send_frame(1600, 1'b0, 0, 1'b1);
+
+        test_name = "Invalid FCS";
+        alloc_delay = 10;
+        alloc_fail = 1'b0;
+        w_delay = 10;
+        send_frame(64, 1'b0, 0, 1'b0);
+
+        test_name = "Allocation Failure";
+        alloc_delay = 10;
+        alloc_fail = 1'b1;
+        w_delay = 10;
+        send_frame(64, 1'b0, 0, 1'b1);
+
+        test_name = "Allocation Handshake Error";
+        alloc_delay = 350;
+        alloc_fail = 1'b0;
+        w_delay = 10;
+        send_frame(64, 1'b0, 0, 1'b1);
+
+        test_name = "Memory Handshake Error";
+        alloc_delay = 10;
+        alloc_fail = 1'b0;
+        w_delay = 350;
+        send_frame(64, 1'b0, 0, 1'b1);
+
+        test_name = "Correct Frame";
+        alloc_delay = 10;
+        alloc_fail = 1'b0;
+        w_delay = 10;
+        send_frame(64, 1'b0, 0, 1'b1);
+
+        repeat (10) @(negedge clk);
 
         $finish;
     end
