@@ -160,54 +160,64 @@ module tb_rx_controller ();
         test_name = "Reset";
         reset_inputs();
         reset_dut();
+        exp_src_mac = 48'hAABBCCDDEEFF;
+        exp_dst_mac = 48'hFFEEDDCCBBAA;
 
         test_name = "PHY Error";
+        exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
         w_delay = 10;
-        send_frame(64, 1'b1, 32, 1'b1);
+        send_frame(exp_frame_len, 1'b1, 32, 1'b1);
 
         test_name = "Min Length Error";
+        exp_frame_len = 'd10;
         alloc_delay = 10;
         alloc_fail = 1'b0;
         w_delay = 10;
-        send_frame(10, 1'b0, 0, 1'b1);
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Max Length Error";
+        exp_frame_len = 'd1600;
         alloc_delay = 10;
         alloc_fail = 1'b0;
         w_delay = 10;
-        send_frame(1600, 1'b0, 0, 1'b1);
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Invalid FCS";
+        exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
         w_delay = 10;
-        send_frame(64, 1'b0, 0, 1'b0);
+        send_frame(exp_frame_len, 1'b0, 0, 1'b0);
 
         test_name = "Allocation Failure";
+        exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b1;
         w_delay = 10;
-        send_frame(64, 1'b0, 0, 1'b1);
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Allocation Handshake Error";
+        exp_frame_len = 'd64;
         alloc_delay = 350;
         alloc_fail = 1'b0;
         w_delay = 10;
-        send_frame(64, 1'b0, 0, 1'b1);
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Memory Handshake Error";
+        exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
         w_delay = 350;
-        send_frame(64, 1'b0, 0, 1'b1);
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Correct Frame";
+        exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
         w_delay = 10;
-        send_frame(64, 1'b0, 0, 1'b1);
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         repeat (10) @(negedge clk);
 
