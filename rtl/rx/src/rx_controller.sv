@@ -171,7 +171,7 @@ module rx_controller #(
                 allocated_n = 1'b1;
             end
         end
-        if (!allocated_n && field_cnt == 3 && byte_valid) begin
+        if (!allocated_n && word_cnt == 3 && byte_valid) begin
             alloc_drop = 1'b1;
         end
         if (state == IDLE) begin
