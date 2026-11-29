@@ -10,9 +10,8 @@ module rx_controller #(
     input logic frame_start,
     input logic frame_end,
     input logic phy_er,
-    // arbiter
+    // memory
     input logic w_ready,
-    // input logic w_done,
     output logic w_valid,
     output logic [FRAME_NUM_W-1:0] w_frame,
     output logic [FRAME_LEN_W-1:0] w_addr,
@@ -186,7 +185,6 @@ module rx_controller #(
         w_data_n = w_data;
         w_buf_n = w_buf;
         w_drop = 1'b0;
-        word_cnt = byte_cnt[1:0];
         if (w_valid && w_ready) begin
             w_valid_n = 1'b0;
         end
@@ -207,6 +205,8 @@ module rx_controller #(
             w_valid_n = 1'b1;
         end
     end : MEM
+
+    assign word_cnt = byte_cnt[1:0];
 
     always_ff @(posedge clk or negedge n_rst) begin : REG
         if (!n_rst) begin
