@@ -16,7 +16,7 @@ module tb_rx_controller ();
 
     logic [7:0] rx_byte;
     logic byte_valid, frame_start, frame_end, phy_er;
-    // arbiter
+    // memory
     logic w_ready, w_valid;
     logic [FRAME_NUM_W-1:0] w_frame;
     logic [FRAME_LEN_W-1:0] w_addr;
