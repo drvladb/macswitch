@@ -8,6 +8,8 @@ module tb_rx_controller ();
     int alloc_delay, alloc_cur_delay;
     logic alloc_fail;
     int w_delay, w_cur_delay;
+    logic exp_frame_er;
+    logic [FRAME_NUM_W-1:0] exp_frame_num;
     logic [FRAME_LEN_W-1:0] exp_frame_len;
     logic [47:0] exp_dst_mac, exp_src_mac;
 
@@ -35,8 +37,6 @@ module tb_rx_controller ();
     logic crc_init, crc_en;
 
     rx_controller DUT (.*);
-
-    logic [7:0] byte_queue[$];
 
     always #(CLK_PERIOD / 2) clk = ~clk;
 
@@ -76,7 +76,6 @@ module tb_rx_controller ();
                 rx_byte = $urandom();
             end
             byte_valid = 1'b1;
-            byte_queue.push_back(rx_byte);
             if (i == phy_er_delay) begin
                 phy_er = phy_er_en;
             end
@@ -95,14 +94,17 @@ module tb_rx_controller ();
         crc_i = 32'h0;
     endtask
 
-    task automatic check_frame(
-        input logic exp_frame_er,
-        input logic [FRAME_NUM_W-1:0] exp_frame_num,
-        input logic [FRAME_LEN_W-1:0] exp_frame_len,
-        input logic [47:0] exp_src_mac,
-        input logic [47:0] exp_dst_mac
-    );
-        
+    task automatic check_frame;
+        if (frame_er !== exp_frame_er)
+            $error("frame_er: expected %b, got %b", exp_frame_er, frame_er);
+        if (frame_num !== exp_frame_num)
+            $error("frame_num: expected %b, got %b", exp_frame_num, frame_num);
+        if (frame_len !== exp_frame_len)
+            $error("frame_len: expected %b, got %b", exp_frame_len, frame_len);
+        if (src_mac !== exp_src_mac)
+            $error("src_mac: expected %b, got %b", exp_src_mac, src_mac);
+        if (dst_mac !== exp_dst_mac)
+            $error("dst_mac: expected %b, got %b", exp_dst_mac, dst_mac);
     endtask
 
     always_ff @(posedge clk or negedge n_rst) begin // allocation model
@@ -156,14 +158,20 @@ module tb_rx_controller ();
         end
     end
 
+    always_ff @(posedge frame_done) begin // output checking
+        check_frame();
+    end
+
     initial begin
         test_name = "Reset";
         reset_inputs();
         reset_dut();
+        exp_frame_num = '1;
         exp_src_mac = 48'hAABBCCDDEEFF;
         exp_dst_mac = 48'hFFEEDDCCBBAA;
 
         test_name = "PHY Error";
+        exp_frame_er = 1'b1;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -171,6 +179,7 @@ module tb_rx_controller ();
         send_frame(exp_frame_len, 1'b1, 32, 1'b1);
 
         test_name = "Min Length Error";
+        exp_frame_er = 1'b1;
         exp_frame_len = 'd10;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -178,6 +187,7 @@ module tb_rx_controller ();
         send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Max Length Error";
+        exp_frame_er = 1'b1;
         exp_frame_len = 'd1600;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -185,6 +195,7 @@ module tb_rx_controller ();
         send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Invalid FCS";
+        exp_frame_er = 1'b1;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -192,6 +203,7 @@ module tb_rx_controller ();
         send_frame(exp_frame_len, 1'b0, 0, 1'b0);
 
         test_name = "Allocation Failure";
+        exp_frame_er = 1'b1;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b1;
@@ -199,6 +211,7 @@ module tb_rx_controller ();
         send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Allocation Handshake Error";
+        exp_frame_er = 1'b1;
         exp_frame_len = 'd64;
         alloc_delay = 350;
         alloc_fail = 1'b0;
@@ -206,6 +219,7 @@ module tb_rx_controller ();
         send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Memory Handshake Error";
+        exp_frame_er = 1'b1;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -213,6 +227,7 @@ module tb_rx_controller ();
         send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
         test_name = "Correct Frame";
+        exp_frame_er = 1'b0;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
