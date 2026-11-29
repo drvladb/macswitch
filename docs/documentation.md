@@ -73,12 +73,12 @@ Within this design, there's a few common design elements. Wherever relevant, the
 
 ## Arbiter and Memory Operation
 
-RX writes use `w_valid`, `w_ready`, and `w_done`; TX reads use `r_valid`, `r_ready`, and `r_done`. All signals use the core clock.
+RX writes use `w_valid` and `w_ready`; TX reads use `r_valid`, `r_ready`, and `r_done`. All signals use the core clock.
 
 - RX/TX asserts valid when a request is available, without waiting for ready. While valid is high and ready is low, valid and the request's address, frame number, and write data must remain stable.
 - A request is accepted on a rising core-clock edge with valid and ready both high. After acceptance, the requester may release or replace its request fields.
 - The arbiter services one transaction at a time and asserts ready only when it can reserve service for the selected request.
-- `w_done` and `r_done` are one-core-cycle completion pulses sent only to the requesting port, exactly once per accepted request. `w_done` means memory has been updated; `r_data` is valid alongside `r_done`.
+- `r_done` is a one-core-cycle completion pulses sent only to the requesting port, exactly once per accepted request. `r_data` is valid alongside `r_done`.
 
 ## RX Operation
 
@@ -194,7 +194,6 @@ TODO: wavedrom?
 | \[PORT_NO\] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to write to |
 | \[PORT_NO\] w_valid | Input | Write request valid; held until accepted with w_ready |
 | \[PORT_NO\] w_ready | Output | Arbiter can accept this port's write request |
-| \[PORT_NO\] w_done | Output | One-core-cycle pulse indicating this port's write completed |
 | TX Reads | | |
 | \[PORT_NO\] r_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for read |
 | \[PORT_NO\] r_frame\[FRAME_NUM-1:0\] | Input | Frame number to read from |
@@ -236,7 +235,22 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | req_valid | Input | Valid MAC table request for learning and searching from RX |
 | src_port\[PORT_NO-1:0\] | Input | Source port number to be learned/updated |
 | src_mac\[47:0\] | Input | Source MAC address to be learned/updated |
-| dst_mac\[47:0\] | Input | Destination MAC address to be searched in MAC table for port number | | req_done | Output | MAC table request done | | dst_hit | Output | Successful MAC table hit for `dst_mac` | | dst_port\[PORT_NO-1:0\] | Output | Destination port number | #### RX Top Level | Port Name | Direction | Description | | --------- | --------- | ----------- | | clk | Input | Core clock | | n_rst | Input | Async active low reset | | rx_clk | Input | MII clock, synchronous to clk| | rxd\[3:0\] | Input | 4 bit nibble from PHY | | rx_er | Input | Error signal from PHY | | rx_dv | Input | Active high signal indicating rxd data valid | | w_ready | Input | Arbiter can accept the write request | | w_done | Input | One-core-cycle pulse indicating the write completed |
+| dst_mac\[47:0\] | Input | Destination MAC address to be searched in MAC table for port number |
+| req_done | Output | MAC table request done |
+| dst_hit | Output | Successful MAC table hit for `dst_mac` |
+| dst_port\[PORT_NO-1:0\] | Output | Destination port number |
+
+#### RX Top Level
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| rx_clk | Input | MII clock, synchronous to clk|
+| rxd\[3:0\] | Input | 4 bit nibble from PHY |
+| rx_er | Input | Error signal from PHY |
+| rx_dv | Input | Active high signal indicating rxd data valid |
+| w_ready | Input | Arbiter can accept the write request |
 | w_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to write to |
 | w_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
@@ -281,7 +295,6 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | frame_end | Input | Indicates end of frame when rx_dv goes low |
 | phy_er | Input | Latched rx_er to indicate PHY errors |
 | w_ready | Input | Arbiter can accept the write request |
-| w_done | Input | One-core-cycle pulse indicating the write completed |
 | w_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to write to |
 | w_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
