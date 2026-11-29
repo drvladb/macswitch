@@ -176,6 +176,7 @@ module rx_controller #(
         if (state == IDLE) begin
             allocated_n = 1'b0;
             alloc_rsvp_n = 1'b0;
+            w_frame_n = '0;
         end
     end : ALLOC
 
