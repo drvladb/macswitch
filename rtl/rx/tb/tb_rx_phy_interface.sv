@@ -45,17 +45,13 @@ module tb_rx_phy_interface ();
         if (byte_valid !== exp_byte_valid)
             $error("byte_valid: expected %b, got %b",
                    exp_byte_valid, byte_valid);
-
         if (exp_byte_valid && rx_byte !== exp_byte)
             $error("rx_byte: expected %02h, got %02h",
                    exp_byte, rx_byte);
-
         if (frame_start !== exp_frame_start)
             $error("frame_start mismatch");
-
         if (frame_end !== exp_frame_end)
             $error("frame_end mismatch");
-
         if (phy_er !== exp_phy_er)
             $error("phy_er mismatch");
     endtask
