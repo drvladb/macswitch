@@ -166,12 +166,12 @@ module tb_rx_controller ();
         test_name = "Reset";
         reset_inputs();
         reset_dut();
-        exp_frame_num = '1;
         exp_src_mac = 48'hAABBCCDDEEFF;
         exp_dst_mac = 48'hFFEEDDCCBBAA;
 
         test_name = "PHY Error";
         exp_frame_er = 1'b1;
+        exp_frame_num = '1;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -180,6 +180,7 @@ module tb_rx_controller ();
 
         test_name = "Min Length Error";
         exp_frame_er = 1'b1;
+        exp_frame_num = '1;
         exp_frame_len = 'd10;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -188,6 +189,7 @@ module tb_rx_controller ();
 
         test_name = "Max Length Error";
         exp_frame_er = 1'b1;
+        exp_frame_num = '1;
         exp_frame_len = 'd1600;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -196,6 +198,7 @@ module tb_rx_controller ();
 
         test_name = "Invalid FCS";
         exp_frame_er = 1'b1;
+        exp_frame_num = '1;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
@@ -204,6 +207,7 @@ module tb_rx_controller ();
 
         test_name = "Allocation Failure";
         exp_frame_er = 1'b1;
+        exp_frame_num = '0;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b1;
@@ -212,6 +216,7 @@ module tb_rx_controller ();
 
         test_name = "Allocation Handshake Error";
         exp_frame_er = 1'b1;
+        exp_frame_num = '1;
         exp_frame_len = 'd64;
         alloc_delay = 350;
         alloc_fail = 1'b0;
@@ -220,16 +225,45 @@ module tb_rx_controller ();
 
         test_name = "Memory Handshake Error";
         exp_frame_er = 1'b1;
+        exp_frame_num = '1;
         exp_frame_len = 'd64;
         alloc_delay = 10;
         alloc_fail = 1'b0;
         w_delay = 350;
         send_frame(exp_frame_len, 1'b0, 0, 1'b1);
 
-        test_name = "Correct Frame";
+        test_name = "Correct Frame - 64";
         exp_frame_er = 1'b0;
+        exp_frame_num = '1;
         exp_frame_len = 'd64;
         alloc_delay = 10;
+        alloc_fail = 1'b0;
+        w_delay = 10;
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
+
+        test_name = "Correct Frame - 65";
+        exp_frame_er = 1'b0;
+        exp_frame_num = '1;
+        exp_frame_len = 'd65;
+        alloc_delay = 40;
+        alloc_fail = 1'b0;
+        w_delay = 60;
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
+
+        test_name = "Correct Frame - 66";
+        exp_frame_er = 1'b0;
+        exp_frame_num = '1;
+        exp_frame_len = 'd66;
+        alloc_delay = 0;
+        alloc_fail = 1'b0;
+        w_delay = 0;
+        send_frame(exp_frame_len, 1'b0, 0, 1'b1);
+
+        test_name = "Correct Frame - 67";
+        exp_frame_er = 1'b0;
+        exp_frame_num = '1;
+        exp_frame_len = 'd67;
+        alloc_delay = 80;
         alloc_fail = 1'b0;
         w_delay = 10;
         send_frame(exp_frame_len, 1'b0, 0, 1'b1);
