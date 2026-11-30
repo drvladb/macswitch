@@ -7,7 +7,7 @@ module crc (
     output logic [31:0] crc_o
 );
 
-    localparam logic [31:0] POLY = 32'hEDB88320;
+    import switch_pkg::*;
 
     logic [31:0] crc_reg, crc_reg_n;
 
@@ -24,7 +24,7 @@ module crc (
     always_comb begin
         crc_reg_n = crc_reg;
         for (int i = 0; i < 8; i++) begin
-            if (crc_reg_n[0] ^ data_i[i]) crc_reg_n = (crc_reg_n >> 1) ^ POLY;
+            if (crc_reg_n[0] ^ data_i[i]) crc_reg_n = (crc_reg_n >> 1) ^ CRC_POLY;
             else crc_reg_n = crc_reg_n >> 1;
         end
     end

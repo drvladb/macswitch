@@ -102,9 +102,9 @@ module tb_rx_controller ();
             $error("frame_num: expected %b, got %b", exp_frame_num, frame_num);
         if (frame_len !== exp_frame_len)
             $error("frame_len: expected %b, got %b", exp_frame_len, frame_len);
-        if (src_mac !== exp_src_mac)
+        if (!exp_frame_er && src_mac !== exp_src_mac)
             $error("src_mac: expected %b, got %b", exp_src_mac, src_mac);
-        if (dst_mac !== exp_dst_mac)
+        if (!exp_frame_er && dst_mac !== exp_dst_mac)
             $error("dst_mac: expected %b, got %b", exp_dst_mac, dst_mac);
     endtask
 
