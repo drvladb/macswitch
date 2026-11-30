@@ -90,10 +90,10 @@ lint_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target lint --tool verilator $(ORG):$(PROJECT):$*
 
 vsim_%:
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool verilator $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target sim --tool verilator $(ORG):$(PROJECT):$*
 
 vsim_%_src:
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool verilator $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target sim --tool verilator $(ORG):$(PROJECT):$*
 
 qsim_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target sim --tool modelsim $(ORG):$(PROJECT):$*
