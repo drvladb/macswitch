@@ -32,7 +32,7 @@ module tb_rx_phy_interface ();
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
-        @(posedge clk);
+        repeat (2) @(negedge clk);
     endtask
 
     task automatic check_outputs(
