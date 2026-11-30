@@ -16,6 +16,7 @@ module tb_rx_controller ();
     logic clk = 1'b0;
     logic n_rst = 1'b1;
 
+    // rx phy interface
     logic [7:0] rx_byte;
     logic byte_valid, frame_start, frame_end, phy_er;
     // memory
@@ -45,7 +46,7 @@ module tb_rx_controller ();
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
-        @(posedge clk);
+        repeat (2) @(negedge clk);
     endtask
 
     task automatic reset_inputs;
