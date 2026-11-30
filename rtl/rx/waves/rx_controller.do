@@ -8,14 +8,11 @@ add wave -noupdate -expand -group {PHY Interface} -color Gold /tb_rx_controller/
 add wave -noupdate -expand -group {PHY Interface} -color Gold /tb_rx_controller/DUT/frame_start
 add wave -noupdate -expand -group {PHY Interface} -color Gold /tb_rx_controller/DUT/frame_end
 add wave -noupdate -expand -group {PHY Interface} -color Gold /tb_rx_controller/DUT/phy_er
-add wave -noupdate -expand -group Memory -divider Inputs
 add wave -noupdate -expand -group Memory -color Gold /tb_rx_controller/DUT/w_ready
-add wave -noupdate -expand -group Memory -divider Outputs
 add wave -noupdate -expand -group Memory -color Magenta /tb_rx_controller/DUT/w_valid
 add wave -noupdate -expand -group Memory -color Magenta /tb_rx_controller/DUT/w_frame
 add wave -noupdate -expand -group Memory -color Magenta -radixshowbase 0 /tb_rx_controller/DUT/w_addr
 add wave -noupdate -expand -group Memory -color Magenta /tb_rx_controller/DUT/w_data
-add wave -noupdate -expand -group Memory -divider Internals
 add wave -noupdate -expand -group Memory -color Cyan /tb_rx_controller/DUT/w_valid_n
 add wave -noupdate -expand -group Memory -color Cyan /tb_rx_controller/DUT/w_drop
 add wave -noupdate -expand -group Memory -color Cyan /tb_rx_controller/DUT/w_frame_n
@@ -23,24 +20,19 @@ add wave -noupdate -expand -group Memory -color Cyan /tb_rx_controller/DUT/w_add
 add wave -noupdate -expand -group Memory -color Cyan /tb_rx_controller/DUT/w_data_n
 add wave -noupdate -expand -group Memory -color Cyan /tb_rx_controller/DUT/w_buf
 add wave -noupdate -expand -group Memory -color Cyan /tb_rx_controller/DUT/w_buf_n
-add wave -noupdate -expand -group Memory -divider TB
 add wave -noupdate -expand -group Memory -radix unsigned /tb_rx_controller/w_delay
 add wave -noupdate -expand -group Memory -radix unsigned /tb_rx_controller/w_cur_delay
-add wave -noupdate -expand -group Allocator -divider Inputs
 add wave -noupdate -expand -group Allocator -color Gold /tb_rx_controller/DUT/alloc_ready
 add wave -noupdate -expand -group Allocator -color Gold /tb_rx_controller/DUT/alloc_done
 add wave -noupdate -expand -group Allocator -color Gold /tb_rx_controller/DUT/alloc_er
 add wave -noupdate -expand -group Allocator -color Gold /tb_rx_controller/DUT/alloc_frame_num
-add wave -noupdate -expand -group Allocator -divider Outputs
 add wave -noupdate -expand -group Allocator -color Magenta /tb_rx_controller/DUT/alloc_valid
-add wave -noupdate -expand -group Allocator -divider Internals
 add wave -noupdate -expand -group Allocator -color Cyan /tb_rx_controller/DUT/allocated
 add wave -noupdate -expand -group Allocator -color Cyan /tb_rx_controller/DUT/alloc_rsvp
 add wave -noupdate -expand -group Allocator -color Cyan /tb_rx_controller/DUT/alloc_drop
 add wave -noupdate -expand -group Allocator -color Cyan /tb_rx_controller/DUT/alloc_valid_n
 add wave -noupdate -expand -group Allocator -color Cyan /tb_rx_controller/DUT/allocated_n
 add wave -noupdate -expand -group Allocator -color Cyan /tb_rx_controller/DUT/alloc_rsvp_n
-add wave -noupdate -expand -group Allocator -divider TB
 add wave -noupdate -expand -group Allocator -radix unsigned /tb_rx_controller/alloc_delay
 add wave -noupdate -expand -group Allocator -radix unsigned /tb_rx_controller/alloc_cur_delay
 add wave -noupdate -expand -group Allocator /tb_rx_controller/alloc_fail
@@ -65,7 +57,7 @@ add wave -noupdate -expand -group Internals -color Cyan -radix unsigned -radixsh
 add wave -noupdate -expand -group Internals -color Cyan -radix unsigned -radixshowbase 0 /tb_rx_controller/DUT/byte_cnt
 add wave -noupdate -expand -group Internals -color Cyan -radix unsigned -radixshowbase 0 /tb_rx_controller/DUT/field_cnt
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {51260178 ps} 0}
+WaveRestoreCursors {{Cursor 1} {869422860 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -81,4 +73,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {51169861 ps} {51770035 ps}
+WaveRestoreZoom {0 ps} {1952664 ns}

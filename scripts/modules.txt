@@ -6,7 +6,7 @@
 # common,test,1.0.0,CRC Checker,aaa:bbb:ccc;ddd:eee:fff,ggg:hhh:iii;jjj:kkk:lll,none,none
 
 # common
-common,crc,1.0.0,CRC32,none,none,none,none
+common,crc,1.0.0,CRC32,hsve:macswitch:switch_pkg:1.0.0,none,none,none
 common,rising_edge_det,1.0.0,Rising Edge Detector,none,none,none,none
 common,flex_counter,1.0.0,Flexible Counter,none,none,none,none
 common,switch_pkg,1.0.0,Switch Package,none,none,none,none
