@@ -6,12 +6,12 @@ package switch_pkg;
     localparam FRAME_NUM = 16;
     localparam FRAME_LEN = 1518;
     localparam FRAME_NUM_W = $clog2(FRAME_NUM);
-    localparam FRAME_LEN_W = $clog2(FRAME_LEN + 1);
+    localparam FRAME_LEN_W = $clog2(FRAME_LEN);
     localparam MIN_LEN = 64;
 
     localparam MAC_TABLE_SIZE = 16;
-    localparam MAC_MAX_CNT = 100;
-    localparam MAC_ROLLOVER = 100000;
+    localparam MAC_MAX_CNT = 100000;
+    localparam MAC_ROLLOVER = 100;
 
     localparam logic [31:0] CRC_POLY = 32'hEDB88320;
     localparam logic [31:0] CRC_RESIDUAL = 32'h2144DF1C;

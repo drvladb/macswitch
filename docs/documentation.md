@@ -113,11 +113,16 @@ Top level paramters for synthesis-time design parametrization
 | Parameter Name | Bounds | Description |
 | --------- | --------- | ----------- |
 | PORT_NO | `[3, 16]`, default `4` | The number of full-duplex ports to be spawned in the final design, normally dicates `[n]` |
+| PORT_NO_W | `$clog2(PORT_NO)` | Bus width of `PORT_NO` |
 | FRAME_NUM | `[4, 32]`, default `16` | Number of SRAM frames |
 | FRAME_LEN | `[1518, 9000]`, default `1518` | Maximum size of a single frame in bytes |
 | FRAME_NUM_W | `$clog2(FRAME_NUM)` | Bus width of `FRAME_NUM` |
 | FRAME_LEN_W | `$clog2(FRAME_LEN)` | Bus width of `FRAME_LEN` |
 | MIN_LEN | `64` | Minimum size of a singe frame in bytes |
+| MAC_TABLE_SIZE | `16` | Number of entries in address table |
+| MAC_MAX_CNT | `100000` | Max value for address table age out counter |
+| MAC_ROLLOVER | `100` | Rollover value for counter tick to decrement counter value |
+| CRC_POLY | `0xEDB88320` | Bit reflected of IEEE 802.3 CRC polynomial `0x04C11DB7` |
 | CRC_RESIDUAL | `0x2144DF1C` | Expected CRC output including FCS |
 
 > [!WARNING]
