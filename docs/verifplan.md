@@ -77,8 +77,8 @@ Core top follows a lot the tests at the top level, with simulated TX/RX devices.
 
 | Module Tested | Feature Tested | Criteria Number | Description of Inputs | Description of Outputs |
 | ------------- | -------------- | --------------- | --------------------- | ---------------------- |
-| `mac_table` | MAC Learning | 4.1 | Sequences of source MAC addresses to be learned and destination MAC addresses to be searched | MAC table should output a hit for known destination MAC addresses |
-| `mac_table` | MAC Eviction | 4.2 | Enough MAC addresses to trigger eviction, or enough time | The table now misses on correctly evicated MACs |
+| `address_table` | MAC Learning | 4.1 | Sequences of source MAC addresses to be learned and destination MAC addresses to be searched | MAC table should output a hit for known destination MAC addresses |
+| `address_table` | MAC Eviction | 4.2 | Enough MAC addresses to trigger eviction, or enough time | The table now misses on correctly evicated MACs |
 
 ## RX Modules
 

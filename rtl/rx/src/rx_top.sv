@@ -1,4 +1,5 @@
-module rx_top #(
+module rx_top import switch_pkg::*;
+#(
     parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W,
     parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W
 ) (
@@ -29,8 +30,6 @@ module rx_top #(
     output logic [47:0] src_mac,
     output logic [47:0] dst_mac
 );
-
-    import switch_pkg::*;
 
     logic [7:0] rx_byte;
     logic byte_valid;
