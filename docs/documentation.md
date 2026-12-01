@@ -221,12 +221,11 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | data_i\[31:0\] | Input | Write (input) data |
 | data_o\[31:0\] | Output | Read (output) data |
 
-#### MAC LUT
+#### MAC Address Table
 
 | Parmeter Name | Bounds | Description |
 | ------------- | ------ | ----------- |
 | SIZE | `[4, 32]`, default `16` | Number of entries in the MAC table |
-| EVICT | `0` or `1` | 1 to enable eviction with LFU policy, 0 to disable eviction |
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
@@ -389,7 +388,9 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | n_rst | Input | Async active low reset |
 | clear | Input | Sync active high clear signal, highest priority |
 | count_enable | Input | Sync active high enable counting signal |
+| rollover_val\[SIZE-1:0\] | Input | Value to rollover counter back to 1 |
 | count_out\[SIZE-1:0\] | Output | Counter value |
+| rollover_flag | Output | Active high pulse for rollover |
 
 ### References
 

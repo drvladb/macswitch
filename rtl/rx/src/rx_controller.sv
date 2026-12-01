@@ -1,4 +1,5 @@
-module rx_controller #(
+module rx_controller import switch_pkg::*;
+#(
     parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W,
     parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W
 ) (
@@ -35,8 +36,6 @@ module rx_controller #(
     output logic crc_en
 );
 
-    import switch_pkg::*;
-
     typedef enum logic [2:0] {
         IDLE,
         DST_MAC,
@@ -65,8 +64,8 @@ module rx_controller #(
 
     logic [FRAME_LEN_W-1:0] byte_cnt, field_cnt;
 
-    flex_counter #(.SIZE(FRAME_LEN_W)) U1 (.clk(clk), .n_rst(n_rst), .clear(state != DST_MAC && state_n == DST_MAC), .count_enable(byte_valid), .count_out(byte_cnt));
-    flex_counter #(.SIZE(FRAME_LEN_W)) U2 (.clk(clk), .n_rst(n_rst), .clear(state_n != state), .count_enable(byte_valid), .count_out(field_cnt));
+    flex_counter #(.SIZE(FRAME_LEN_W)) U1 (.clk(clk), .n_rst(n_rst), .clear(state != DST_MAC && state_n == DST_MAC), .count_enable(byte_valid), .rollover_val('1), .count_out(byte_cnt));
+    flex_counter #(.SIZE(FRAME_LEN_W)) U2 (.clk(clk), .n_rst(n_rst), .clear(state_n != state), .count_enable(byte_valid), .rollover_val('1), .count_out(field_cnt));
 
     always_comb begin : FSM
         state_n = state;

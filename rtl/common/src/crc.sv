@@ -1,4 +1,5 @@
-module crc (
+module crc import switch_pkg::*;
+(
     input logic clk,
     input logic n_rst,
     input logic init,
@@ -6,8 +7,6 @@ module crc (
     input logic [7:0] data_i,
     output logic [31:0] crc_o
 );
-
-    import switch_pkg::*;
 
     logic [31:0] crc_reg, crc_reg_n;
 
