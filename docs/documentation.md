@@ -71,6 +71,20 @@ Within this design, there's a few common design elements. Wherever relevant, the
 
 ## Router Operation
 
+## MAC Address Table Operation
+
+The `address_table` uses a simple register file for storing the entries. It uses an age out timer and LRU eviction policy for management.
+Operations are single cycle and are registered the cycle after `req_valid` goes high. The inputs are arbitrated from multiple destination MAC adddress look ups.
+Each entry stores a valid bit, the MAC address, the port number, and the age counter. New sources are learned and initialized with a fresh age out counter. Destination look ups returns `dst_hit`, indicating if the destination MAC
+address is present in the MAC table, and `dst_port`.
+
+All entries with a counter value of 0 are marked invalid via the valid bit and any source learning refreshes the age out counter. All valid counters are decremented by 1 controlled by `cnt_tick` pulse generated from a counter module.
+
+The replacement policy follows a semi-LRU policy in this order of priority:
+- Free (invalid) entries
+- Lowest age out counter
+- Tie breakers are broken by lower entry index
+
 ## Arbiter and Memory Operation
 
 RX writes use `w_valid` and `w_ready`; TX reads use `r_valid`, `r_ready`, and `r_done`. All signals use the core clock.
@@ -119,9 +133,9 @@ Top level paramters for synthesis-time design parametrization
 | FRAME_NUM_W | `$clog2(FRAME_NUM)` | Bus width of `FRAME_NUM` |
 | FRAME_LEN_W | `$clog2(FRAME_LEN)` | Bus width of `FRAME_LEN` |
 | MIN_LEN | `64` | Minimum size of a singe frame in bytes |
-| MAC_TABLE_SIZE | `16` | Number of entries in address table |
-| MAC_MAX_CNT | `100000` | Max value for address table age out counter |
-| MAC_ROLLOVER | `100` | Rollover value for counter tick to decrement counter value |
+| MAC_TABLE_SIZE | default `4` | Number of entries in address table |
+| MAC_MAX_CNT | default `100` | Max value for address table age out counter |
+| MAC_ROLLOVER | default `100` | Rollover value for counter tick to decrement counter value |
 | CRC_POLY | `0xEDB88320` | Bit reflected of IEEE 802.3 CRC polynomial `0x04C11DB7` |
 | CRC_RESIDUAL | `0x2144DF1C` | Expected CRC output including FCS |
 

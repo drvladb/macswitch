@@ -31,10 +31,6 @@ module address_table import switch_pkg::*;
         mac_table_n = mac_table;
         src_hit = 1'b0;
         for (int i = 0; i < SIZE; i++) begin
-            if (mac_table[i].valid && mac_table[i].mac == src_mac) begin
-                src_hit = 1'b1;
-                mac_table_n[i].port = src_port;
-            end
             if (cnt_tick && mac_table[i].valid) begin
                 if (mac_table[i].cnt <= 1) begin
                     mac_table_n[i].valid = 1'b0;
@@ -43,13 +39,19 @@ module address_table import switch_pkg::*;
                     mac_table_n[i].cnt = mac_table[i].cnt - 1;
                 end
             end
+            if (req_valid && mac_table[i].valid && mac_table[i].mac == src_mac) begin
+                src_hit = 1'b1;
+                mac_table_n[i].valid = 1'b1;
+                mac_table_n[i].port = src_port;
+                mac_table_n[i].cnt = MAC_MAX_CNT;
+            end
         end
         if (req_valid) begin
             if (!src_hit) begin
                 mac_table_n[free_idx].valid = 1'b1;
                 mac_table_n[free_idx].mac = src_mac;
                 mac_table_n[free_idx].port = src_port;
-                mac_table_n[free_idx].cnt = '1;
+                mac_table_n[free_idx].cnt = MAC_MAX_CNT;
             end
             for (int i = 0; i < SIZE; i++) begin
                 if (mac_table[i].valid && mac_table[i].mac == dst_mac) begin
