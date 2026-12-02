@@ -48,6 +48,7 @@ add wave -noupdate -expand -group Core -color Cyan -radix unsigned /tb_rx_contro
 add wave -noupdate -expand -group Core -color Cyan /tb_rx_controller/DUT/src_mac_n
 add wave -noupdate -expand -group Core -color Cyan /tb_rx_controller/DUT/dst_mac_n
 add wave -noupdate -expand -group CRC -color Gold /tb_rx_controller/DUT/crc_i
+add wave -noupdate -expand -group CRC -color Gold /tb_rx_controller/DUT/crc_done
 add wave -noupdate -expand -group CRC -color Magenta /tb_rx_controller/DUT/crc_init
 add wave -noupdate -expand -group CRC -color Magenta /tb_rx_controller/DUT/crc_en
 add wave -noupdate -expand -group Internals -color Cyan /tb_rx_controller/DUT/state
@@ -57,7 +58,7 @@ add wave -noupdate -expand -group Internals -color Cyan -radix unsigned -radixsh
 add wave -noupdate -expand -group Internals -color Cyan -radix unsigned -radixshowbase 0 /tb_rx_controller/DUT/byte_cnt
 add wave -noupdate -expand -group Internals -color Cyan -radix unsigned -radixshowbase 0 /tb_rx_controller/DUT/field_cnt
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {869422860 ps} 0}
+WaveRestoreCursors {{Cursor 1} {749555619 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100

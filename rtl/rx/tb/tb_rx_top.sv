@@ -89,7 +89,7 @@ module tb_rx_top ();
         input int length,
         input logic phy_er_en,
         input int phy_er_delay,
-        input logic crc
+        input logic crc_pass
     );
         crc_reg = 32'hFFFFFFFF;
         @(negedge clk);
@@ -112,7 +112,7 @@ module tb_rx_top ();
                 crc_reg = crc_next(next_byte, crc_reg);
             end
         end
-        crc_reg = crc ? ~crc_reg : 32'hDEADBEEF;
+        crc_reg = crc_pass ? ~crc_reg : 32'hDEADBEEF;
         for (int i = 0; i < 8; i++) begin
             send_nibble(crc_reg[i*4+:4], 1'b0, 1'b1);
         end
