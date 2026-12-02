@@ -28,6 +28,10 @@ fusesoc.conf:
 	@echo "location = ./rtl" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
 	@echo "" >> fusesoc.conf
+	@echo "[library.macswitchb]" >> fusesoc.conf
+	@echo "location = ./build" >> fusesoc.conf
+	@echo "sync-type = local" >> fusesoc.conf
+	@echo "" >> fusesoc.conf
 	@echo "# support stuff" >> fusesoc.conf
 	@echo "[library.support]" >> fusesoc.conf
 	@echo "location = ./scripts/support" >> fusesoc.conf
@@ -39,6 +43,7 @@ setup_ececomp: fusesoc.conf setup_tools gen_support
 	@echo "[library.ece337:tech:AMI_05_LIB]" >> fusesoc.conf
 	@echo "location = /home/ecegrid/a/ece337/summer24-refactor/tech/ami05" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
+	@echo "" >> fusesoc.conf
 	@mkdir -p build
 	date > setup_ececomp
 
@@ -48,6 +53,7 @@ setup_local: setup_tools fusesoc.conf gen_support
 	@echo "[library.ece337:tech:AMI_05_LIB]" >> fusesoc.conf
 	@echo "location = ./synlib" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
+	@echo "" >> fusesoc.conf
 	@mkdir -p build
 	date > setup_local
 
@@ -92,7 +98,15 @@ qsim_%_src:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --run --target sim --tool modelsim $(ORG):$(PROJECT):$*
 
+qsim_%_syn:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target syn_sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --run --target syn_sim --tool modelsim $(ORG):$(PROJECT):$*
+
 qsimgui_%:
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(MAKE) -C "$(BUILD_DIR)/$(ORG)_$(PROJECT)_$*_1.0.0/sim-modelsim" run-gui
+
+qsimgui_%_syn:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
 	@$(MAKE) -C "$(BUILD_DIR)/$(ORG)_$(PROJECT)_$*_1.0.0/sim-modelsim" run-gui
 
