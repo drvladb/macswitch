@@ -381,6 +381,7 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | init | Input | Initialize CRC for new frame |
 | en | Input | Enable CRC for calculation |
 | data_i\[7:0\] | Input | Input byte of data |
+| done | Output | Active high pulse indicating CRC calculation complete |
 | crc_o\[31:0\] | Output | Current CRC output |
 
 #### Rising Edge Detector
