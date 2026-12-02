@@ -39,6 +39,7 @@ module rx_top import switch_pkg::*;
     logic [31:0] crc;
     logic crc_init;
     logic crc_en;
+    logic crc_done;
 
     rx_phy_interface rx_phy (
         .clk(clk),
@@ -82,6 +83,7 @@ module rx_top import switch_pkg::*;
         .src_mac(src_mac),
         .dst_mac(dst_mac),
         .crc_i(crc),
+        .crc_done(crc_done),
         .crc_init(crc_init),
         .crc_en(crc_en)
     );
@@ -92,6 +94,7 @@ module rx_top import switch_pkg::*;
         .init(crc_init),
         .en(crc_en),
         .data_i(rx_byte),
+        .done(crc_done),
         .crc_o(crc)
     );
 

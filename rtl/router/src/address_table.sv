@@ -13,7 +13,6 @@ module address_table import switch_pkg::*;
     output logic [PORT_NO_W-1:0] dst_port
 );
 
-
     logic req_done_n, dst_hit_n;
     logic [PORT_NO_W-1:0] dst_port_n;
     mac_entry_t mac_table [SIZE-1:0], mac_table_n [SIZE-1:0];
