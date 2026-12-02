@@ -1,7 +1,7 @@
 `timescale 1ns / 10ps
 
 package switch_pkg;
-
+    /* verilator lint_off UNUSEDPARAM */
     localparam PORT_NO = 4;
     localparam PORT_NO_W = $clog2(PORT_NO);
 
@@ -19,7 +19,7 @@ package switch_pkg;
 
     localparam logic [31:0] CRC_POLY = 32'hEDB88320;
     localparam logic [31:0] CRC_RESIDUAL = 32'h2144DF1C;
-
+    /* verilator lint_on UNUSEDPARAM */
     typedef struct packed {
         logic valid;
         logic [47:0] mac;
