@@ -28,8 +28,8 @@ fusesoc.conf:
 	@echo "location = ./rtl" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
 	@echo "" >> fusesoc.conf
-	@echo "[library.macswitchb]" >> fusesoc.conf
-	@echo "location = ./build" >> fusesoc.conf
+	@echo "[library.macswitchsyn]" >> fusesoc.conf
+	@echo "location = ./syn" >> fusesoc.conf
 	@echo "sync-type = local" >> fusesoc.conf
 	@echo "" >> fusesoc.conf
 	@echo "# support stuff" >> fusesoc.conf
@@ -59,10 +59,10 @@ setup_local: setup_tools fusesoc.conf gen_support
 
 # cleaners
 clean:
-	rm -rf build
+	rm -rf build syn
 
 veryclean: clean
-	rm -rf synlib .venv .cache fusesoc.conf build
+	rm -rf synlib .venv .cache fusesoc.conf build syn
 	# remove targets
 	rm -f setup_local setup_ececomp setup_tools
 	# remove the cores that are generated
@@ -78,7 +78,11 @@ gen_support: setup_tools
 # picks up core locations thorugh fusesoc.conf
 # default command: fusesoc run --build-root $(BUILD) --setup --build --target $(2) --tool $(3) $(MG):$(COURSE):$(1)
 syn_%:
+	@# create syn dir
+	@mkdir -p syn
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target syn --tool design_compiler $(ORG):$(PROJECT):$*
+	@# "prepare" the synth output into ./syn
+	@./scripts/prepare_syn.sh $*
 
 lint_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target lint --tool verilator $(ORG):$(PROJECT):$*
@@ -90,24 +94,21 @@ vsim_%_src:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool verilator $(ORG):$(PROJECT):$*
 
 qsim_%:
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --run --target sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target sim --tool modelsim $(ORG):$(PROJECT):$*
 
 
 qsim_%_src:
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --run --target sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target sim --tool modelsim $(ORG):$(PROJECT):$*
 
 qsim_%_syn:
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target syn_sim --tool modelsim $(ORG):$(PROJECT):$*
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --run --target syn_sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --run --target syn_sim --tool modelsim $(ORG):$(PROJECT):$*
 
 qsimgui_%:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
 	@$(MAKE) -C "$(BUILD_DIR)/$(ORG)_$(PROJECT)_$*_1.0.0/sim-modelsim" run-gui
 
 qsimgui_%_syn:
-	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target sim --tool modelsim $(ORG):$(PROJECT):$*
+	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target syn_sim --tool modelsim $(ORG):$(PROJECT):$*
 	@$(MAKE) -C "$(BUILD_DIR)/$(ORG)_$(PROJECT)_$*_1.0.0/sim-modelsim" run-gui
 
 setup_pdf:
