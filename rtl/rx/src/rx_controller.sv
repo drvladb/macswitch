@@ -52,7 +52,7 @@ module rx_controller import switch_pkg::*;
     logic frame_done_n, frame_er_n;
     logic [FRAME_LEN_W-1:0] frame_len_n;
     logic [47:0] src_mac_n, dst_mac_n;
-    logic error;
+    logic error, crc_valid, crc_valid_n;
 
     logic allocated, alloc_rsvp, alloc_drop;
     logic alloc_valid_n, allocated_n, alloc_rsvp_n;
@@ -155,7 +155,7 @@ module rx_controller import switch_pkg::*;
                 if (word_cnt == 0 || !w_valid || w_ready) state_n = FINALIZE;
             end
             FINALIZE: begin
-                if (!w_valid && alloc_rsvp && crc_done) begin
+                if (!w_valid && alloc_rsvp) begin
                     state_n = IDLE;
                     frame_done_n = 1'b1;
                 end
@@ -228,6 +228,15 @@ module rx_controller import switch_pkg::*;
         end
     end : MEM
 
+    always_comb begin : CRC
+        crc_valid_n = crc_valid;
+        if (crc_init || crc_en) begin
+            crc_valid_n = 1'b0;
+        end else if (crc_done) begin
+            crc_valid_n = 1'b1;
+        end
+    end : CRC
+
     assign word_cnt = byte_cnt[1:0];
 
     always_ff @(posedge clk or negedge n_rst) begin : REG
@@ -247,6 +256,7 @@ module rx_controller import switch_pkg::*;
             w_addr <= '0;
             w_data <= 32'h0;
             w_buf <= 32'h0;
+            crc_valid <= 1'b0;
         end else begin
             state <= state_n;
             frame_done <= frame_done_n;
@@ -263,6 +273,7 @@ module rx_controller import switch_pkg::*;
             w_addr <= w_addr_n;
             w_data <= w_data_n;
             w_buf <= w_buf_n;
+            crc_valid <= crc_valid_n;
         end
     end : REG
 
