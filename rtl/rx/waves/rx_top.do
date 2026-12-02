@@ -29,11 +29,12 @@ add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/byte_vali
 add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/frame_start
 add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/frame_end
 add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/phy_er
-add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/crc
+add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/crc_reg
 add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/crc_init
 add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/crc_en
+add wave -noupdate -expand -group Internals -color Cyan /tb_rx_top/DUT/crc_done
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {1795000 ps} 0}
+WaveRestoreCursors {{Cursor 1} {360295000 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -49,4 +50,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {0 ps} {21188133 ps}
+WaveRestoreZoom {0 ps} {1966366500 ps}
