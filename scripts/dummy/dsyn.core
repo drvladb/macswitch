@@ -1,0 +1,13 @@
+CAPI=2:
+name: "hsve:macswitch:MOD_NAME_syn"
+filesets:
+    netlist:
+        files:
+            - "MOD_NAME.v"
+        file_type: systemVerilogSource
+
+targets:
+    default:
+        filesets:
+            - netlist
+        toplevel: MOD_NAME
