@@ -64,8 +64,28 @@ module rx_controller import switch_pkg::*;
 
     logic [FRAME_LEN_W-1:0] byte_cnt, field_cnt;
 
-    flex_counter #(.SIZE(FRAME_LEN_W)) U1 (.clk(clk), .n_rst(n_rst), .clear(state != DST_MAC && state_n == DST_MAC), .count_enable(byte_valid), .rollover_val('1), .count_out(byte_cnt));
-    flex_counter #(.SIZE(FRAME_LEN_W)) U2 (.clk(clk), .n_rst(n_rst), .clear(state_n != state), .count_enable(byte_valid), .rollover_val('1), .count_out(field_cnt));
+    flex_counter #(
+        .SIZE(FRAME_LEN_W)
+    ) U1 (
+        .clk(clk),
+        .n_rst(n_rst),
+        .clear(state != DST_MAC && state_n == DST_MAC),
+        .count_enable(byte_valid),
+        .rollover_val('1),
+        .count_out(byte_cnt),
+        .rollover_flag()
+    );
+
+    flex_counter #(
+        .SIZE(FRAME_LEN_W)
+    ) U2 (
+        .clk(clk),
+        .n_rst(n_rst),
+        .clear(state_n != state),
+        .count_enable(byte_valid),
+        .rollover_val('1),
+        .count_out(field_cnt)
+    );
 
     always_comb begin : FSM
         state_n = state;

@@ -22,7 +22,17 @@ module address_table import switch_pkg::*;
     logic src_hit;
     logic cnt_tick;
 
-    flex_counter #(.SIZE($clog2(MAC_ROLLOVER))) U1 (.clk(clk), .n_rst(n_rst), .clear(1'b0), .count_enable(1'b1), .rollover_val(MAC_ROLLOVER), .rollover_flag(cnt_tick));
+    flex_counter #(
+        .SIZE($clog2(MAC_ROLLOVER))
+    ) U1 (
+        .clk(clk),
+        .n_rst(n_rst),
+        .clear(1'b0),
+        .count_enable(1'b1),
+        .rollover_val(MAC_ROLLOVER),
+        .count_out(),
+        .rollover_flag(cnt_tick)
+    );
 
     always_comb begin
         req_done_n = req_valid;
