@@ -66,6 +66,6 @@ module crc import switch_pkg::*;
     end
 
     // Final Ethernet CRC complement.
-    assign crc_out = ~crc_reg;
+    assign crc_o = ~crc_reg;
 
 endmodule
