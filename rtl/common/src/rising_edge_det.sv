@@ -1,7 +1,7 @@
 module rising_edge_det (
-    input  logic clk,
-    input  logic n_rst,
-    input  logic in,
+    input logic clk,
+    input logic n_rst,
+    input logic in,
     output logic det
 );
 

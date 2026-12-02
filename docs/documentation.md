@@ -76,7 +76,7 @@ Within this design, there's a few common design elements. Wherever relevant, the
 The `address_table` uses a simple register file for storing the entries. It uses an age out timer and LRU eviction policy for management.
 Operations are single cycle and are registered the cycle after `req_valid` goes high. The inputs are arbitrated from multiple destination MAC adddress look ups.
 Each entry stores a valid bit, the MAC address, the port number, and the age counter. New sources are learned and initialized with a fresh age out counter. Destination look ups returns `dst_hit`, indicating if the destination MAC
-address is present in the MAC table, and `dst_port`.
+address is present in the MAC table, and `dst_port`. `req_done` assrted with low `dst_hit` indicates the destination MAC address was not in the address table and should result in an unknown unicast (flooding).
 
 All entries with a counter value of 0 are marked invalid via the valid bit and any source learning refreshes the age out counter. All valid counters are decremented by 1 controlled by `cnt_tick` pulse generated from a counter module.
 
@@ -138,9 +138,6 @@ Top level paramters for synthesis-time design parametrization
 | MAC_ROLLOVER | default `100` | Rollover value for counter tick to decrement counter value |
 | CRC_POLY | `0xEDB88320` | Bit reflected of IEEE 802.3 CRC polynomial `0x04C11DB7` |
 | CRC_RESIDUAL | `0x2144DF1C` | Expected CRC output including FCS |
-
-> [!WARNING]
-> TODO: Remove these `FRAME_NUM` and `FRAME_LEN` in exchange for `localparam` + `$clog2` in the system.
 
 ### Module Defintions
 
