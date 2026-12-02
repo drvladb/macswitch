@@ -32,6 +32,7 @@ module rx_controller import switch_pkg::*;
     output logic [47:0] dst_mac,
     // crc
     input logic [31:0] crc_i,
+    input logic crc_done,
     output logic crc_init,
     output logic crc_en
 );
@@ -84,7 +85,8 @@ module rx_controller import switch_pkg::*;
         .clear(state_n != state),
         .count_enable(byte_valid),
         .rollover_val('1),
-        .count_out(field_cnt)
+        .count_out(field_cnt),
+        .rollover_flag()
     );
 
     always_comb begin : FSM
@@ -153,7 +155,7 @@ module rx_controller import switch_pkg::*;
                 if (word_cnt == 0 || !w_valid || w_ready) state_n = FINALIZE;
             end
             FINALIZE: begin
-                if (!w_valid && alloc_rsvp) begin
+                if (!w_valid && alloc_rsvp && crc_done) begin
                     state_n = IDLE;
                     frame_done_n = 1'b1;
                 end

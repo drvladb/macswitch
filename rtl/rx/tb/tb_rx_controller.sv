@@ -35,7 +35,7 @@ module tb_rx_controller ();
     logic [47:0] src_mac, dst_mac;
     // crc
     logic [31:0] crc_i;
-    logic crc_init, crc_en;
+    logic crc_done, crc_init, crc_en;
 
     rx_controller DUT (.*);
 
@@ -85,11 +85,13 @@ module tb_rx_controller ();
             repeat (79) @(negedge clk);
         end
         frame_end = 1'b1;
+        crc_done = 1'b1;
         if (crc) begin
             crc_i = CRC_RESIDUAL;
         end
         @(negedge clk);
         frame_end = 1'b0;
+        crc_done = 1'b0;
         test_name = "96 bits IFG";
         repeat (960) @(negedge clk); // 96 bits IFG
         crc_i = 32'h0;
