@@ -21,7 +21,7 @@ module crc import switch_pkg::*;
 
     always_comb begin
         if (crc_reg[0] ^ selected_bit)
-            crc_next = (crc_reg >> 1) ^ POLY;
+            crc_next = (crc_reg >> 1) ^ CRC_POLY;
         else
             crc_next = crc_reg >> 1;
     end
