@@ -18,7 +18,7 @@ module tb_address_table ();
     logic req_done, dst_hit;
     logic [PORT_NO_W-1:0] dst_port;
 
-    address_table #(.SIZE(MAC_TABLE_SIZE)) DUT (.*);
+    address_table DUT (.*);
 
     always #(CLK_PERIOD / 2) clk = ~clk;
 

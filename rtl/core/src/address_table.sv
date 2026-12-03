@@ -2,9 +2,7 @@
 
 /* verilator lint_off VARHIDDEN */
 module address_table import switch_pkg::*;
-#(
-    parameter SIZE = switch_pkg::MAC_TABLE_SIZE
-) (
+(
     input logic clk,
     input logic n_rst,
     input logic req_valid,
