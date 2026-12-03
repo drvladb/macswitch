@@ -161,12 +161,12 @@ Top level paramters for synthesis-time design parametrization
 | \[PORT_NO\] txd \[3:0\] | Output | \[TX\] Data to send as part of the packet |
 | \[PORT_NO\] tx_er | Output | \[TX\] PHY purposeful invalidation signal |
 | \[PORT_NO\] tx_en | Output | \[TX\] Start TX transaction |
-
-> [!NOTE]
-> RX and TX and be defined as interfaces and modports, which would simplify this table substantially
-
-> [!NOTE]
-> SRAMs will be binded into the top level using `bind`, thus they do not have any top level signals
+| \[FRAME_NUM\] sram_r_data\[31:0\] | Input | \[SRAM\] Read data from each frame of SRAM to the arbiter |
+| \[FRAME_NUM\] sram_w_enable | Output | \[SRAM\] Write enable for each frame of SRAM |
+| \[FRAME_NUM\] sram_r_enable | Output | \[SRAM\] Read enable for each frame of SRAM |
+| \[FRAME_NUM\] sram_w_addr\[SRAM_ADDR_W-1:0\] | Output | \[SRAM\] Word offset within each frame of SRAM for writes |
+| \[FRAME_NUM\] sram_r_addr\[SRAM_ADDR_W-1:0\] | Output | \[SRAM\] Word offset within each frame of SRAM for reads |
+| \[FRAME_NUM\] sram_w_data\[31:0\] | Output | \[SRAM\] Write data from the arbiter to each frame of SRAM |
 
 #### Router Top Level (`core_top`)
 
@@ -195,10 +195,6 @@ Top level paramters for synthesis-time design parametrization
 
 #### Arbiter
 
-Does memory access on behalf of the ports using the valid/ready request and done response contract in Arbiter and Memory Operation. The SRAM-facing `read` and `write` signals are separate from the RX/TX request handshakes.
-
-TODO: wavedrom?
-
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
@@ -223,7 +219,7 @@ TODO: wavedrom?
 
 #### Memory
 
-"Fake" simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes.
+Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes.
 
 <!--Read and write requests can be done at the same time, provided they are not to the same address. If they are to the same address, RAW will NOT be handled (read will get stale value). In practice, this should not happen.-->
 
@@ -415,3 +411,4 @@ TODO: wavedrom?
 * [Ethernet frame Wikipedia](https://en.wikipedia.org/wiki/Ethernet_frame)
 * [Valid Ready Inspiration](https://vhdlwhiz.com/how-the-axi-style-ready-valid-handshake-works/)
 * PDF styling, exported using pandoc and Weasyprint, using [lostatc/markdown.css](https://github.com/lostatc/markdown.css) under MIT licence
+* Import package location reference, using [verificationacademy](https://verificationacademy.com/forums/t/where-is-the-right-place-to-import-a-package-content-local-or-not/42434/5)
