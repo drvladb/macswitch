@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module tb_template ();
 
     localparam time CLK_PERIOD = 10ns;

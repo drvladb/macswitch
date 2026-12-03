@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module flex_counter #(
     parameter SIZE = 8
 ) (

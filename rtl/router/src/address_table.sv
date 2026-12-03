@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module address_table import switch_pkg::*;
 #(
     parameter SIZE = switch_pkg::MAC_TABLE_SIZE

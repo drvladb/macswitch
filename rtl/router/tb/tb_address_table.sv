@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module tb_address_table ();
 
     import switch_pkg::*;

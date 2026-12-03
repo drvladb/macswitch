@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module tb_rx_controller ();
 
     import switch_pkg::*;

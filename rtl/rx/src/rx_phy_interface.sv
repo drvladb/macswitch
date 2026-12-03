@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module rx_phy_interface (
     input logic clk,
     input logic n_rst,

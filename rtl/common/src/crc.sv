@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module crc import switch_pkg::*;
 (
     input logic clk,
