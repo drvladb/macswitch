@@ -7,8 +7,8 @@ module sram import switch_pkg::*;
     input logic w_enable,
     input logic r_enable,
     input logic [SRAM_ADDR_W-1:0] w_addr,
-    input logic [31:0] w_data,
     input logic [SRAM_ADDR_W-1:0] r_addr,
+    input logic [31:0] w_data,
     output logic [31:0] r_data
 );
 
