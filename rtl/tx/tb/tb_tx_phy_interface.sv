@@ -44,13 +44,12 @@ module tb_tx_phy_interface ();
         phy_last = last;
         if (valid) begin
             do begin
-                @(negedge clk);
+                @(posedge clk);
             end while (!phy_ready);
         end
         @(negedge clk);
         phy_valid = 1'b0;
         phy_last = 1'b0;
-        phy_byte = 8'h00;
     endtask
 
     task automatic wait_for_done();

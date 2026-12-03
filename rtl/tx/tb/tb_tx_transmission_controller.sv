@@ -3,8 +3,10 @@ module tb_tx_transmission_controller ();
     parameter int FRAME_W = FRAME_NUM_W;
     parameter int LEN_W = FRAME_LEN_W;
     localparam time CLK_PERIOD = 10ns;
+    parameter int DIV = 40;
 
     string test_name = "Instantiate DUT";
+    logic tx_clk = 1'b0;
     logic clk = 1'b0;
     logic n_rst = 1'b1;
 
@@ -34,6 +36,10 @@ module tb_tx_transmission_controller ();
     logic [FRAME_W-1:0] tx_done_frame; // Output
 
     always #(CLK_PERIOD / 2) clk = ~clk;
+    always begin
+        repeat (DIV / 2) @(negedge clk);
+        tx_clk <= ~tx_clk;
+    end
 
     tx_transmission_controller dut (
         .clk(clk), .n_rst(n_rst),
@@ -58,24 +64,27 @@ module tb_tx_transmission_controller ();
     task automatic send_frame(
         input logic [FRAME_W-1:0] frame,
         input logic [LEN_W-1:0] length,
-        input logic [7:0] data[],
-        input int data_len
     );
-        frame_start = 1'b1;
+        int data_bytes = int'(length) - 4;
+        
+        @(negedge clk);
+        frame_start = 1'b1; // Indicate new frame from memory.
         frame_num = frame;
         frame_len = length;
         @(negedge clk);
-        frame_start = 1'b0;
+        frame_start = 0;
 
-        for (int i = 0; i < data_len; i++) begin
+        // Simulate read controller spitting bytes from memory.
+        for (int i = 0; i < data_bytes; i++) begin
             tx_byte = data[i];
             tx_valid = 1'b1;
+
             @(negedge clk);
             while (!tx_ready) begin
-                @(negedge clk);
+                @(posedge clk);
             end
+
             tx_valid = 1'b0;
-            @(negedge clk);
         end
 
         frame_data_done = 1'b1;
@@ -92,9 +101,50 @@ module tb_tx_transmission_controller ();
         crc_out = 32'h00000000;
     endtask
 
+    task automatic simulate_phy();
+    forever begin
+        phy_ready = 1'b1;
+
+        // Wait until a byte is available from the Transmission Controller
+        do begin
+            @(posedge clk);
+        end while (!phy_valid);
+
+        // Byte accepted on this clock edge
+        // $display("[%0t] PHY accepted: %02h", $time, phy_byte);
+
+        @(negedge clk);
+        phy_ready = 1'b0;
+
+        // Simulate transmission of two MII nibbles
+        repeat (80) @(negedge clk);
+
+        // Signal completion after the last byte
+        if (phy_last) begin
+            phy_frame_done = 1'b1;
+            @(negedge clk);
+            phy_frame_done = 1'b0;
+            end
+        end
+    endtask
+
     initial begin
+        frame_start = 0;
+        frame_num = '0;
+        frame_len = '0;
+        tx_byte = '0;
+        tx_valid = '0;
+        frame_data_done = '0;
+        crc_done = '0;
+        crc_out = '0;
+        phy_ready = '1;
+        phy_frame_done = '0;
+        tx_underrun = '0;
+
         reset_dut();
-        // Additional testbench stimulus can be added here
+        
+
+
         $finish;
     end
 

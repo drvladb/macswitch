@@ -54,6 +54,7 @@ module tx_read_controller import switch_pkg::*;#(
     logic [1:0] word_count;
     logic [1:0] byte_index;
 
+    logic [31:0] selected_word;
     logic capture_word; // Flags to capture a word from memory and to pop a word from the buffer.
     logic consume_byte; // Flags to consume a byte from the buffer and to pop a word from the buffer.
     logic last_byte; // Flags that the last byte of the frame has been sent to the TX controller.
@@ -61,11 +62,6 @@ module tx_read_controller import switch_pkg::*;#(
 
     assign fifo_pop = !active && (current == RD_IDLE) && !fifo_empty;
     // Conditions to start transmission: controller is idle, FIFO has available frame descriptors, and the TX controller is ready to accept a new frame.
-
-    // Data Length ignores FCS.
-    assign data_length = (frame_len >= LEN_W'(4)) ? frame_len - LEN_W'(4) : '0;
-
-    assign total_words = (data_length >> 2) + LEN_W'(|data_length[1:0]);
 
     // Memory Read FSM
     always_comb begin
@@ -102,8 +98,21 @@ module tx_read_controller import switch_pkg::*;#(
     // Buffer output
     assign tx_valid = active && (word_count != 0) && (bytes_sent < data_length);
 
-    assign tx_byte = tx_valid ? word_mem[rd_ptr][8*byte_index +: 8] : 8'h00;
+    assign selected_word = word_mem[rd_ptr];
 
+    always_comb begin
+        tx_byte = '0;
+        if (tx_valid) begin
+            case (byte_index) 
+                2'd0: tx_byte = selected_word[7:0];
+                2'd1: tx_byte = selected_word[15:8];
+                2'd2: tx_byte = selected_word[23:16];
+                2'd3: tx_byte = selected_word[31:24];
+                default: tx_byte = 8'h00;
+            endcase
+        end
+    end
+    
     assign consume_byte = tx_valid && tx_ready;
 
     assign last_byte = consume_byte && (bytes_sent == data_length - LEN_W'(1));
@@ -127,6 +136,10 @@ module tx_read_controller import switch_pkg::*;#(
             byte_index <= '0;
             frame_start <= 1'b0;
             frame_data_done <= 1'b0;
+            data_length <= '0;
+            total_words <= '0;
+            word_mem[0] <= '0;
+            word_mem[1] <= '0;
         end
         else begin
             current <= next;
@@ -134,7 +147,7 @@ module tx_read_controller import switch_pkg::*;#(
             frame_start <= 1'b0;
             frame_data_done <= 1'b0;
 
-            // Load next frame descriptor
+            // Load Next Frame
             if (fifo_pop) begin
                 active <= 1'b1;
                 frame_num <= fifo_frame;
@@ -146,6 +159,16 @@ module tx_read_controller import switch_pkg::*;#(
                 wr_ptr <= 1'b0;
                 word_count <= '0;
                 byte_index <= '0;
+
+                // Data Length ignores FCS.
+                if (fifo_length >= LEN_W'(4)) begin
+                    data_length <= fifo_length - LEN_W'(4);
+                    total_words <= (fifo_length - LEN_W'(1)) >> 2;
+                end
+                else begin
+                    data_length <= '0;
+                    total_words <= '0;
+                end
 
                 frame_start <= 1'b1;
             end
