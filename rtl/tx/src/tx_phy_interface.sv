@@ -12,31 +12,30 @@ module tx_phy_interface (
     output logic tx_en, tx_er
 );
     logic active;
-    logic [7:0] current_byte;
-    logic current_last;
+    logic [7:0] current_byte; // Collecting the current byte.
+    logic current_last; // Flag indicating that the current byte is the last byte of the frame.
+    logic txd_next; // Next nibble to be sent to the PHY.
 
     // One-byte lookahead for uninterrupted TX_EN during a frame.
     logic pending_valid, pending_last;
     logic [7:0] pending_byte;
 
-    logic nibble_index;  // 0 = low nibble, 1 = high nibble
-    logic tx_tick;
-    logic nibble_done, byte_done, accept_byte;
+    logic nibble_index;  // 0 = low nibble, 1 = high nibble.
+    logic tx_tick; // Split clock for nibble serialization.
+    logic nibble_done, byte_done, accept_byte; 
 
     rising_edge_det edge_det (.clk(clk), .n_rst(n_rst), .in(tx_clk), .det(tx_tick));
 
-    assign nibble_done = active && tx_tick;
-    assign byte_done = nibble_done && nibble_index;
-
-    assign phy_ready = !active ||
-                       (!current_last && (!pending_valid || byte_done));
+    assign nibble_done = active && tx_tick; // A nibble is sent every TX clock cycle.
+    assign byte_done = nibble_done && nibble_index; // A byte is sent every two TX clock cycles.
+    // The PHY is ready to accept a new byte if the interface is not currently active, or if the current byte is not the last byte of the frame and either there is no pending byte or the pending byte has been consumed.
+    assign phy_ready = !active ||(!current_last && (!pending_valid || byte_done)); 
     assign accept_byte = phy_valid && phy_ready;
 
     // Send the low nibble first.
     always_comb begin
         txd = 4'b0000;
-        if (active)
-            txd = nibble_index ? current_byte[7:4] : current_byte[3:0];
+        if (active) txd = nibble_index ? current_byte[7:4] : current_byte[3:0];
     end
 
     assign tx_en = active;
@@ -53,6 +52,7 @@ module tx_phy_interface (
             nibble_index <= 1'b0;
             phy_frame_done <= 1'b0;
             tx_underrun <= 1'b0;
+            txd_next <= 'b0;
         end else begin
             phy_frame_done <= 1'b0;
             tx_underrun <= 1'b0;
@@ -60,10 +60,10 @@ module tx_phy_interface (
             if (!active) begin
                 if (accept_byte) begin
                     active <= 1'b1;
-                    current_byte <= phy_byte;
-                    current_last <= phy_last;
-                    nibble_index <= 1'b0;
-                    pending_valid <= 1'b0;
+                    current_byte <= phy_byte; // Sample current byte.
+                    current_last <= phy_last; // Sample last byte flag.
+                    nibble_index <= 1'b0; // Start at low nibble.
+                    pending_valid <= 1'b0; // Clear pending byte.
                 end
             end else begin
                 // Store the next byte while serializing the current byte.

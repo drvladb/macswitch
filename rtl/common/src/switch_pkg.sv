@@ -10,6 +10,7 @@ package switch_pkg;
     localparam FRAME_NUM_W = $clog2(FRAME_NUM);
     localparam FRAME_LEN_W = $clog2(FRAME_LEN);
     localparam MIN_LEN = 64;
+    localparam FIFO_DEPTH = 4;
 
     localparam MAC_TABLE_SIZE = 4;
     localparam MAC_MAX_CNT = 100;
