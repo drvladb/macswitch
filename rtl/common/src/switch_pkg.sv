@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 package switch_pkg;
 
     localparam PORT_NO = 4;

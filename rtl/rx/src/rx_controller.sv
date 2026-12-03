@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module rx_controller import switch_pkg::*;
 #(
     parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W,
@@ -155,7 +157,7 @@ module rx_controller import switch_pkg::*;
                 if (word_cnt == 0 || !w_valid || w_ready) state_n = FINALIZE;
             end
             FINALIZE: begin
-                if (!w_valid && alloc_rsvp && crc_valid) begin
+                if (!w_valid && alloc_rsvp) begin
                     state_n = IDLE;
                     frame_done_n = 1'b1;
                 end

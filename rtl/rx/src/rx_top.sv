@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module rx_top import switch_pkg::*;
 #(
     parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W,

@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module rising_edge_det (
     input logic clk,
     input logic n_rst,

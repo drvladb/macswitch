@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module tb_rx_top ();
 
     import switch_pkg::*;
@@ -43,7 +45,7 @@ module tb_rx_top ();
 
     always begin
         repeat (DIV / 2) @(posedge clk);
-        rx_clk = ~rx_clk;
+        rx_clk <= ~rx_clk;
     end
 
     task automatic reset_dut;

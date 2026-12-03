@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module tb_rx_phy_interface ();
 
     localparam time CLK_PERIOD = 10ns;
@@ -24,7 +26,7 @@ module tb_rx_phy_interface ();
 
     always begin
         repeat (DIV / 2) @(posedge clk);
-        rx_clk = ~rx_clk;
+        rx_clk <= ~rx_clk;
     end
 
     task automatic reset_dut;
