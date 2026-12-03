@@ -14,7 +14,7 @@ module tx_phy_interface (
     logic active;
     logic [7:0] current_byte; // Collecting the current byte.
     logic current_last; // Flag indicating that the current byte is the last byte of the frame.
-    logic txd_next; // Next nibble to be sent to the PHY.
+    logic [3:0] txd_next; // Next nibble to be sent to the PHY.
 
     // One-byte lookahead for uninterrupted TX_EN during a frame.
     logic pending_valid, pending_last;
@@ -34,8 +34,8 @@ module tx_phy_interface (
 
     // Send the low nibble first.
     always_comb begin
-        txd = 4'b0000;
-        if (active) txd = nibble_index ? current_byte[7:4] : current_byte[3:0];
+        txd_next = 4'b0000;
+        if (active) txd_next = nibble_index ? current_byte[7:4] : current_byte[3:0];
     end
 
     assign tx_en = active;
@@ -52,8 +52,9 @@ module tx_phy_interface (
             nibble_index <= 1'b0;
             phy_frame_done <= 1'b0;
             tx_underrun <= 1'b0;
-            txd_next <= 'b0;
+            txd <= 'b0;
         end else begin
+            txd <= txd;
             phy_frame_done <= 1'b0;
             tx_underrun <= 1'b0;
 
@@ -104,6 +105,7 @@ module tx_phy_interface (
                             tx_underrun <= 1'b1;
                         end
                     end
+                    txd <= txd_next;
                 end
             end
         end

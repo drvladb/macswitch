@@ -23,7 +23,7 @@ tx,tx_phy_interface,1.0.0, TX PHY Interface,hsve:macswitch:rising_edge_det:1.0.0
 tx,tx_fifo,1.0.0,TX FIFO Module,hsve:macswitch:switch_pkg:1.0.0,none,none,none
 tx,tx_phy_interface,1.0.0,TX PHY Interface,hsve:macswitch:rising_edge_det:1.0.0;hsve:macswitch:switch_pkg:1.0.0,none,none,none
 tx,tx_read_controller,1.0.0,TX Read Controller,hsve:macswitch:switch_pkg:1.0.0,none,none,none
-tx,tx_transmission_controller,1.0.0,TX Transmission Controller,hsve:macswitch:switch_pkg:1.0.0,none,none,none
+tx,tx_transmission_controller,1.0.0,TX Transmission Controller,hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
 tx,tx_top,1.0.0,TX Top Level,hsve:macswitch:tx_fifo:1.0.0;hsve:macswitch:tx_read_controller:1.0.0;hsve:macswitch:tx_transmission_controller:1.0.0;hsve:macswitch:tx_phy_interface:1.0.0;hsve:macswitch:crc:1.0.0;hsve:macswitch:switch_pkg:1.0.0,none,none,none
 
 # router

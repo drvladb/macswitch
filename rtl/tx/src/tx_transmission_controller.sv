@@ -54,7 +54,7 @@ module tx_transmission_controller import switch_pkg::*;#(
 
     state_t state;
 
-    logic [FRAME_W-1:0] frame_q;
+    logic [FRAME_W-1:0] frame_q; 
     logic [2:0] preamble_count;
     logic [1:0] fcs_count;
     logic [31:0] fcs_q;
@@ -106,7 +106,7 @@ module tx_transmission_controller import switch_pkg::*;#(
         endcase
     end
 
-    assign phy_accept = phy_valid && phy_ready;
+    assign phy_accept = phy_valid && phy_ready; // Indicates the phy is ready to transmit the frame.
     assign tx_done_frame = frame_q;
 
     // Transmission sequencing.
@@ -147,15 +147,13 @@ module tx_transmission_controller import switch_pkg::*;#(
                     end
 
                     PREFETCH: begin
-                        // Current Read Controller has no 'buffer ready' port.
-                        // read_valid means at least one byte is available.
-                        // Memory timing must guarantee later bytes arrive.
+                        // tx_valid indicates memory is being retrieved.
                         if (tx_valid)
                             state <= PREAMBLE;
                     end
 
                     PREAMBLE: begin
-                        if (phy_accept) begin
+                        if (phy_accept) begin // Phy is ready to transmit the frame.
                             if (preamble_count == 3'd6)
                                 state <= SFD;
                             else
