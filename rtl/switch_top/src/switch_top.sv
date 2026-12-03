@@ -42,7 +42,7 @@ module switch_top import switch_pkg::*;
 
     genvar i;
     generate
-        for (i = 0; i < PORT_NO; i++) begin : gen_ports
+        for (i = 0; i < PORT_NO; i++) begin : gen_port
             rx_top u_rx (
                 .clk(clk),
                 .n_rst(n_rst),
