@@ -1,4 +1,5 @@
 # Packet tooling
+
 Using this tool, from root directory:
 
 generated data should be stored in projroot/tmpdata
@@ -16,6 +17,7 @@ Ex: `tmpdata/a => tmpdata/a.data.json`
 
 
 ## Op table
+
 | Op class | Op | What it does |
 | --------- | --------- | ----------- |
 | `i` | `id` | Inspect, data JSON |
@@ -31,3 +33,4 @@ Ex: `tmpdata/a => tmpdata/a.data.json`
 | `t` | `tmf` | Transform mii to frame |
 | `t` | `tmm` | Transform mii to mii signals, noop |
 | `r` | `r` | Generate a full random (no config yet) set (all three formats) to base+ext |
+
