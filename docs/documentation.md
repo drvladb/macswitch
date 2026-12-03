@@ -139,6 +139,8 @@ Top level paramters for synthesis-time design parametrization
 | MAC_ROLLOVER_W |`$clog2(MAC_ROLLOVER + 1)` | Bus width of MAC_ROLLOVER |
 | CRC_POLY | `0xEDB88320` | Bit reflected of IEEE 802.3 CRC polynomial `0x04C11DB7` |
 | CRC_RESIDUAL | `0x2144DF1C` | Expected CRC output including FCS |
+| SRAM_DEPTH | `(FRAME_LEN / 4) + 1` | Size of SRAM to hold `FRAME_LEN` |
+| SRAM_ADDR_W | `$clog2(SRAM_DEPTH)` | Bus width of `SRAM_DEPTH` |
 
 ### Module Defintions
 

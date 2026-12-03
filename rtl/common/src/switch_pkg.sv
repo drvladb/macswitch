@@ -30,9 +30,13 @@ package switch_pkg;
     localparam MAC_ROLLOVER = 10;
     localparam MAC_ROLLOVER_W = $clog2(MAC_ROLLOVER + 1);
     // age out timer = 1us
-
+    
     localparam logic [31:0] CRC_POLY = 32'hEDB88320;
     localparam logic [31:0] CRC_RESIDUAL = 32'h2144DF1C;
+
+    localparam SRAM_DEPTH = (FRAME_LEN / 4) + 1;
+    localparam SRAM_ADDR_W = $clog2(SRAM_DEPTH);
+
     typedef struct packed {
         logic valid;
         logic [47:0] mac;
