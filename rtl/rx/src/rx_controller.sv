@@ -1,10 +1,7 @@
 `timescale 1ns / 10ps
 
 module rx_controller import switch_pkg::*;
-#(
-    parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W,
-    parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W
-) (
+(
     input logic clk,
     input logic n_rst,
     // rx phy interface

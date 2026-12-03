@@ -1,10 +1,7 @@
 `timescale 1ns / 10ps
 
 module rx_top import switch_pkg::*;
-#(
-    parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W,
-    parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W
-) (
+(
     input logic clk,
     input logic n_rst,
     // rx phy interface
@@ -57,10 +54,7 @@ module rx_top import switch_pkg::*;
         .phy_er(phy_er)
     );
 
-    rx_controller #(
-        .FRAME_NUM_W(FRAME_NUM_W),
-        .FRAME_LEN_W(FRAME_LEN_W)
-    ) rx_con (
+    rx_controller rx_con (
         .clk(clk),
         .n_rst(n_rst),
         .rx_byte(rx_byte),

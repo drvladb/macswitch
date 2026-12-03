@@ -156,7 +156,7 @@ Top level paramters for synthesis-time design parametrization
 | \[PORT_NO\] rx_dv | Input | \[RX\] Recieving packet data valid |
 | \[PORT_NO\] tx_clk | Input | \[TX\] A clock input per port MII for TX (eg when the PHY expects data) |
 | \[PORT_NO\] txd \[3:0\] | Output | \[TX\] Data to send as part of the packet |
-| \[PORT_NO\] rx_er | Output | \[TX\] PHY purposeful invalidation signal |
+| \[PORT_NO\] tx_er | Output | \[TX\] PHY purposeful invalidation signal |
 | \[PORT_NO\] tx_en | Output | \[TX\] Start TX transaction |
 
 > [!NOTE]
@@ -239,7 +239,7 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 
 #### MAC Address Table
 
-| Parmeter Name | Bounds | Description |
+| Parameter Name | Bounds | Description |
 | ------------- | ------ | ----------- |
 | SIZE | `[4, 32]`, default `16` | Number of entries in the MAC table |
 
