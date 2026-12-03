@@ -12,6 +12,9 @@ package switch_pkg;
     localparam MIN_LEN = 64;
     localparam FIFO_DEPTH = 4;
 
+    // width of a mac address
+    localparam MAC_W = 48;
+
     localparam MAC_TABLE_SIZE = 4;
     localparam MAC_MAX_CNT = 100;
     localparam MAC_ROLLOVER = 100;
@@ -19,12 +22,11 @@ package switch_pkg;
 
     localparam logic [31:0] CRC_POLY = 32'hEDB88320;
     localparam logic [31:0] CRC_RESIDUAL = 32'h2144DF1C;
-    /* verilator lint_on UNUSEDPARAM */
     typedef struct packed {
         logic valid;
         logic [47:0] mac;
         logic [PORT_NO_W-1:0] port;
         logic [$clog2(MAC_MAX_CNT)-1:0] cnt;
     } mac_entry_t;
-
+    /* verilator lint_on UNUSEDPARAM */
 endpackage

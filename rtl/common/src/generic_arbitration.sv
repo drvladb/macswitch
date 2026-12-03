@@ -1,5 +1,6 @@
 // Generic Aribitrator of resources
 // Compatable with the ready / valid pattern
+`timescale 1ns / 10ps
 module generic_arbitration #(
     parameter N = 4,
     localparam int SN = $clog2(N)

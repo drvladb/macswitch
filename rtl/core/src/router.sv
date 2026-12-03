@@ -1,16 +1,171 @@
+`timescale 1ns / 10ps
+/* verilator lint_off UNUSEDPARAM */
+/* verilator lint_off UNUSEDSIGNAL */
+/* verilator lint_off VARHIDDEN */
 module router import switch_pkg::*;
 #(
     parameter PORT_NO = switch_pkg::PORT_NO,
+    parameter PORT_NO_W = switch_pkg::PORT_NO_W,
     parameter FRAME_LEN = switch_pkg::FRAME_LEN,
     parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W,
-    localparam FRAME_NUM = switch_pkg::FRAME_NUM,
-    localparam FRAME_NUM_W = switch_pkg::FRAME_NUM_W,
-    localparam MAC_LENGTH = 48
+    parameter FRAME_NUM = switch_pkg::FRAME_NUM,
+    parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W
 ) (
-    // // system
-    // input logic clk, n_rst,
-    // // cache table input
-    // input logic cache_done, cache_hit,
-    // input logic cache_port
+    // system
+    input logic clk, n_rst,
+    // inputs
+    // cache table input
+    input logic cache_done, cache_hit,
+    input logic [PORT_NO_W-1:0] dest_port,
+    // routering input, arb
+    input logic [PORT_NO_W:0] grant,
+    // routering input, port
+    input logic [FRAME_NUM_W-1:0] rx_frame_num,
+    input logic [FRAME_LEN_W-1:0] frame_len,
+    // tx inputs
+    input logic [FRAME_NUM_W-1:0] done_frame_num [PORT_NO],
+    input logic tx_done [PORT_NO],
+    input logic fifo_full [PORT_NO],
+
+    // outputs
+    // tx fifo putter
+    output logic write_fifo [PORT_NO],
+    output logic [FRAME_NUM_W-1:0] write_frame_num [PORT_NO],
+    output logic [FRAME_LEN_W-1:0] write_frame_len [PORT_NO],
+    // deallocation
+    output logic dealloc,
+    output logic [FRAME_NUM-1:0] dealloc_k
 );
+    // local parameter
+    // localparam PORT_NO_X_FRAME_NUM = switch_pkg::FRAME_NUM * switch_pkg::FRAME_NUM;
+
+    // grant unpack
+    logic [PORT_NO_W-1:0] prev_grant_id;
+    logic prev_grant_valid;
+
+    // ports working on tracker
+    logic [PORT_NO-1:0] port_work [FRAME_NUM];
+    logic [PORT_NO-1:0] n_port_work [FRAME_NUM];
+
+    // port tracker reg
+    always_ff @(posedge clk or negedge n_rst) begin : pw_reg
+        if (!n_rst) begin
+            // init for, to all 0
+            for (int i = 0; i < PORT_NO; i++) port_work[i] <= '0;
+        end else begin
+            port_work <= n_port_work;
+        end
+    end
+
+    // we need to make the timing match for the mac table, whose outputs are registered
+    // to do this, we need to register the inputs from the winner rx
+
+    // routering input, arb
+    logic [PORT_NO_W:0] prev_grant;
+    // routering input, port
+    logic [FRAME_NUM_W-1:0] prev_rx_frame_num;
+    logic [FRAME_LEN_W-1:0] prev_frame_len;
+
+    always_ff @(posedge clk or negedge n_rst) begin : prev_route_reg
+        if (!n_rst) begin
+            prev_grant <= '0; // ensure [0] = 0 so that it is not valid
+            prev_rx_frame_num <= '0;
+            prev_frame_len <= '0;
+        end else begin
+            prev_grant <= grant;
+            prev_rx_frame_num <= rx_frame_num;
+            prev_frame_len <= frame_len;
+        end
+    end
+
+    assign {prev_grant_id, prev_grant_valid} = prev_grant;
+
+    // also register fifo writes & dealloc writes to reduce critical path
+    logic n_write_fifo [PORT_NO];
+    logic [FRAME_NUM_W-1:0] n_write_frame_num [PORT_NO];
+    logic [FRAME_LEN_W-1:0] n_write_frame_len [PORT_NO];
+    // deallocation
+    logic n_dealloc;
+    logic [FRAME_NUM-1:0] n_dealloc_k;
+
+    always_ff @(posedge clk or negedge n_rst) begin : out_reg
+        if (!n_rst) begin
+            for (int i = 0; i < PORT_NO; i++) write_fifo[i] <= '0;
+            for (int i = 0; i < PORT_NO; i++) write_frame_num[i] <= '0;
+            for (int i = 0; i < PORT_NO; i++) write_frame_len[i] <= '0;
+            dealloc <= '0;
+            dealloc_k <= '0;
+        end else begin
+            write_fifo <= n_write_fifo;
+            write_frame_num <= n_write_frame_num;
+            write_frame_len <= n_write_frame_len;
+            dealloc <= n_dealloc;
+            dealloc_k <= n_dealloc_k;
+        end
+    end
+
+    // big routah (uses registered values) & tx processor (uses current values)
+    always_comb begin : route_com
+        // keep port_work
+        n_port_work = port_work;
+        // set default values to the outputs
+        for (int i = 0; i < PORT_NO; i++) begin
+            n_write_fifo[i] = 0; // don't write
+            n_write_frame_num[i] = '0; // doesnt matter
+            n_write_frame_len[i] = '0; // doesnt matter
+        end
+
+        // deallocation
+        n_dealloc = 0;
+        n_dealloc_k = '0;
+
+        // routing (use prev for everything except mac table outputs)
+        if (prev_grant_valid) begin
+            $display("> Doing a route of %d (len %d)", prev_rx_frame_num, prev_frame_len);
+            // do rounting
+            if (cache_hit && !fifo_full[dest_port]) begin
+                $display("Known route to port %d", dest_port);
+                // not a flooding request
+                n_write_frame_num[dest_port] = prev_rx_frame_num;
+                n_write_frame_len[dest_port] = prev_frame_len;
+                n_write_fifo[dest_port] = 1'b1;
+                n_port_work[prev_rx_frame_num][dest_port] = 1'b1;
+            end
+            // check flooding
+            if (!cache_hit) begin
+                $display("Flooding");
+                // flooding request
+                for (int i = 0; i < PORT_NO; i++) begin
+                    if (!fifo_full[dest_port]) begin
+                        n_write_frame_num[dest_port] = prev_rx_frame_num;
+                        n_write_frame_len[dest_port] = prev_frame_len;
+                        n_write_fifo[dest_port] = 1'b1;
+                        n_port_work[prev_rx_frame_num][PORT_NO_W'(dest_port)] = 1'b1;
+                    end
+                end
+            end
+        end
+
+        // tx deallocation processing
+        for (int i = 0; i < PORT_NO; i++) begin
+            if (tx_done[i]) begin
+                $display("Deallocating frame %d from port %d", done_frame_num[i], i);
+                n_port_work[done_frame_num[PORT_NO_W'(i)]][PORT_NO_W'(i)] = 0;
+            end
+        end
+
+        // frame deallocation
+        // check if any non zero rows are now zero
+        // and if any are, deallocate them
+        for (int i = 0; i < FRAME_NUM; i++) begin
+            if (!(|n_port_work[i]) && |port_work[i]) begin
+                n_dealloc = 1'b1;
+                n_dealloc_k[FRAME_NUM_W'(i)] = 1'b1;
+            end
+        end
+    end
+
 endmodule
+/* verilator lint_on UNUSEDPARAM */
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_on VARHIDDEN */
