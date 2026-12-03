@@ -27,6 +27,19 @@ mkdir -p $THIS_SYN_DIR
 # handle the reports
 cp -r $THIS_BUILD_DIR/reports $THIS_REPORTS_DIR
 
+# printing errors
+echo "= errors ="
+grep -iE '^(warning|error)' "$THIS_REPORTS_DIR/synth.log" || printf '\n%s\n\n' "No warnings or errors."
+
+
+if grep -qF '(ELAB-974)' "$THIS_REPORTS_DIR/synth.log"; then
+    echo "!!!!!The design contains a latch"
+fi
+
+if grep -qF '(OPT-150)' "$THIS_REPORTS_DIR/synth.log"; then
+    echo "!!!!The design contains a combinational loop"
+fi
+
 # handle the verilog file
 cp $THIS_BUILD_DIR/$1.v $THIS_SYN_DIR
 
