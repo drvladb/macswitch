@@ -223,11 +223,7 @@ TODO: wavedrom?
 
 #### Memory
 
-"Fake" single-port SRAM simulator (equivalent to FFRAM). A word is 32 bits, or 4 bytes.
-
-It is predicted that single ported memory should be good enough for our timing constraints.
-
-This design may be expanded to enable simultanious read and write (by using 2 addr lines).
+"Fake" simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes.
 
 <!--Read and write requests can be done at the same time, provided they are not to the same address. If they are to the same address, RAW will NOT be handled (read will get stale value). In practice, this should not happen.-->
 
@@ -235,10 +231,12 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
-| read | Input | Read request |
-| write | Input | Write request |
-| data_i\[31:0\] | Input | Write (input) data |
-| data_o\[31:0\] | Output | Read (output) data |
+| w_enable | Input | Active high write enable signal |
+| r_enable | Input | Active high read enable signal |
+| w_addr \[SRAM_ADDR_W-1:0\] | Input | Write address |
+| r_addr \[SRAM_ADDR_W-1:0\] | Input | Read address |
+| w_data\[31:0\] | Input | Write data |
+| r_data\[31:0\] | Output | Read data |
 
 #### MAC Address Table
 
