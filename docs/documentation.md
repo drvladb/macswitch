@@ -208,13 +208,13 @@ TODO: wavedrom?
 | \[FRAME_NUM_W\] data_i\[31:0\] | Output | SRAM write to data |
 | \[FRAME_NUM_W\] data_o\[31:0\] | Input | SRAM read from data |
 | RX Writes| | |
-| \[PORT_NO\] w_addr\[FRAME_LEN_W-1:0\] | Input | Word offset within a frame for write transaction |
+| \[PORT_NO\] w_addr\[SRAM_ADDR_W-1:0\] | Input | Word offset within a frame for write transaction |
 | \[PORT_NO\] w_data\[31:0\] | Input | 32 bit data assembled from 4 rx_bytes |
 | \[PORT_NO\] w_frame\[FRAME_NUM_W-1:0\] | Input | Frame number to write to |
 | \[PORT_NO\] w_valid | Input | Write request valid; held until accepted with w_ready |
 | \[PORT_NO\] w_ready | Output | Arbiter can accept this port's write request |
 | TX Reads | | |
-| \[PORT_NO\] r_addr\[FRAME_LEN_W-1:0\] | Input | Word offset within a frame for read |
+| \[PORT_NO\] r_addr\[SRAM_ADDR_W-1:0\] | Input | Word offset within a frame for read |
 | \[PORT_NO\] r_frame\[FRAME_NUM_W-1:0\] | Input | Frame number to read from |
 | \[PORT_NO\] r_valid | Input | Read request valid; held until accepted with r_ready |
 | \[PORT_NO\] r_ready | Output | Arbiter can accept this port's read request |
@@ -270,7 +270,7 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | rx_dv | Input | Active high signal indicating rxd data valid |
 | w_ready | Input | Arbiter can accept the write request |
 | w_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to write to |
-| w_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within a frame for write transaction |
+| w_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
 | w_valid | Output | Write request valid; held until accepted with w_ready |
 | alloc_ready | Input | Allocator can accept the allocate request |
@@ -314,7 +314,7 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | phy_er | Input | Latched rx_er to indicate PHY errors |
 | w_ready | Input | Arbiter can accept the write request |
 | w_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to write to |
-| w_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within a frame for write transaction |
+| w_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within a frame for write transaction |
 | w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
 | w_valid | Output | Write request valid; held until accepted with w_ready |
 | alloc_ready | Input | Allocator can accept the allocate request |
@@ -343,7 +343,7 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | r_done | Input | One-core-cycle pulse indicating read completion and valid r_data |
 | r_data\[31:0\] | Input | Returned memory word, captured when r_done is high |
 | r_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to read from |
-| r_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within the frame |
+| r_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within the frame |
 | r_valid | Output | Read request valid; held until accepted with r_ready |
 
 #### TX PHY Interface
@@ -370,7 +370,7 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | r_done | Input | One-core-cycle pulse indicating read completion and valid r_data |
 | r_data\[31:0\] | Input | Returned memory word, captured when r_done is high |
 | r_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to read from |
-| r_addr\[FRAME_LEN_W-1:0\] | Output | Word offset within the frame |
+| r_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within the frame |
 | r_valid | Output | Read request valid; held until accepted with r_ready |
 
 #### TX FIFO
