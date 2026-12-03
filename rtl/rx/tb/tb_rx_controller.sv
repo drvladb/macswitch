@@ -5,6 +5,7 @@ module tb_rx_controller ();
     import switch_pkg::*;
 
     localparam time CLK_PERIOD = 10ns;
+    localparam time MODEL_DELAY = 1ns;
     string test_name;
 
     int alloc_delay, alloc_cur_delay;
@@ -44,7 +45,6 @@ module tb_rx_controller ();
     always #(CLK_PERIOD / 2) clk = ~clk;
 
     task automatic reset_dut;
-        @(negedge clk);
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
@@ -120,22 +120,22 @@ module tb_rx_controller ();
             alloc_er <= 1'b0;
             alloc_frame_num <= '0;
         end else begin
-            alloc_done <= 1'b0;
+            alloc_done <= #(MODEL_DELAY) 1'b0;
             if (alloc_valid && alloc_ready) begin // handshake
-                alloc_ready <= 1'b0;
+                alloc_ready <= #(MODEL_DELAY) 1'b0;
                 alloc_cur_delay <= 0;
-                alloc_done <= 1'b1;
-                alloc_er <= alloc_fail;
-                alloc_frame_num <= alloc_fail ? '0 : '1;
+                alloc_done <= #(MODEL_DELAY) 1'b1;
+                alloc_er <= #(MODEL_DELAY) alloc_fail;
+                alloc_frame_num <= #(MODEL_DELAY) alloc_fail ? '0 : '1;
             end else if (alloc_cur_delay != 0) begin // allocation queued
                 alloc_cur_delay <= alloc_cur_delay - 1;
                 if (alloc_cur_delay == 1) begin
-                    alloc_ready <= 1'b1;
+                    alloc_ready <= #(MODEL_DELAY) 1'b1;
                 end
             end else if (alloc_valid && !alloc_ready) begin // queue allocation
                 alloc_cur_delay <= alloc_delay;
                 if (alloc_delay == 0) begin
-                    alloc_ready <= 1'b1;
+                    alloc_ready <= #(MODEL_DELAY) 1'b1;
                 end
             end
         end
@@ -147,24 +147,26 @@ module tb_rx_controller ();
             w_cur_delay <= 0;
         end else begin
             if (w_valid && w_ready) begin // handshake
-                w_ready <= 1'b0;
+                w_ready <= #(MODEL_DELAY) 1'b0;
                 w_cur_delay <= 0;
             end else if (w_cur_delay != 0) begin // write queued
                 w_cur_delay <= w_cur_delay - 1;
                 if (w_cur_delay == 1) begin
-                    w_ready <= 1'b1;
+                    w_ready <= #(MODEL_DELAY) 1'b1;
                 end
             end else if (w_valid && !w_ready) begin // queue write
                 w_cur_delay <= w_delay;
                 if (w_delay == 0) begin
-                    w_ready <= 1'b1;
+                    w_ready <= #(MODEL_DELAY) 1'b1;
                 end
             end
         end
     end
 
-    always_ff @(posedge frame_done) begin // output checking
-        check_frame();
+    always_ff @(posedge clk) begin // output checking
+        if (frame_done) begin
+            check_frame();
+        end
     end
 
     initial begin

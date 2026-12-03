@@ -25,12 +25,11 @@ module tb_rx_phy_interface ();
     always #(CLK_PERIOD / 2) clk = ~clk;
 
     always begin
-        repeat (DIV / 2) @(posedge clk);
+        repeat (DIV / 2) @(negedge clk);
         rx_clk <= ~rx_clk;
     end
 
     task automatic reset_dut;
-        @(negedge clk);
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
@@ -68,8 +67,8 @@ module tb_rx_phy_interface ();
         rx_er = er;
         rx_dv = dv;
         @(posedge rx_clk);
-        // wait 3 neg edges for rising edge det and registered outputs
-        repeat (3) @(negedge clk);
+        // wait 2 neg edges for rising edge det and registered outputs
+        repeat (2) @(negedge clk);
     endtask
 
     initial begin
