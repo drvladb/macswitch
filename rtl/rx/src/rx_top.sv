@@ -13,7 +13,7 @@ module rx_top import switch_pkg::*;
     input logic w_ready,
     output logic w_valid,
     output logic [FRAME_NUM_W-1:0] w_frame,
-    output logic [FRAME_LEN_W-1:0] w_addr,
+    output logic [SRAM_ADDR_W-1:0] w_addr,
     output logic [31:0] w_data,
     // allocator
     input logic alloc_ready,
