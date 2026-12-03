@@ -25,7 +25,7 @@ module tb_rx_controller ();
     // memory
     logic w_ready, w_valid;
     logic [FRAME_NUM_W-1:0] w_frame;
-    logic [FRAME_LEN_W-1:0] w_addr;
+    logic [SRAM_ADDR_W-1:0] w_addr;
     logic [31:0] w_data;
     // allocator
     logic alloc_ready, alloc_done, alloc_er;
