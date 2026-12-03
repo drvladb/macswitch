@@ -1,3 +1,4 @@
+`timescale 1ns / 10ps
 module tb_allocator ();
 
     localparam time CLK_PERIOD = 10ns;
