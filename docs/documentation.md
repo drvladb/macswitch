@@ -412,3 +412,4 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 * [Valid Ready Inspiration](https://vhdlwhiz.com/how-the-axi-style-ready-valid-handshake-works/)
 * PDF styling, exported using pandoc and Weasyprint, using [lostatc/markdown.css](https://github.com/lostatc/markdown.css) under MIT licence
 * Import package location reference, using [verificationacademy](https://verificationacademy.com/forums/t/where-is-the-right-place-to-import-a-package-content-local-or-not/42434/5)
+* Verilog Single Port RAM, [ChipVerify](https://chipverify.com/verilog/verilog-single-port-ram)
