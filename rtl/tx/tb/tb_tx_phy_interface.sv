@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module tb_tx_phy_interface ();
 
     localparam time CLK_PERIOD = 10ns;
@@ -21,7 +23,7 @@ module tb_tx_phy_interface ();
 
     always begin
         repeat (DIV / 2) @(posedge clk);
-        tx_clk = ~tx_clk;
+        tx_clk <= ~tx_clk;
     end
 
     task automatic reset_dut;
@@ -34,12 +36,21 @@ module tb_tx_phy_interface ();
 
     task automatic send_byte(
         input logic [7:0] data,
-        input logic valid,
         input logic last
     );
+        @(negedge tx_clk);
         phy_byte = data;
-        phy_valid = valid;
+        phy_valid = 1'b1;
         phy_last = last;
+        @(posedge tx_clk);
+        // wait 3 neg edges for rising edge det and registered outputs
+        repeat (3) @(negedge clk);
+    endtask
+
+    task automatic check_outputs(
+
+    );
+
     endtask
 
     initial begin

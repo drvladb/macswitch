@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module tx_phy_interface (
     input logic clk, n_rst,
     input logic tx_clk,
@@ -21,12 +23,7 @@ module tx_phy_interface (
     logic tx_tick;
     logic nibble_done, byte_done, accept_byte;
 
-    rising_edge_det edge_det (
-        .clk(clk),
-        .n_rst(n_rst),
-        .in(tx_clk),
-        .det(tx_tick)
-    );
+    rising_edge_det edge_det (.clk(clk), .n_rst(n_rst), .in(tx_clk), .det(tx_tick));
 
     assign nibble_done = active && tx_tick;
     assign byte_done = nibble_done && nibble_index;
