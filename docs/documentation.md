@@ -131,11 +131,12 @@ Top level paramters for synthesis-time design parametrization
 | FRAME_NUM | `[4, 32]`, default `16` | Number of SRAM frames |
 | FRAME_LEN | `[1518, 9000]`, default `1518` | Maximum size of a single frame in bytes |
 | FRAME_NUM_W | `$clog2(FRAME_NUM)` | Bus width of `FRAME_NUM` |
-| FRAME_LEN_W | `$clog2(FRAME_LEN)` | Bus width of `FRAME_LEN` |
+| FRAME_LEN_W | `$clog2(FRAME_LEN + 1)` | Bus width of `FRAME_LEN` |
 | MIN_LEN | `64` | Minimum size of a singe frame in bytes |
-| MAC_TABLE_SIZE | default `4` | Number of entries in address table |
+| TABLE_SIZE | default `4` | Number of entries in address table |
 | MAC_MAX_CNT | default `100` | Max value for address table age out counter |
 | MAC_ROLLOVER | default `100` | Rollover value for counter tick to decrement counter value |
+| MAC_ROLLOVER_W |`$clog2(MAC_ROLLOVER + 1)` | Bus width of MAC_ROLLOVER |
 | CRC_POLY | `0xEDB88320` | Bit reflected of IEEE 802.3 CRC polynomial `0x04C11DB7` |
 | CRC_RESIDUAL | `0x2144DF1C` | Expected CRC output including FCS |
 
