@@ -175,20 +175,20 @@ Top level paramters for synthesis-time design parametrization
 | \[PORT_NO\] alloc_ready | Output | Allocator can accept the allocate request |
 | \[PORT_NO\] alloc_done | Output | Allocation complete, does not guarantee success |
 | \[PORT_NO\] alloc_er | Output | Allocation failed, valid when alloc_done is high |
-| \[PORT_NO\] alloc_frame_num\[FRAME_NUM-1:0\] | Output | Allocated frame number |
+| \[PORT_NO\] alloc_frame_num\[FRAME_NUM_W-1:0\] | Output | Allocated frame number |
 | \[PORT_NO\] frame_done | Input | Frame validation complete, does not guarantee success |
 | \[PORT_NO\] frame_er | Input | Frame validation failed, valid when frame_done is high |
-| \[PORT_NO\] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
-| \[PORT_NO\] frame_len\[FRAME_LEN-1:0\] | Input | Frame length excluding preamble and SFD, when frame is done |
+| \[PORT_NO\] frame_num\[FRAME_NUM_W-1:0\] | Input | Allocated frame index, when frame is done |
+| \[PORT_NO\] frame_len\[FRAME_LEN_W-1:0\] | Input | Frame length excluding preamble and SFD, when frame is done |
 | \[PORT_NO\] src_mac\[47:0\] | Input | Metadata for MAC learning |
 | \[PORT_NO\] dst_mac\[47:0\] | Input | Metadata for MAC LUT and router |
 | TX Controls | | |
-| \[PORT_NO\] frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame index, when frame is done |
+| \[PORT_NO\] frame_num\[FRAME_NUM_W-1:0\] | Input | Allocated frame index, when frame is done |
 | \[PORT_NO\] tx_done | Input | Frame tx complete (everything handed off to phy) |
 | \[PORT_NO\] fifo_full | Input | The TX's send fifo is full, and it can not take any more reqs, this should not happen |
 | \[PORT_NO\] write_fifo | Ouput | Write to TX's fifo |
-| \[PORT_NO\] write_frame_len\[FRAME_LEN-1:0\] | Output | Frame length in memory, excluding preamble and SFD |
-| \[PORT_NO\] frame_num\[FRAME_NUM-1:0\] | Input | Frame index to read frame from |
+| \[PORT_NO\] write_frame_len\[FRAME_LEN_W-1:0\] | Output | Frame length in memory, excluding preamble and SFD |
+| \[PORT_NO\] frame_num\[FRAME_NUM_W-1:0\] | Input | Frame index to read frame from |
 
 #### Arbiter
 
@@ -205,14 +205,14 @@ TODO: wavedrom?
 | \[FRAME_NUM_W\] data_i\[31:0\] | Output | SRAM write to data |
 | \[FRAME_NUM_W\] data_o\[31:0\] | Input | SRAM read from data |
 | RX Writes| | |
-| \[PORT_NO\] w_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for write transaction |
+| \[PORT_NO\] w_addr\[FRAME_LEN_W-1:0\] | Input | Word offset within a frame for write transaction |
 | \[PORT_NO\] w_data\[31:0\] | Input | 32 bit data assembled from 4 rx_bytes |
-| \[PORT_NO\] w_frame\[FRAME_NUM-1:0\] | Input | Frame number to write to |
+| \[PORT_NO\] w_frame\[FRAME_NUM_W-1:0\] | Input | Frame number to write to |
 | \[PORT_NO\] w_valid | Input | Write request valid; held until accepted with w_ready |
 | \[PORT_NO\] w_ready | Output | Arbiter can accept this port's write request |
 | TX Reads | | |
-| \[PORT_NO\] r_addr\[FRAME_LEN-1:0\] | Input | Word offset within a frame for read |
-| \[PORT_NO\] r_frame\[FRAME_NUM-1:0\] | Input | Frame number to read from |
+| \[PORT_NO\] r_addr\[FRAME_LEN_W-1:0\] | Input | Word offset within a frame for read |
+| \[PORT_NO\] r_frame\[FRAME_NUM_W-1:0\] | Input | Frame number to read from |
 | \[PORT_NO\] r_valid | Input | Read request valid; held until accepted with r_ready |
 | \[PORT_NO\] r_ready | Output | Arbiter can accept this port's read request |
 | \[PORT_NO\] r_done | Output | One-core-cycle pulse indicating read completion and valid r_data |
@@ -248,12 +248,12 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | clk | Input | Core clock |
 | n_rst | Input | Async active low rest |
 | req_valid | Input | Valid MAC table request for learning and searching from RX |
-| src_port\[PORT_NO-1:0\] | Input | Source port number to be learned/updated |
+| src_port\[PORT_NO_W-1:0\] | Input | Source port number to be learned/updated |
 | src_mac\[47:0\] | Input | Source MAC address to be learned/updated |
 | dst_mac\[47:0\] | Input | Destination MAC address to be searched in MAC table for port number |
 | req_done | Output | MAC table request done |
 | dst_hit | Output | Successful MAC table hit for `dst_mac` |
-| dst_port\[PORT_NO-1:0\] | Output | Destination port number |
+| dst_port\[PORT_NO_W-1:0\] | Output | Destination port number |
 
 #### RX Top Level
 
@@ -273,7 +273,7 @@ This design may be expanded to enable simultanious read and write (by using 2 ad
 | alloc_ready | Input | Allocator can accept the allocate request |
 | alloc_done | Input | Allocation complete, does not guarantee success |
 | alloc_er | Input | Allocation failed, valid when alloc_done is high |
-| alloc_frame_num\[FRAME_NUM-1:0\] | Input | Allocated frame number |
+| alloc_frame_num\[FRAME_NUM_W-1:0\] | Input | Allocated frame number |
 | alloc_valid | Output | Allocate request valid; held until accepted with alloc_ready |
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
