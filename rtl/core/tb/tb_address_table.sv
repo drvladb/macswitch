@@ -84,7 +84,7 @@ module tb_address_table ();
         check_outputs(1'b1, 1'b1, 3);
 
         test_name = "Age Out";
-        repeat(10000) @(negedge clk);
+        repeat(100) @(negedge clk);
 
         $finish;
     end

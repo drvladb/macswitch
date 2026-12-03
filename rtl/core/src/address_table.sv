@@ -16,20 +16,20 @@ module address_table import switch_pkg::*;
 
     logic req_done_n, dst_hit_n;
     logic [PORT_NO_W-1:0] dst_port_n;
-    mac_entry_t mac_table [SIZE-1:0], mac_table_n [SIZE-1:0];
-    logic [$clog2(SIZE)-1:0] free_idx, smallest_idx;
+    mac_entry_t mac_table [TABLE_SIZE-1:0], mac_table_n [TABLE_SIZE-1:0];
+    logic [$clog2(TABLE_SIZE)-1:0] free_idx, smallest_idx;
     logic [$clog2(MAC_MAX_CNT)-1:0] smallest_cnt;
     logic src_hit;
     logic cnt_tick;
 
     flex_counter #(
-        .SIZE($clog2(MAC_ROLLOVER))
+        .SIZE(MAC_ROLLOVER_W)
     ) U1 (
         .clk(clk),
         .n_rst(n_rst),
         .clear(1'b0),
         .count_enable(1'b1),
-        .rollover_val(MAC_ROLLOVER),
+        .rollover_val(MAC_ROLLOVER_W'(MAC_ROLLOVER)),
         /* verilator lint_off PINCONNECTEMPTY */
         .count_out(),
         /* verilator lint_on PINCONNECTEMPTY */
@@ -42,7 +42,7 @@ module address_table import switch_pkg::*;
         dst_port_n = '0;
         mac_table_n = mac_table;
         src_hit = 1'b0;
-        for (int i = 0; i < SIZE; i++) begin
+        for (int i = 0; i < TABLE_SIZE; i++) begin
             if (cnt_tick && mac_table[i].valid) begin
                 if (mac_table[i].cnt <= 1) begin
                     mac_table_n[i].valid = 1'b0;
@@ -65,7 +65,7 @@ module address_table import switch_pkg::*;
                 mac_table_n[free_idx].port = src_port;
                 mac_table_n[free_idx].cnt = MAC_MAX_CNT;
             end
-            for (int i = 0; i < SIZE; i++) begin
+            for (int i = 0; i < TABLE_SIZE; i++) begin
                 if (mac_table[i].valid && mac_table[i].mac == dst_mac) begin
                     dst_hit_n = 1'b1;
                     dst_port_n = mac_table[i].port;
@@ -77,16 +77,16 @@ module address_table import switch_pkg::*;
     always_comb begin : NEXT_IDX
         smallest_idx = '0;
         smallest_cnt = mac_table[0].cnt;
-        for (int i = 0; i < SIZE; i++) begin
+        for (int i = 0; i < TABLE_SIZE; i++) begin
             if (mac_table[i].cnt < smallest_cnt) begin
-                smallest_idx = i[$clog2(SIZE)-1:0];
+                smallest_idx = i[$clog2(TABLE_SIZE)-1:0];
                 smallest_cnt = mac_table[i].cnt;
             end
         end
         free_idx = smallest_idx;
-        for (int i = 0; i < SIZE; i++) begin
+        for (int i = 0; i < TABLE_SIZE; i++) begin
             if (!mac_table[i].valid) begin
-                free_idx = i[$clog2(SIZE)-1:0];
+                free_idx = i[$clog2(TABLE_SIZE)-1:0];
                 break;
             end
         end

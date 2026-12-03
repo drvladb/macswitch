@@ -8,7 +8,7 @@ package switch_pkg;
     localparam FRAME_NUM = 16;
     localparam FRAME_LEN = 1518;
     localparam FRAME_NUM_W = $clog2(FRAME_NUM);
-    localparam FRAME_LEN_W = $clog2(FRAME_LEN);
+    localparam FRAME_LEN_W = $clog2(FRAME_LEN + 1);
     localparam MIN_LEN = 64;
     localparam FIFO_DEPTH = 4;
 
@@ -25,10 +25,11 @@ package switch_pkg;
     } prev_win_t;
     localparam prev_win_t prev_win_reset = '{rx_winner: 1'b0, rx_winner_id: '0, tx_winner: 1'b0, tx_winner_id: '0};
 
-    localparam MAC_TABLE_SIZE = 4;
-    localparam MAC_MAX_CNT = 100;
-    localparam MAC_ROLLOVER = 100;
-    // age out timer = 100us
+    localparam TABLE_SIZE = 4;
+    localparam MAC_MAX_CNT = 10;
+    localparam MAC_ROLLOVER = 10;
+    localparam MAC_ROLLOVER_W = $clog2(MAC_ROLLOVER + 1);
+    // age out timer = 1us
 
     localparam logic [31:0] CRC_POLY = 32'hEDB88320;
     localparam logic [31:0] CRC_RESIDUAL = 32'h2144DF1C;
