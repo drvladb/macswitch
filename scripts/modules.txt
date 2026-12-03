@@ -10,6 +10,7 @@ common,crc,1.0.0,CRC32,hsve:macswitch:switch_pkg:1.0.0,none,none,none
 common,rising_edge_det,1.0.0,Rising Edge Detector,none,none,none,none
 common,flex_counter,1.0.0,Flexible Counter,none,none,none,none
 common,switch_pkg,1.0.0,Switch Package,none,none,none,none
+common,sram,1.0.0,Simple Dual Port SRAM Model,hsve:macswitch:switch_pkg:1.0.0,none,none,none
 
 common,generic_arbitration,1.0.0,Generic Arbitration,none,none,none,none
 
@@ -36,4 +37,4 @@ tx,tx_transmission_controller,1.0.0,TX Transmission Controller,hsve:macswitch:sw
 tx,tx_top,1.0.0,TX Top Level,hsve:macswitch:tx_fifo:1.0.0;hsve:macswitch:tx_read_controller:1.0.0;hsve:macswitch:tx_transmission_controller:1.0.0;hsve:macswitch:tx_phy_interface:1.0.0;hsve:macswitch:crc:1.0.0;hsve:macswitch:switch_pkg:1.0.0,none,none,none
 
 # top
-switch_top,switch_top,1.0.0,Ethernet Switch Top Level,hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
+switch_top,switch_top,1.0.0,Ethernet Switch Top Level,hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0;hsve:macswitch:sram:1.0.0,none,none
