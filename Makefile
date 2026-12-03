@@ -109,7 +109,7 @@ qsimgui_%:
 
 qsimgui_%_syn:
 	@$(FUSESOC) run --build-root $(BUILD_DIR) --setup --build --target syn_sim --tool modelsim $(ORG):$(PROJECT):$*
-	@$(MAKE) -C "$(BUILD_DIR)/$(ORG)_$(PROJECT)_$*_1.0.0/sim-modelsim" run-gui
+	@$(MAKE) -C "$(BUILD_DIR)/$(ORG)_$(PROJECT)_$*_1.0.0/syn_sim-modelsim" run-gui
 
 setup_pdf:
 	# delete buildpdf if it exists
