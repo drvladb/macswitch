@@ -3,7 +3,7 @@
 module tx_read_controller import switch_pkg::*;#(
     parameter int FRAME_W = FRAME_NUM_W,
     parameter int LEN_W = FRAME_LEN_W,
-    parameter int ADDR_W = FRAME_LEN_W
+    parameter int ADDR_W = ADDR_W
     )(
     input logic clk, n_rst,
 

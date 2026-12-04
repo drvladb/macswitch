@@ -34,7 +34,7 @@ package switch_pkg;
     localparam logic [31:0] CRC_POLY = 32'hEDB88320;
     localparam logic [31:0] CRC_RESIDUAL = 32'h2144DF1C;
 
-    localparam SRAM_DEPTH = $ceil(FRAME_LEN / 4);
+    localparam SRAM_DEPTH = (FRAME_LEN / 4) + 1;
     localparam SRAM_ADDR_W = $clog2(SRAM_DEPTH);
 
     typedef struct packed {
