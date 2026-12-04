@@ -244,7 +244,7 @@ module tb_switch_top ();
             $error("Unexpected TX[%0d] Transmission at %dt", port, $time());
         end
 
-        exp_frame = exp_frames[port].pop_front();
+        exp_frame = exp_frames[port][0];
         while (tx_en[port]) begin
             @(negedge tx_clk[port]);
             frame[idx][3:0] = txd[port];
@@ -258,7 +258,15 @@ module tb_switch_top ();
         end else begin
             $display("Correct TX[%0d] frame from RX[%0d] at %0t", port, exp_frame.port, $time());
         end
+        exp_frame = exp_frames[port].pop_front();
 
+    endtask
+
+    task automatic wait_tx;
+        while (tx_en !== '0 || exp_frames[0].size() != 0 || exp_frames[1].size() != 0 ||
+                exp_frames[2].size() != 0 || exp_frames[3].size() != 0) begin
+            @(negedge clk);
+        end
     endtask
 
     initial begin
@@ -285,16 +293,13 @@ module tb_switch_top ();
 
         test_name = "MAC Learning";
         learn_mac_table();
+        wait_tx();
 
         test_name = "MAC Eviction";
         mac_table[0] = 48'hEE;
         send_frame(0, 1, 100, 1'b0, 0, 1'b1);
 
-        // wait for all tx to finish
-        while (tx_en !== '0 || exp_frames[0].size() != 0 || exp_frames[1].size() != 0
-                || exp_frames[2].size() != 0 || exp_frames[3].size() != 0) begin
-            @(negedge clk);
-        end
+        wait_tx();
 
         $finish;
     end
