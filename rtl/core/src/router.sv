@@ -33,7 +33,6 @@ module router import switch_pkg::*;
     output logic [FRAME_NUM_W-1:0] write_frame_num [PORT_NO],
     output logic [FRAME_LEN_W-1:0] write_frame_len [PORT_NO],
     // deallocation
-    output logic dealloc,
     output logic [FRAME_NUM-1:0] dealloc_k
 );
     // local parameter
@@ -51,7 +50,7 @@ module router import switch_pkg::*;
     always_ff @(posedge clk or negedge n_rst) begin : pw_reg
         if (!n_rst) begin
             // init for, to all 0
-            for (int i = 0; i < PORT_NO; i++) port_work[i] <= '0;
+            for (int i = 0; i < FRAME_NUM; i++) port_work[i] <= '0;
         end else begin
             port_work <= n_port_work;
         end
@@ -85,7 +84,6 @@ module router import switch_pkg::*;
     logic [FRAME_NUM_W-1:0] n_write_frame_num [PORT_NO];
     logic [FRAME_LEN_W-1:0] n_write_frame_len [PORT_NO];
     // deallocation
-    logic n_dealloc;
     logic [FRAME_NUM-1:0] n_dealloc_k;
 
     always_ff @(posedge clk or negedge n_rst) begin : out_reg
@@ -93,19 +91,21 @@ module router import switch_pkg::*;
             for (int i = 0; i < PORT_NO; i++) write_fifo[i] <= '0;
             for (int i = 0; i < PORT_NO; i++) write_frame_num[i] <= '0;
             for (int i = 0; i < PORT_NO; i++) write_frame_len[i] <= '0;
-            dealloc <= '0;
             dealloc_k <= '0;
         end else begin
             write_fifo <= n_write_fifo;
             write_frame_num <= n_write_frame_num;
             write_frame_len <= n_write_frame_len;
-            dealloc <= n_dealloc;
             dealloc_k <= n_dealloc_k;
         end
     end
 
+    logic frame_routed; // NEW: make sure frames are dropped if no tx takes it. Extreamly unlikely.
+
     // big routah (uses registered values) & tx processor (uses current values)
     always_comb begin : route_com
+        // default for frame routed
+        frame_routed = 1'b0;
         // keep port_work
         n_port_work = port_work;
         // set default values to the outputs
@@ -116,7 +116,6 @@ module router import switch_pkg::*;
         end
 
         // deallocation
-        n_dealloc = 0;
         n_dealloc_k = '0;
 
         // routing (use prev for everything except mac table outputs)
@@ -130,18 +129,31 @@ module router import switch_pkg::*;
                 n_write_frame_len[dest_port] = prev_frame_len;
                 n_write_fifo[dest_port] = 1'b1;
                 n_port_work[prev_rx_frame_num][dest_port] = 1'b1;
+            end 
+            
+            if (cache_hit && fifo_full[dest_port]) begin
+                // deallocate frame since the receving fifo is cooked
+                n_dealloc_k[prev_rx_frame_num] = 1'b1;
             end
+
             // check flooding
             if (!cache_hit) begin
                 $display("Flooding");
+                frame_routed = 1'b0;
                 // flooding request
                 for (int i = 0; i < PORT_NO; i++) begin
-                    if (!fifo_full[dest_port]) begin
-                        n_write_frame_num[dest_port] = prev_rx_frame_num;
-                        n_write_frame_len[dest_port] = prev_frame_len;
-                        n_write_fifo[dest_port] = 1'b1;
-                        n_port_work[prev_rx_frame_num][PORT_NO_W'(dest_port)] = 1'b1;
+                    // flood to each frame, exclude to the original port
+                    if (!fifo_full[i] && i != prev_grant_id) begin
+                        frame_routed = 1'b1;
+                        n_write_frame_num[i] = prev_rx_frame_num;
+                        n_write_frame_len[i] = prev_frame_len;
+                        n_write_fifo[i] = 1'b1;
+                        n_port_work[prev_rx_frame_num][PORT_NO_W'(i)] = 1'b1;
                     end
+                end
+                if (!frame_routed) begin
+                    // drop frame
+                    n_dealloc_k[prev_rx_frame_num] = 1'b1;
                 end
             end
         end
@@ -159,7 +171,6 @@ module router import switch_pkg::*;
         // and if any are, deallocate them
         for (int i = 0; i < FRAME_NUM; i++) begin
             if (!(|n_port_work[i]) && |port_work[i]) begin
-                n_dealloc = 1'b1;
                 n_dealloc_k[FRAME_NUM_W'(i)] = 1'b1;
             end
         end

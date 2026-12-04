@@ -14,6 +14,16 @@ package switch_pkg;
 
     // width of a mac address
     localparam MAC_W = 48;
+    
+    // struct for prev_winners in arbiter
+    // should be one per port
+    typedef struct packed {
+        logic rx_winner;
+        logic [PORT_NO_W-1:0] rx_winner_id;
+        logic tx_winner;
+        logic [PORT_NO_W-1:0] tx_winner_id;
+    } prev_win_t;
+    localparam prev_win_t prev_win_reset = '{rx_winner: 1'b0, rx_winner_id: '0, tx_winner: 1'b0, tx_winner_id: '0};
 
     localparam MAC_TABLE_SIZE = 4;
     localparam MAC_MAX_CNT = 100;

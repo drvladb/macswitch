@@ -2,7 +2,11 @@
 // Compatable with the ready / valid pattern
 `timescale 1ns / 10ps
 module generic_arbitration #(
-    parameter N = 4,
+    // number of requests to arbitrate
+    parameter N = 4, 
+
+    // 1 = track which lines have been served and do not reserve them until they go low again
+    parameter logic DO_NOT_RESERVE = 0, 
     localparam int SN = $clog2(N)
 ) (
     input logic clk, n_rst,
@@ -50,9 +54,31 @@ module generic_arbitration #(
     val_id giw;
     logic [SN-1:0] prev, n_prev;
     logic [SN:0] sum;
+    logic [N-1:0] masked_req;
+
+    logic [N-1:0] served, n_served;
+
+    always_ff @ (posedge clk, negedge n_rst) begin
+        if (!n_rst) begin
+            served <= '0;
+        end else begin
+            if (DO_NOT_RESERVE) begin
+                served <= n_served;
+            end
+        end
+    end
+
     always_comb begin : ga_main
-        grant_valid = |requests;
-        giw = lowestone(barrel(requests, prev + 1)); // prev causes an overlap
+        // reserving logic
+        masked_req = requests;
+        n_served = served; // save current
+        if (DO_NOT_RESERVE) begin
+            masked_req &= ~served; // and has not been served
+        end
+
+        // arbitration logic
+        grant_valid = |masked_req;
+        giw = lowestone(barrel(masked_req, prev + 1)); // prev causes an overlap
         sum = {1'b0, giw.id} + {1'b0, prev} + (SN+1)'(1); // recover original id after shift
         grant_id = SN'(sum % N); // bad?
         grant = {N{1'b0}};
@@ -61,6 +87,14 @@ module generic_arbitration #(
             n_prev = grant_id;
         end else begin
             n_prev = prev;
+        end
+        if (DO_NOT_RESERVE) begin
+            // reserving logic, make sure that serving is updated
+            n_served &= requests; // clear out stuff that went low
+            if (grant_valid) begin
+                // add to served if a one was erved
+                n_served[grant_id] = 1'b1;
+            end
         end
     end
 

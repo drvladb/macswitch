@@ -18,9 +18,9 @@ module allocator import switch_pkg::*;
     input logic en, // do allocation
     // deallocation of frames by error on rx input
     input logic [FRAME_NUM_W:0] inv [PORT_NO],
-    // deallocation of frames by error on rx input
-    input logic dealloc,
-    input logic [FRAME_NUM-1:0] dealloc_k [PORT_NO],
+    // deallocation of frames by them being done according to the router
+    // input logic dealloc,
+    input logic [FRAME_NUM-1:0] dealloc_k,
 
     // output of an allocation
     output logic alloc_done,
@@ -54,6 +54,13 @@ module allocator import switch_pkg::*;
             if (inv[PORT_NO_W'(i)][0]) begin
                 $display("Invalidating frame %d because of a request from port %d", inv[PORT_NO_W'(i)][FRAME_NUM_W:1], i);
                 n_allocated[inv[PORT_NO_W'(i)][FRAME_NUM_W:1]] = 1'b0;
+            end
+        end
+
+        // deallocate on the request of the router
+        for (int i = 0; i < FRAME_NUM; i++) begin
+            if (dealloc_k[FRAME_NUM_W'(i)]) begin
+                n_allocated[FRAME_NUM_W'(i)] = 1'b0;
             end
         end
 
