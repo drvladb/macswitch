@@ -79,6 +79,9 @@ gen_support: setup_tools
 
 # picks up core locations thorugh fusesoc.conf
 # default command: fusesoc run --build-root $(BUILD) --setup --build --target $(2) --tool $(3) $(MG):$(COURSE):$(1)
+synall:
+	@PYTHONPATH="." .venv/bin/python3 scripts/syn_all.py
+
 syn_%:
 	@# create syn dir
 	@mkdir -p syn
@@ -154,11 +157,18 @@ gen_data:
 # performance hacking
 max_perf: gen_support
 	@find rtl -type f -name '*.tcl' -exec sed -i 's/# create_clock clk -name clk -period <clock period in ns>/create_clock clk -name clk -period 1.00/' {} +
-	@find rtl -type f -name '*.tcl' -exec sed -i 's/medium/hard/' {} +
+	@find rtl -type f -name '*.tcl' -exec sed -i 's/medium/high/' {} +
 
 reasonable_perf: gen_support
 	@find rtl -type f -name '*.tcl' -exec sed -i 's/# create_clock clk -name clk -period <clock period in ns>/create_clock clk -name clk -period 10.00/' {} +
-	@find rtl -type f -name '*.tcl' -exec sed -i 's/medium/hard/' {} +
+	@find rtl -type f -name '*.tcl' -exec sed -i 's/medium/high/' {} +
+
+slow_perf: gen_support
+	@find rtl -type f -name '*.tcl' -exec sed -i 's/# create_clock clk -name clk -period <clock period in ns>/create_clock clk -name clk -period 20.00/' {} +
+	@find rtl -type f -name '*.tcl' -exec sed -i 's/medium/high/' {} +
+
+print_stats:
+	@./scripts/stats.sh
 
 help:
 	@echo "Mac Switch Makefile"
@@ -176,6 +186,7 @@ help:
 	@echo "> veryclean: Clean build related outputs AND project setup"
 	@echo ""
 	@echo "Build & Sim:"
+	@echo "> synall: synthesize every known module (with exceptions for data only modules)"
 	@echo "> syn_<module>: synthesize module using design compiler"
 	@echo "> ysyn_<module>: (NOT IMPLEMENTED) synthesize module using yosys"
 	@echo "> lint_<module>: Lint source sv using verilator"
@@ -195,7 +206,11 @@ help:
 	@echo "> sim_base: Run a basic simulation"
 	@echo "> gen_data: Generate some test data"
 	@echo ""
-	@echo "Brain dead:"
-	@echo "> max_perf: make every tcl file work extra hard for no reason"
-	@echo "> reasonable_perf: make every tcl file work hard"
+	@echo "Synthesis tweaking (regens & edits tcl files):"
+	@echo "> max_perf: make synthesis use very tight constraints (1GHz, will fail)"
+	@echo "> reasonable_perf: make synthesis use tight constraints (100MHz target)"
+	@echo "> slow_perf: make synthesis use loose constraints constraints (50MHz target)"
+	@echo ""
+	@echo "Stats:"
+	@echo "> print_stats: Print some neat stats about this project"
 	@echo ""
