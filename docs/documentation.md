@@ -446,3 +446,4 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 * Import package location reference, [verificationacademy](https://verificationacademy.com/forums/t/where-is-the-right-place-to-import-a-package-content-local-or-not/42434/5)
 * Verilog Single Port RAM, [ChipVerify](https://chipverify.com/verilog/verilog-single-port-ram)
 * SystemVerilog Queue, [ChipVerify](https://chipverify.com/systemverilog/systemverilog-queue)
+* Verilog Delay Control, [ChipVerify](https://chipverify.com/verilog/verilog-delay-control)

@@ -26,10 +26,10 @@ package switch_pkg;
     localparam prev_win_t prev_win_reset = '{rx_winner: 1'b0, rx_winner_id: '0, tx_winner: 1'b0, tx_winner_id: '0};
 
     localparam TABLE_SIZE = 4;
-    localparam MAC_MAX_CNT = 10;
-    localparam MAC_ROLLOVER = 10;
+    localparam MAC_MAX_CNT = 1000;
+    localparam MAC_ROLLOVER = 1000;
     localparam MAC_ROLLOVER_W = $clog2(MAC_ROLLOVER + 1);
-    // age out timer = 1us
+    // age out timer = 10ms
     
     localparam logic [31:0] CRC_POLY = 32'hEDB88320;
     localparam logic [31:0] CRC_RESIDUAL = 32'h2144DF1C;
