@@ -44,7 +44,7 @@ module tx_read_controller import switch_pkg::*;#(
     logic active; // Indicates that a frame is being transmitted and the controller is actively requesting data from memory.
     logic [LEN_W-1:0] data_length; // The number of bytes to be transmitted, excluding the FCS (4 bytes).
     logic [LEN_W-1:0] total_words; // The total number of 32-bit words to be transmitted, including the FCS (4 bytes).
-    logic [LEN_W-1:0] words_requested; // The number of 32-bit words requested from memory so far.
+    logic [ADDR_W-1:0] words_requested; // The number of 32-bit words requested from memory so far.
     logic [LEN_W-1:0] bytes_sent; // The number of bytes sent to the TX controller so far.
 
     // 2-word Buffer for Continuous Transmission

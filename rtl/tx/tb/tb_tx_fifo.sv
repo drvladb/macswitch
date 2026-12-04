@@ -23,11 +23,7 @@ module tb_tx_fifo ();
 
 
     // DUT
-    tx_fifo #(
-        .DEPTH(DEPTH),
-        .FRAME_W(FRAME_W),
-        .LEN_W(LEN_W)
-    ) dut (
+    tx_fifo dut (
         .clk(clk), .n_rst(n_rst),
         .push(push), .pop(pop),
         .frame_in(frame_in), .length_in(length_in),
