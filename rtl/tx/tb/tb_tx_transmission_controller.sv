@@ -34,7 +34,7 @@ module tb_tx_transmission_controller ();
     logic phy_ready, phy_frame_done, tx_underrun; // Input
 
     // Router and configuration
-    logic tx_done, tx_drop; // Output
+    logic tx_done; // Output
     logic [FRAME_W-1:0] tx_done_frame; // Output
 
     always #(CLK_PERIOD / 2) clk = ~clk;
@@ -52,7 +52,7 @@ module tb_tx_transmission_controller ();
         .crc_done(crc_done), .crc_out(crc_out),
         .phy_byte(phy_byte), .phy_valid(phy_valid), .phy_last(phy_last),
         .phy_ready(phy_ready), .phy_frame_done(phy_frame_done), .tx_underrun(tx_underrun),
-        .tx_done(tx_done), .tx_drop(tx_drop), .tx_done_frame(tx_done_frame)
+        .tx_done(tx_done), .tx_done_frame(tx_done_frame)
     );
 
     task automatic reset_dut;

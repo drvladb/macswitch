@@ -40,7 +40,6 @@ module switch_top import switch_pkg::*;
     logic [FRAME_LEN_W-1:0] write_frame_len [PORT_NO];
     logic tx_done [PORT_NO];
     logic [FRAME_NUM_W-1:0] done_frame_num [PORT_NO];
-    logic tx_drop [PORT_NO];
 
     logic alloc_valid [PORT_NO];
     logic alloc_ready [PORT_NO];
@@ -101,7 +100,6 @@ module switch_top import switch_pkg::*;
                 .r_addr(r_addr[i]),
                 .r_data(r_data[i]),
                 .tx_done(tx_done[i]),
-                .tx_drop(tx_drop[i]),
                 .tx_done_frame(done_frame_num[i])
             );
         end
