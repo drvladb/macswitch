@@ -40,7 +40,6 @@ module tb_tx_fifo ();
     
 
     task automatic reset_dut;
-        @(negedge clk);
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
