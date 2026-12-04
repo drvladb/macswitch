@@ -36,7 +36,7 @@ module tx_transmission_controller import switch_pkg::*;#(
     input logic phy_ready, phy_frame_done, tx_underrun,
 
     // Router and configuration
-    output logic tx_done, tx_drop,
+    output logic tx_done, 
     output logic [FRAME_W-1:0] tx_done_frame
     );
 
@@ -119,19 +119,17 @@ module tx_transmission_controller import switch_pkg::*;#(
             fcs_q <= '0;
             ifg_count <= '0;
             tx_done <= 1'b0;
-            tx_drop <= 1'b0;
             tx_frame_complete <= 1'b0;
         end
         else begin
             tx_done <= 1'b0;
-            tx_drop <= 1'b0;
             tx_frame_complete <= 1'b0;
 
             // PHY can abort a partially transmitted frame on underrun.
             // Observe errors only while an actual frame is in progress.
             if (tx_underrun && (state == PREAMBLE || state == SFD || state == DATA || 
             state == WAIT_CRC || state == FCS || state == WAIT_PHY)) begin
-                tx_drop <= 1'b1;
+                tx_done <= 1'b1;
                 ifg_count <= '0;
                 state <= IFG;
             end
