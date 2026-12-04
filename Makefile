@@ -151,6 +151,11 @@ gen_data:
 	@mkdir -p tmpdata/basic
 	@scripts/packettool.sh -o r tmpdata/basic/basic
 
+# performance hacking
+max_perf:
+	@find rtl -type f -name '*.tcl' -exec sed -i 's/# create_clock clk -name clk -period <clock period in ns>/create_clock clk -name clk -period 1.00/' {} +
+	@find rtl -type f -name '*.tcl' -exec sed -i 's/medium/hard/' {} +
+
 help:
 	@echo "Mac Switch Makefile"
 	@echo "Getting Started:"
@@ -185,3 +190,7 @@ help:
 	@echo "Functional Sim & Data:"
 	@echo "> sim_base: Run a basic simulation"
 	@echo "> gen_data: Generate some test data"
+	@echo ""
+	@echo "Brain dead:"
+	@echo "> max_perf: make every tcl file work extra hard for no reason"
+	@echo ""
