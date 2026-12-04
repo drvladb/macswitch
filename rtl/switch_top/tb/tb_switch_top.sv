@@ -312,20 +312,17 @@ module tb_switch_top ();
         test_name = "PHY Error";
         $display("Test Case: %s", test_name);
         send_frame(3, 0, 64, 1'b1, 32, 1'b1);
-        // will never tx
-        repeat(1000) @(negedge clk);
+        wait_tx();
 
         test_name = "Below Min Length Error";
         $display("Test Case: %s", test_name);
         send_frame(0, 2, 63, 1'b0, 32, 1'b1);
-        // ibid
-        repeat(1000) @(negedge clk);
+        wait_tx();
 
         test_name = "Above Max Length Error";
         $display("Test Case: %s", test_name);
         send_frame(1, 2, 1519, 1'b0, 32, 1'b1);
-        // ibid
-        repeat(1000) @(negedge clk);
+        wait_tx();
 
         test_name = "Max Length Frame";
         $display("Test Case: %s", test_name);
