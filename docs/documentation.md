@@ -200,13 +200,14 @@ Top level paramters for synthesis-time design parametrization
 | \[FRAME_NUM\] sram_r_addr\[SRAM_ADDR_W-1:0\] | Output | \[SRAM\] Word offset within each frame of SRAM for reads |
 | \[FRAME_NUM\] sram_w_data\[31:0\] | Output | \[SRAM\] Write data from the arbiter to each frame of SRAM |
 
-#### Router Top Level (`core_top`)
+#### Core Top Level (`core_top`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
 | RX Controls | | |
+| \[PORT_NO\] alloc | Input | Allocation request from RX controllers |
 | \[PORT_NO\] alloc_ready | Output | Allocator can accept the allocate request |
 | \[PORT_NO\] alloc_done | Output | Allocation complete, does not guarantee success |
 | \[PORT_NO\] alloc_er | Output | Allocation failed, valid when alloc_done is high |
@@ -355,6 +356,7 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 | src_mac\[47:0\] | Output | Metadata for MAC learning |
 | dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
 | crc_i\[31:0\] | Input | Current CRC output |
+| crc_done | Input | Current CRC calculation completed |
 | crc_init | Output | Initialize CRC for new frame |
 | crc_en | Output | Enable CRC calculation |
 
