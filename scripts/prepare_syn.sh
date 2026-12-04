@@ -23,9 +23,10 @@ mkdir -p $SYN_DIR
 
 # create dirs for this run
 mkdir -p $THIS_SYN_DIR
+mkdir -p $THIS_REPORTS_DIR
 
-# handle the reports
-cp -r $THIS_BUILD_DIR/reports $THIS_REPORTS_DIR
+# handle the reports by overwriting the report dir ones
+cp -r $THIS_BUILD_DIR/reports/. $THIS_REPORTS_DIR
 
 # printing errors
 echo "= errors ="
