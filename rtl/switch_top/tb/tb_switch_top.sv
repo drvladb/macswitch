@@ -167,6 +167,7 @@ module tb_switch_top ();
             exp_frames[dst_port].push_back(frame);
         end
         @(negedge clk);
+        $display("RX[%0d] started receiving frame for TX[%0d] at %0t", src_port, dst_port, $time());
         for (int i = 0; i < frame.length; i++) begin
             phy_er = phy_er_en && i - 8 == phy_er_delay;
             send_nibble(src_port, frame.data[i][3:0], phy_er, 1'b1);
@@ -182,6 +183,7 @@ module tb_switch_top ();
         input frame_t frame
     );
         repeat (port) @(negedge rx_clk[port]);
+        $display("RX[%0d] started receiving frame for multicast at %0t", port, $time());
         for (int i = 0; i < frame.length; i++) begin
             send_nibble(port, frame.data[i][3:0], 1'b0, 1'b1);
             send_nibble(port, frame.data[i][7:4], 1'b0, 1'b1);
@@ -236,6 +238,7 @@ module tb_switch_top ();
         frame_t exp_frame;
 
         wait (tx_en[port]);
+        $display("TX[%0d] started sending frame at %0t", port, $time());
 
         if (exp_frames[port].size() == 0) begin
             $error("Unexpected TX[%0d] Transmission at %dt", port, $time());
@@ -251,9 +254,9 @@ module tb_switch_top ();
         end
 
         if (frame !== exp_frame.data) begin
-            $error("Incorrect TX[%0d] frame from port %0d at %0t", port, exp_frame.port, $time());
+            $error("Incorrect TX[%0d] frame from RX[%0d] at %0t", port, exp_frame.port, $time());
         end else begin
-            $display("Correct TX[%0d] frame from port %0d at %0t", port, exp_frame.port, $time());
+            $display("Correct TX[%0d] frame from RX[%0d] at %0t", port, exp_frame.port, $time());
         end
 
     endtask
@@ -267,7 +270,7 @@ module tb_switch_top ();
             tx_clk[i] = 1'b0;
         end
         for (int i = 0; i < PORT_NO; i++) begin
-            mac_table[i] = 48'hAA + i * 48'h11;
+            mac_table[i] = 48'hA0 + i * 48'h10;
         end
         test_name = "Reset";
         reset_dut();
@@ -287,7 +290,11 @@ module tb_switch_top ();
         mac_table[0] = 48'hEE;
         send_frame(0, 1, 100, 1'b0, 0, 1'b1);
 
-        repeat (10000) @(negedge clk);
+        // wait for all tx to finish
+        while (tx_en !== '0 || exp_frames[0].size() != 0 || exp_frames[1].size() != 0
+                || exp_frames[2].size() != 0 || exp_frames[3].size() != 0) begin
+            @(negedge clk);
+        end
 
         $finish;
     end
