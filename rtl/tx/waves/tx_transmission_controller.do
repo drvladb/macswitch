@@ -6,7 +6,6 @@ add wave -noupdate -expand -group System /tb_tx_transmission_controller/clk
 add wave -noupdate -expand -group System /tb_tx_transmission_controller/n_rst
 add wave -noupdate -expand -group {Read Controller} -color Gold /tb_tx_transmission_controller/frame_start
 add wave -noupdate -expand -group {Read Controller} -color Gold /tb_tx_transmission_controller/frame_num
-add wave -noupdate -expand -group {Read Controller} -color Gold /tb_tx_transmission_controller/frame_len
 add wave -noupdate -expand -group {Read Controller} -color Gold /tb_tx_transmission_controller/tx_byte
 add wave -noupdate -expand -group {Read Controller} -color Gold /tb_tx_transmission_controller/tx_valid
 add wave -noupdate -expand -group {Read Controller} -color Gold /tb_tx_transmission_controller/frame_data_done

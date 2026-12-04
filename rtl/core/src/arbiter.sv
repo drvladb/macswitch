@@ -7,7 +7,7 @@ module arbiter import switch_pkg::*;
     parameter PORT_NO = switch_pkg::PORT_NO,
     parameter PORT_NO_W = switch_pkg::PORT_NO_W,
     parameter FRAME_LEN = switch_pkg::FRAME_LEN,
-    parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W,
+    parameter SRAM_ADDR_W = switch_pkg::SRAM_ADDR_W,
     parameter FRAME_NUM = switch_pkg::FRAME_NUM,
     parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W
 ) (
@@ -15,13 +15,13 @@ module arbiter import switch_pkg::*;
     input logic clk, n_rst,
 
     // requests (inputs) from RX <= writes only
-    input logic [FRAME_LEN_W-1:0] rx_addr [PORT_NO],
+    input logic [SRAM_ADDR_W-1:0] rx_addr [PORT_NO],
     input logic [31:0] rx_data [PORT_NO],
     input logic [FRAME_NUM_W-1:0] rx_frame [PORT_NO],
     input logic rx_valid [PORT_NO],
 
     // requests (inputs) from TX <= reads only
-    input logic [FRAME_LEN_W-1:0] tx_addr [PORT_NO],
+    input logic [SRAM_ADDR_W-1:0] tx_addr [PORT_NO],
     input logic [FRAME_NUM_W-1:0] tx_frame [PORT_NO],
     input logic tx_valid [PORT_NO],
 
@@ -36,8 +36,8 @@ module arbiter import switch_pkg::*;
     // sram signals
     output logic r_enable [FRAME_NUM],
     output logic w_enable [FRAME_NUM],
-    output logic [FRAME_LEN_W-1:0] w_addr [FRAME_NUM],
-    output logic [FRAME_LEN_W-1:0] r_addr [FRAME_NUM],
+    output logic [SRAM_ADDR_W-1:0] w_addr [FRAME_NUM],
+    output logic [SRAM_ADDR_W-1:0] r_addr [FRAME_NUM],
     input logic [31:0] r_data [FRAME_NUM],
     output logic [31:0] w_data [FRAME_NUM]
 );

@@ -29,7 +29,6 @@ module tx_read_controller import switch_pkg::*;#(
     output logic frame_start,
     output logic frame_data_done,
     output logic [FRAME_W-1:0] frame_num,
-    output logic [LEN_W-1:0] frame_len,
     input logic tx_frame_complete
 );
 
@@ -124,7 +123,6 @@ module tx_read_controller import switch_pkg::*;#(
             current <= RD_IDLE;
             active <= 1'b0;
             frame_num <= '0;
-            frame_len <= '0;
             words_requested <= '0;
             bytes_sent <= '0;
             rd_ptr <= 1'b0;
@@ -148,7 +146,6 @@ module tx_read_controller import switch_pkg::*;#(
             if (fifo_pop) begin
                 active <= 1'b1;
                 frame_num <= fifo_frame;
-                frame_len <= fifo_length;
                 words_requested <= '0;
                 bytes_sent <= '0;
 

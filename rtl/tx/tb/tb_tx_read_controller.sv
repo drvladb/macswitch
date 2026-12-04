@@ -33,7 +33,6 @@ module tb_tx_read_controller ();
     logic frame_start; //Output
     logic frame_data_done; //Output
     logic [FRAME_W-1:0] frame_num; //Output
-    logic [LEN_W-1:0] frame_len; //Output
     logic tx_frame_complete; //Input
 
     always #(CLK_PERIOD / 2) clk = ~clk;
@@ -44,7 +43,7 @@ module tb_tx_read_controller ();
         .r_valid(r_valid), .r_ready(r_ready), .r_done(r_done), .r_frame(r_frame), .r_addr(r_addr), .r_data(r_data),
         .tx_byte(tx_byte), .tx_valid(tx_valid), .tx_ready(tx_ready),
         .frame_start(frame_start), .frame_data_done(frame_data_done),
-        .frame_num(frame_num), .frame_len(frame_len), .tx_frame_complete(tx_frame_complete)
+        .frame_num(frame_num), .tx_frame_complete(tx_frame_complete)
     );
 
     task automatic reset_dut;
