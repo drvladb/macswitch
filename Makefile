@@ -142,6 +142,21 @@ verif_plan: docs/documentation.pdf docs/verifplan.pdf docs/deliverables/verifpla
 	@echo "Creating verification plan"
 	@pdfunite buildpdf/verifplanforeword.pdf buildpdf/verifplan.pdf buildpdf/documentation.pdf buildpdf/ms_prelim_verification_plan.pdf
 
+# ... compressed archive ... contains all the source files necessary to run your CDL (source and testbenches).
+cdl_submission:
+	@rm -rf macswitch_cdl
+	@mkdir -p macswitch_cdl
+	@# dump a description file in there
+	@echo "MAC Switch (macswitch) Group C15 CDL" >> macswitch_cdl/info.txt
+	@# copy everything that is needed
+	@cp -r rtl macswitch_cdl
+	@cp -r scripts macswitch_cdl
+	@cp -r tools macswitch_cdl
+	@cp Makefile macswitch_cdl
+	@cp requirements.txt macswitch_cdl
+	@# zip it up
+	@zip -r macswitch_cdl.zip macswitch_cdl
+
 # simulation tools
 sim_base:
 	PYTHONPATH="." .venv/bin/python3 tools/sim/main.py
@@ -199,6 +214,7 @@ help:
 	@echo "> setup_pdf: setup some things to produce nice-ish pdfs"
 	@echo "> documentation_pdf: Export just documentation.md"
 	@echo "> verif_plan: export the submission for the verification plan"
+	@echo "> cdl_submission: export the sources, test benches, and build system into a zip for submisison at CDL time"
 	@echo ""
 	@echo "Functional Sim & Data:"
 	@echo "> sim_base: Run a basic simulation"

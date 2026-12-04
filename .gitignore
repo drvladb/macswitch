@@ -2,6 +2,10 @@
 syn
 out
 
+# file op targets
+macswitch_cdl
+macswitch_cdl.zip
+
 # build is also for verilator targets
 build
 .cache
