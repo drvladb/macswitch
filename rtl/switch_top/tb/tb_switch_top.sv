@@ -163,7 +163,8 @@ module tb_switch_top ();
         build_frame(length, src_port, dst_port, crc_pass, frame.data);
         frame.length = FRAME_LEN_W'(length + 8);
         frame.port = src_port;
-        if (crc_pass && !phy_er_en) begin
+        // make sure to account for all conditions that cause invalid frames
+        if (crc_pass && !phy_er_en && length >= MIN_LEN && length <= FRAME_LEN) begin
             exp_frames[dst_port].push_back(frame);
         end
         @(negedge clk);
@@ -311,17 +312,20 @@ module tb_switch_top ();
         test_name = "PHY Error";
         $display("Test Case: %s", test_name);
         send_frame(3, 0, 64, 1'b1, 32, 1'b1);
-        wait_tx();
+        // will never tx
+        repeat(1000) @(negedge clk);
 
         test_name = "Below Min Length Error";
         $display("Test Case: %s", test_name);
         send_frame(0, 2, 63, 1'b0, 32, 1'b1);
-        wait_tx();
+        // ibid
+        repeat(1000) @(negedge clk);
 
         test_name = "Above Max Length Error";
         $display("Test Case: %s", test_name);
         send_frame(1, 2, 1519, 1'b0, 32, 1'b1);
-        wait_tx();
+        // ibid
+        repeat(1000) @(negedge clk);
 
         test_name = "Max Length Frame";
         $display("Test Case: %s", test_name);
