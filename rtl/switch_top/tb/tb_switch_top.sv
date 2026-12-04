@@ -228,7 +228,8 @@ module tb_switch_top ();
     task automatic monitor(
         input int port
     );
-        logic [FRAME_LEN+7:0][7:0] frame;
+        int idx = 0;
+        logic [FRAME_LEN+7:0][7:0] frame = '0;
         frame_t exp_frame;
 
         wait (tx_en[port]);
@@ -236,9 +237,10 @@ module tb_switch_top ();
         exp_frame = exp_frames[port].pop_front();
         while (tx_en[port]) begin
             @(negedge tx_clk[port]);
-            frame[i][3:0] = txd[port];
+            frame[idx][3:0] = txd[port];
             @(negedge tx_clk[port]);
-            frame[i][7:4] = txd[port];
+            frame[idx][7:4] = txd[port];
+            idx++;
         end
 
         if (frame !== exp_frame.data) begin
@@ -272,6 +274,7 @@ module tb_switch_top ();
 
         test_name = "MAC Learning";
         learn_mac_table();
+
 
         $finish;
     end
