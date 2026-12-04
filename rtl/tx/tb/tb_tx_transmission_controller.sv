@@ -1,3 +1,5 @@
+`timescale 1ns / 10ps
+
 module tb_tx_transmission_controller ();
     import switch_pkg::*;
     parameter int FRAME_W = FRAME_NUM_W;
@@ -61,10 +63,17 @@ module tb_tx_transmission_controller ();
         repeat (2) @(negedge clk);
     endtask
 
+     logic [7:0] data [0:FRAME_LEN-1]; // Data bus for testing.
+
+    task automatic init_data(input int length);
+        for (int i = 0; i < length - 4; i++)
+            data[i] = 8'(i);
+    endtask
+
     task automatic send_frame(
         input logic [FRAME_W-1:0] frame,
-        input logic [LEN_W-1:0] length,
-    );
+        input logic [LEN_W-1:0] length
+        );
         int data_bytes = int'(length) - 4;
         
         @(negedge clk);
@@ -79,11 +88,12 @@ module tb_tx_transmission_controller ();
             tx_byte = data[i];
             tx_valid = 1'b1;
 
-            @(negedge clk);
-            while (!tx_ready) begin
+            do begin
                 @(posedge clk);
-            end
+            end while (!(tx_valid && tx_ready));
 
+
+            @(negedge clk);
             tx_valid = 1'b0;
         end
 
@@ -91,6 +101,15 @@ module tb_tx_transmission_controller ();
         @(negedge clk);
         frame_data_done = 1'b0;
     endtask
+
+    always @(posedge clk) begin
+        if (n_rst && tx_valid && tx_ready) begin
+            $display("[%0t] DATA BYTE: %02h", $time, tx_byte);
+        end
+        if (n_rst && phy_valid && phy_ready) begin
+            $display("[%0t] PHY BYTE: %02h LAST: %b", $time, phy_byte, phy_last);
+        end
+    end
 
     task automatic crc_completion(input logic [31:0] crc);
         @(negedge clk);
@@ -101,34 +120,58 @@ module tb_tx_transmission_controller ();
         crc_out = 32'h00000000;
     endtask
 
-    task automatic simulate_phy();
-    forever begin
-        phy_ready = 1'b1;
+    task automatic frame_completion(input int num);
+        time start;
+        time finish;
+        // Waits for all data to finish transmitting.
+        @(posedge tx_done);
+        start = $time;
+        if (tx_done_frame !== FRAME_W'(num))
+            $display("Incorrect completed frame number, expected %0d got %0d", num, tx_done_frame);
+        // Completes and checks how long IFG is.
+        @(posedge tx_frame_complete);
+        finish = $time;
+        $display("IFG duration: %0t", finish - start);
 
-        // Wait until a byte is available from the Transmission Controller
-        do begin
-            @(posedge clk);
-        end while (!phy_valid);
-
-        // Byte accepted on this clock edge
-        // $display("[%0t] PHY accepted: %02h", $time, phy_byte);
-
-        @(negedge clk);
-        phy_ready = 1'b0;
-
-        // Simulate transmission of two MII nibbles
-        repeat (80) @(negedge clk);
-
-        // Signal completion after the last byte
-        if (phy_last) begin
-            phy_frame_done = 1'b1;
-            @(negedge clk);
-            phy_frame_done = 1'b0;
-            end
-        end
     endtask
 
+    logic [7:0] accepted_byte; // Indicates the byte the phy took.
+    logic accepted_last; // "Last" flag for Phy to output frame_done.
+
     initial begin
+        phy_ready      = 1'b0;
+        phy_frame_done = 1'b0;
+        tx_underrun    = 1'b0;
+
+        forever begin
+            // Ready to accept a byte
+            @(negedge clk);
+            while (!phy_valid)
+                @(negedge clk);
+            
+            phy_ready = 1'b1;
+
+            @(posedge clk);
+            accepted_byte = phy_byte;
+            accepted_last = phy_last;
+
+            @(negedge clk);
+            phy_ready = 1'b0;
+
+            // Simulate two PHY clock cycles per byte
+            repeat (2) @(posedge tx_clk);
+
+            if (accepted_last) begin
+                @(negedge clk);
+                phy_frame_done = 1'b1;
+
+                @(negedge clk);
+                phy_frame_done = 1'b0;
+            end
+        end
+    end
+
+    initial begin  
         frame_start = 0;
         frame_num = '0;
         frame_len = '0;
@@ -137,13 +180,44 @@ module tb_tx_transmission_controller ();
         frame_data_done = '0;
         crc_done = '0;
         crc_out = '0;
-        phy_ready = '1;
-        phy_frame_done = '0;
-        tx_underrun = '0;
 
         reset_dut();
         
+        
 
+        // Test 1: Standard Frame
+        init_data(64);
+        test_name = "Standard Frame, length 64 including FCS";
+        // Send frame data
+        send_frame(FRAME_W'(1), LEN_W'(64));
+        // Data complete, send CRC
+        crc_completion(32'h12345678);
+        // CRC complete, finish frame
+        frame_completion(1);
+
+        // Test 2: Consecutive Frame
+        init_data(124);
+        test_name = "Consecutive Frame, length 124 including FCS";
+        // Send frame data
+        send_frame(FRAME_W'(2), LEN_W'(124));
+        // Data complete, send CRC
+        crc_completion(32'hDEEEEEED);
+        // CRC complete, finish frame
+        frame_completion(2);
+
+        // Test 3: New Frame during Frame
+        init_data(36);
+        test_name = "Consecutive Frame, length 36 including FCS";
+        // Send frame data
+        send_frame(FRAME_W'(3), LEN_W'(36));
+        // Data complete, send CRC
+        // nuh uh we're gonna send another frame and try to pulse it;
+        frame_start = 1'b1; // Indicate new frame from memory.
+        @(posedge clk);
+        frame_start = 1'b0; // Nothingburger should have happened.
+        crc_completion(32'hDEEEEEED);
+        // CRC complete, finish frame
+        frame_completion(3);
 
         $finish;
     end

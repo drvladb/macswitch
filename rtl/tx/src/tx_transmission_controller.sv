@@ -201,7 +201,7 @@ module tx_transmission_controller import switch_pkg::*;#(
 
                     IFG: begin
                         // 960 cycles at 10 Mbps (100 MHz core).
-                        if (ifg_count == 10'd(960-1)) begin
+                        if (ifg_count == 10'd959) begin
                             tx_frame_complete <= 1'b1;
                             state <= IDLE;
                         end
