@@ -148,6 +148,7 @@ cdl_submission:
 	@mkdir -p macswitch_cdl
 	@# dump a description file in there
 	@echo "MAC Switch (macswitch) Group C15 CDL" >> macswitch_cdl/info.txt
+	@echo "Simon X, Vlad B, Hubert Y" >> macswitch_cdl/info.txt
 	@# copy everything that is needed
 	@cp -r rtl macswitch_cdl
 	@cp -r scripts macswitch_cdl
