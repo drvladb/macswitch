@@ -3,56 +3,56 @@ module switch_top import switch_pkg::*;
     input logic clk,
     input logic n_rst,
     // rx
-    input logic rx_clk [PORT_NO],
-    input logic [3:0] rxd [PORT_NO],
-    input logic rx_er [PORT_NO],
-    input logic rx_dv [PORT_NO],
+    input logic [PORT_NO-1:0] rx_clk,
+    input logic [PORT_NO-1:0][3:0] rxd,
+    input logic [PORT_NO-1:0] rx_er,
+    input logic [PORT_NO-1:0] rx_dv,
     // tx
-    input logic tx_clk [PORT_NO],
-    output logic [3:0] txd [PORT_NO],
-    output logic tx_er [PORT_NO],
-    output logic tx_en [PORT_NO],
+    input logic [PORT_NO-1:0] tx_clk,
+    output logic [PORT_NO-1:0][3:0] txd,
+    output logic [PORT_NO-1:0] tx_er,
+    output logic [PORT_NO-1:0] tx_en,
     // sram
-    input logic [31:0] sram_r_data [FRAME_NUM],
-    output logic sram_w_enable [FRAME_NUM],
-    output logic sram_r_enable [FRAME_NUM],
-    output logic [SRAM_ADDR_W-1:0] sram_w_addr [FRAME_NUM],
-    output logic [SRAM_ADDR_W-1:0] sram_r_addr [FRAME_NUM],
-    output logic [31:0] sram_w_data [FRAME_NUM]
+    input logic [FRAME_NUM-1:0][31:0] sram_r_data,
+    output logic [FRAME_NUM-1:0] sram_w_enable,
+    output logic [FRAME_NUM-1:0] sram_r_enable,
+    output logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] sram_w_addr,
+    output logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] sram_r_addr,
+    output logic [FRAME_NUM-1:0][31:0] sram_w_data
 );
 
-    logic w_ready [PORT_NO];
-    logic w_valid [PORT_NO];
-    logic [FRAME_NUM_W-1:0] w_frame [PORT_NO];
-    logic [SRAM_ADDR_W-1:0] w_addr [PORT_NO];
-    logic [31:0] w_data [PORT_NO];
+    logic [PORT_NO-1:0] w_ready;
+    logic [PORT_NO-1:0] w_valid;
+    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] w_frame;
+    logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] w_addr;
+    logic [PORT_NO-1:0][31:0] w_data;
 
-    logic r_ready [PORT_NO];
-    logic r_done [PORT_NO];
-    logic r_valid [PORT_NO];
-    logic [FRAME_NUM_W-1:0] r_frame [PORT_NO];
-    logic [SRAM_ADDR_W-1:0] r_addr [PORT_NO];
-    logic [31:0] r_data [PORT_NO];
+    logic [PORT_NO-1:0] r_ready;
+    logic [PORT_NO-1:0] r_done;
+    logic [PORT_NO-1:0] r_valid;
+    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] r_frame;
+    logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] r_addr;
+    logic [PORT_NO-1:0][31:0] r_data;
 
-    logic fifo_full [PORT_NO];
-    logic write_fifo [PORT_NO];
-    logic [FRAME_NUM_W-1:0] write_frame_num [PORT_NO];
-    logic [FRAME_LEN_W-1:0] write_frame_len [PORT_NO];
-    logic tx_done [PORT_NO];
-    logic [FRAME_NUM_W-1:0] done_frame_num [PORT_NO];
+    logic [PORT_NO-1:0] fifo_full;
+    logic [PORT_NO-1:0] write_fifo;
+    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] write_frame_num;
+    logic [PORT_NO-1:0][FRAME_LEN_W-1:0] write_frame_len;
+    logic [PORT_NO-1:0] tx_done;
+    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] done_frame_num;
 
-    logic alloc_valid [PORT_NO];
-    logic alloc_ready [PORT_NO];
-    logic alloc_done [PORT_NO];
-    logic alloc_er [PORT_NO];
-    logic [FRAME_NUM_W-1:0] alloc_frame_num [PORT_NO];
+    logic [PORT_NO-1:0] alloc_valid;
+    logic [PORT_NO-1:0] alloc_ready;
+    logic [PORT_NO-1:0] alloc_done;
+    logic [PORT_NO-1:0] alloc_er;
+    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] alloc_frame_num;
 
-    logic frame_done [PORT_NO];
-    logic frame_er [PORT_NO];
-    logic [FRAME_NUM_W-1:0] rx_frame_num [PORT_NO];
-    logic [FRAME_LEN_W-1:0] frame_len [PORT_NO];
-    logic [MAC_W-1:0] src_mac [PORT_NO];
-    logic [MAC_W-1:0] dst_mac [PORT_NO];
+    logic [PORT_NO-1:0] frame_done;
+    logic [PORT_NO-1:0] frame_er;
+    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] rx_frame_num;
+    logic [PORT_NO-1:0][FRAME_LEN_W-1:0] frame_len;
+    logic [PORT_NO-1:0][MAC_W-1:0] src_mac;
+    logic [PORT_NO-1:0][MAC_W-1:0] dst_mac;
 
     genvar i;
     generate

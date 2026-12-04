@@ -26,8 +26,8 @@ module tx_fifo import switch_pkg::*; #(
     localparam int PTR_W = (DEPTH > 1) ? $clog2(DEPTH) : 1; // The width of the read/write pointers, which is the minimum number of bits needed to address the FIFO depth.
     localparam int COUNT_W = $clog2(DEPTH + 1); // The width of the count register, which is the minimum number of bits needed to count the number of items in the FIFO.    
 
-    logic [FRAME_W-1:0] frame_mem [0:DEPTH-1]; // Memory array to store frame descriptors.
-    logic [LEN_W-1:0] length_mem [0:DEPTH-1]; // Memory array to store frame lengths.
+    logic [DEPTH-1:0][FRAME_W-1:0] frame_mem; // Memory array to store frame descriptors.
+    logic [DEPTH-1:0][LEN_W-1:0] length_mem; // Memory array to store frame lengths.
 
     logic [PTR_W-1:0] read_ptr;
     logic [PTR_W-1:0] write_ptr;
@@ -57,8 +57,8 @@ module tx_fifo import switch_pkg::*; #(
             read_ptr <= '0;
             write_ptr <= '0;
             count <= '0;
-            frame_mem <= '{default: '0};
-            length_mem <= '{default: '0};
+            frame_mem <= '0;
+            length_mem <= '0;
         end
         else begin
             if (do_push) begin

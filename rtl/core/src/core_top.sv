@@ -14,26 +14,26 @@ module core_top import switch_pkg::*;
 ) (
     input logic clk, n_rst,
     // rx inputs 
-    input logic alloc [PORT_NO],
-    input logic frame_done [PORT_NO],
-    input logic frame_er [PORT_NO],
-    input logic [FRAME_NUM_W-1:0] rx_frame_num [PORT_NO],
-    input logic [FRAME_LEN_W-1:0] frame_len [PORT_NO],
-    input logic [MAC_W-1:0] src_mac [PORT_NO],
-    input logic [MAC_W-1:0] dst_mac [PORT_NO],
+    input logic [PORT_NO-1:0] alloc,
+    input logic [PORT_NO-1:0] frame_done,
+    input logic [PORT_NO-1:0] frame_er,
+    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] rx_frame_num,
+    input logic [PORT_NO-1:0][FRAME_LEN_W-1:0] frame_len,
+    input logic [PORT_NO-1:0][MAC_W-1:0] src_mac,
+    input logic [PORT_NO-1:0][MAC_W-1:0] dst_mac,
     // rx ouputs
-    output logic [FRAME_NUM_W-1:0] alloc_frame_num [PORT_NO],
-    output logic alloc_ready [PORT_NO], // this is when they first handshake, extract from arb
-    output logic alloc_done [PORT_NO],
-    output logic alloc_er [PORT_NO],
+    output logic [PORT_NO-1:0][FRAME_NUM_W-1:0] alloc_frame_num,
+    output logic [PORT_NO-1:0] alloc_ready, // this is when they first handshake, extract from arb
+    output logic [PORT_NO-1:0] alloc_done,
+    output logic [PORT_NO-1:0] alloc_er,
     // tx inputs
-    input logic [FRAME_NUM_W-1:0] done_frame_num [PORT_NO],
-    input logic tx_done [PORT_NO],
-    input logic fifo_full [PORT_NO],
+    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] done_frame_num,
+    input logic [PORT_NO-1:0] tx_done,
+    input logic [PORT_NO-1:0] fifo_full,
     // rx ouputs
-    output logic write_fifo [PORT_NO],
-    output logic [FRAME_NUM_W-1:0] write_frame_num [PORT_NO],
-    output logic [FRAME_LEN_W-1:0] write_frame_len [PORT_NO]
+    output logic [PORT_NO-1:0] write_fifo,
+    output logic [PORT_NO-1:0][FRAME_NUM_W-1:0] write_frame_num,
+    output logic [PORT_NO-1:0][FRAME_LEN_W-1:0] write_frame_len
 );
     // arbitration for the allocator
     // repack the requests
@@ -60,7 +60,7 @@ module core_top import switch_pkg::*;
 
     // allocator infra
     // in: invalidate on error from phy signals
-    logic [FRAME_NUM_W:0] alloc_err_inval [PORT_NO-1:0];
+    logic [PORT_NO-1:0][FRAME_NUM_W:0] alloc_err_inval;
     always_comb begin
         for (int port = 0; port < PORT_NO; port++) begin
             alloc_err_inval[port] = {

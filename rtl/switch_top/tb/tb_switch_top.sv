@@ -15,28 +15,28 @@ module tb_switch_top ();
     } frame_t;
 
     frame_t exp_frames [PORT_NO][$];
-    logic [MAC_W-1:0] mac_table [PORT_NO];
+    logic [PORT_NO-1:0][MAC_W-1:0] mac_table;
 
     logic clk = 1'b0;
     logic n_rst = 1'b1;
 
     // rx
-    logic rx_clk [PORT_NO];
-    logic [3:0] rxd [PORT_NO];
-    logic rx_er [PORT_NO];
-    logic rx_dv [PORT_NO];
+    logic [PORT_NO-1:0] rx_clk;
+    logic [PORT_NO-1:0][3:0] rxd;
+    logic [PORT_NO-1:0] rx_er;
+    logic [PORT_NO-1:0] rx_dv;
     // tx
-    logic tx_clk [PORT_NO];
-    logic [3:0] txd [PORT_NO];
-    logic tx_er [PORT_NO];
-    logic tx_en [PORT_NO];
+    logic [PORT_NO-1:0] tx_clk;
+    logic [PORT_NO-1:0][3:0] txd;
+    logic [PORT_NO-1:0] tx_er;
+    logic [PORT_NO-1:0] tx_en;
     // sram
-    logic [31:0] sram_r_data [FRAME_NUM];
-    logic sram_w_enable [FRAME_NUM];
-    logic sram_r_enable [FRAME_NUM];
-    logic [SRAM_ADDR_W-1:0] sram_w_addr [FRAME_NUM];
-    logic [SRAM_ADDR_W-1:0] sram_r_addr [FRAME_NUM];
-    logic [31:0] sram_w_data [FRAME_NUM];
+    logic [FRAME_NUM-1:0][31:0] sram_r_data;
+    logic [FRAME_NUM-1:0] sram_w_enable;
+    logic [FRAME_NUM-1:0] sram_r_enable;
+    logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] sram_w_addr;
+    logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] sram_r_addr;
+    logic [FRAME_NUM-1:0][31:0] sram_w_data;
 
     switch_top DUT (.*);
 
@@ -189,7 +189,7 @@ module tb_switch_top ();
     endtask
 
     task automatic learn_mac_table;
-        frame_t frames [PORT_NO];
+        frame_t [PORT_NO-1:0] frames;
         logic [31:0] crc;
 
         for (int i = 0; i < PORT_NO; i++) begin

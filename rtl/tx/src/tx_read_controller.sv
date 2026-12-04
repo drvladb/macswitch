@@ -47,7 +47,7 @@ module tx_read_controller import switch_pkg::*;#(
     logic [LEN_W-1:0] bytes_sent; // The number of bytes sent to the TX controller so far.
 
     // 2-word Buffer for Continuous Transmission
-    logic [31:0] word_mem [0:1];
+    logic [1:0][31:0] word_mem;
     logic rd_ptr, wr_ptr;
     logic [1:0] word_count;
     logic [1:0] byte_index;

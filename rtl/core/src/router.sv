@@ -23,15 +23,15 @@ module router import switch_pkg::*;
     input logic [FRAME_NUM_W-1:0] rx_frame_num,
     input logic [FRAME_LEN_W-1:0] frame_len,
     // tx inputs
-    input logic [FRAME_NUM_W-1:0] done_frame_num [PORT_NO],
-    input logic tx_done [PORT_NO],
-    input logic fifo_full [PORT_NO],
+    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] done_frame_num,
+    input logic [PORT_NO-1:0] tx_done,
+    input logic [PORT_NO-1:0] fifo_full,
 
     // outputs
     // tx fifo putter
-    output logic write_fifo [PORT_NO],
-    output logic [FRAME_NUM_W-1:0] write_frame_num [PORT_NO],
-    output logic [FRAME_LEN_W-1:0] write_frame_len [PORT_NO],
+    output logic [PORT_NO-1:0] write_fifo,
+    output logic [PORT_NO-1:0][FRAME_NUM_W-1:0] write_frame_num,
+    output logic [PORT_NO-1:0][FRAME_LEN_W-1:0] write_frame_len,
     // deallocation
     output logic [FRAME_NUM-1:0] dealloc_k
 );
@@ -43,8 +43,8 @@ module router import switch_pkg::*;
     logic prev_grant_valid;
 
     // ports working on tracker
-    logic [PORT_NO-1:0] port_work [FRAME_NUM];
-    logic [PORT_NO-1:0] n_port_work [FRAME_NUM];
+    logic [FRAME_NUM-1:0][PORT_NO-1:0] port_work;
+    logic [FRAME_NUM-1:0][PORT_NO-1:0] n_port_work;
 
     // port tracker reg
     always_ff @(posedge clk or negedge n_rst) begin : pw_reg
@@ -80,9 +80,9 @@ module router import switch_pkg::*;
     assign {prev_grant_id, prev_grant_valid} = prev_grant;
 
     // also register fifo writes & dealloc writes to reduce critical path
-    logic n_write_fifo [PORT_NO];
-    logic [FRAME_NUM_W-1:0] n_write_frame_num [PORT_NO];
-    logic [FRAME_LEN_W-1:0] n_write_frame_len [PORT_NO];
+    logic [PORT_NO-1:0] n_write_fifo;
+    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] n_write_frame_num;
+    logic [PORT_NO-1:0][FRAME_LEN_W-1:0] n_write_frame_len;
     // deallocation
     logic [FRAME_NUM-1:0] n_dealloc_k;
 
