@@ -281,6 +281,7 @@ module tb_switch_top ();
             mac_table[i] = 48'hA0 + i * 48'h10;
         end
         test_name = "Reset";
+        $display("Test Case: %s", test_name);
         reset_dut();
 
         // initialize tx port monitors
@@ -292,13 +293,46 @@ module tb_switch_top ();
         join_none
 
         test_name = "MAC Learning";
+        $display("Test Case: %s", test_name);
         learn_mac_table();
         wait_tx();
 
         test_name = "MAC Eviction";
+        $display("Test Case: %s", test_name);
         mac_table[0] = 48'hEE;
         send_frame(0, 1, 100, 1'b0, 0, 1'b1);
+        wait_tx();
 
+        test_name = "Invalid FCS Error";
+        $display("Test Case: %s", test_name);
+        send_frame(2, 3, 64, 1'b0, 0, 1'b0);
+        wait_tx();
+
+        test_name = "PHY Error";
+        $display("Test Case: %s", test_name);
+        send_frame(3, 0, 64, 1'b1, 32, 1'b1);
+        wait_tx();
+
+        test_name = "Below Min Length Error";
+        $display("Test Case: %s", test_name);
+        send_frame(0, 2, 63, 1'b0, 32, 1'b1);
+        wait_tx();
+
+        test_name = "Above Max Length Error";
+        $display("Test Case: %s", test_name);
+        send_frame(1, 2, 1519, 1'b0, 32, 1'b1);
+        wait_tx();
+
+        test_name = "Max Length Frame";
+        $display("Test Case: %s", test_name);
+        send_frame(3, 0, 1518, 1'b0, 32, 1'b1);
+        wait_tx();
+
+        test_name = "Sequential Frames";
+        $display("Test Case: %s", test_name);
+        for (int i = 0; i < 4; i++) begin
+            send_frame(0, 1, 64, 1'b0, 0, 1'b1);
+        end
         wait_tx();
 
         $finish;
