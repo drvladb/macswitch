@@ -152,8 +152,12 @@ gen_data:
 	@scripts/packettool.sh -o r tmpdata/basic/basic
 
 # performance hacking
-max_perf:
+max_perf: gen_support
 	@find rtl -type f -name '*.tcl' -exec sed -i 's/# create_clock clk -name clk -period <clock period in ns>/create_clock clk -name clk -period 1.00/' {} +
+	@find rtl -type f -name '*.tcl' -exec sed -i 's/medium/hard/' {} +
+
+reasonable_perf: gen_support
+	@find rtl -type f -name '*.tcl' -exec sed -i 's/# create_clock clk -name clk -period <clock period in ns>/create_clock clk -name clk -period 10.00/' {} +
 	@find rtl -type f -name '*.tcl' -exec sed -i 's/medium/hard/' {} +
 
 help:
@@ -193,4 +197,5 @@ help:
 	@echo ""
 	@echo "Brain dead:"
 	@echo "> max_perf: make every tcl file work extra hard for no reason"
+	@echo "> reasonable_perf: make every tcl file work hard"
 	@echo ""
