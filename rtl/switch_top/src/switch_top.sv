@@ -27,6 +27,21 @@ module switch_top import switch_pkg::*;
     logic [SRAM_ADDR_W-1:0] w_addr [PORT_NO];
     logic [31:0] w_data [PORT_NO];
 
+    logic r_ready [PORT_NO];
+    logic r_done [PORT_NO];
+    logic r_valid [PORT_NO];
+    logic [FRAME_NUM_W-1:0] r_frame [PORT_NO];
+    logic [SRAM_ADDR_W-1:0] r_addr [PORT_NO];
+    logic [31:0] r_data [PORT_NO];
+
+    logic fifo_full [PORT_NO];
+    logic write_fifo [PORT_NO];
+    logic [FRAME_NUM_W-1:0] write_frame_num [PORT_NO];
+    logic [FRAME_LEN_W-1:0] write_frame_len [PORT_NO];
+    logic tx_done [PORT_NO];
+    logic [FRAME_NUM_W-1:0] done_frame_num [PORT_NO];
+    logic tx_drop [PORT_NO];
+
     logic alloc_valid [PORT_NO];
     logic alloc_ready [PORT_NO];
     logic alloc_done [PORT_NO];
@@ -69,7 +84,25 @@ module switch_top import switch_pkg::*;
             );
 
             tx_top u_tx (
-
+                .clk(clk),
+                .n_rst(n_rst),
+                .tx_clk(tx_clk[i]),
+                .txd(txd[i]),
+                .tx_en(tx_en[i]),
+                .tx_er(tx_er[i]),
+                .write_fifo(write_fifo[i]),
+                .write_frame_num(write_frame_num[i]),
+                .write_frame_len(write_frame_len[i]),
+                .fifo_full(fifo_full[i]),
+                .r_valid(r_valid[i]),
+                .r_ready(r_ready[i]),
+                .r_done(r_done[i]),
+                .r_frame(r_frame[i]),
+                .r_addr(r_addr[i]),
+                .r_data(r_data[i]),
+                .tx_done(tx_done[i]),
+                .tx_drop(tx_drop[i]),
+                .tx_done_frame(done_frame_num[i])
             );
         end
     endgenerate
@@ -88,12 +121,12 @@ module switch_top import switch_pkg::*;
         .alloc_frame_num(alloc_frame_num),
         .alloc_done(alloc_done),
         .alloc_er(alloc_er),
-        .done_frame_num(),
-        .tx_done(),
-        .fifo_full(),
-        .write_fifo(),
-        .write_frame_num(),
-        .write_frame_len()
+        .done_frame_num(done_frame_num),
+        .tx_done(tx_done),
+        .fifo_full(fifo_full),
+        .write_fifo(write_fifo),
+        .write_frame_num(write_frame_num),
+        .write_frame_len(write_frame_len)
     );
 
     arbiter arbiter (
@@ -103,12 +136,13 @@ module switch_top import switch_pkg::*;
         .rx_data(w_data),
         .rx_frame(w_frame),
         .rx_valid(w_valid),
-        .tx_addr(),
-        .tx_frame(),
-        .tx_valid(),
+        .tx_addr(r_addr),
+        .tx_frame(r_frame),
+        .tx_valid(r_valid),
         .rx_ready(w_ready),
-        .tx_ready(),
-        .tx_data(),
+        .tx_ready(r_ready),
+        .r_done(r_done),
+        .tx_data(r_data),
         .r_enable(sram_r_enable),
         .w_enable(sram_w_enable),
         .w_addr(sram_w_addr),

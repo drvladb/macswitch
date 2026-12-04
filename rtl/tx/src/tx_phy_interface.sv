@@ -38,12 +38,11 @@ module tx_phy_interface (
         if (active) txd_next = nibble_index ? current_byte[7:4] : current_byte[3:0];
     end
 
-    assign active = tx_en;
     assign tx_er = 1'b0;
 
     always_ff @(posedge clk or negedge n_rst) begin
         if (!n_rst) begin
-            tx_en <= 1'b0;
+            active <= 1'b0;
             current_byte <= '0;
             current_last <= 1'b0;
             pending_valid <= 1'b0;
@@ -53,14 +52,21 @@ module tx_phy_interface (
             phy_frame_done <= 1'b0;
             tx_underrun <= 1'b0;
             txd <= 'b0;
+            tx_en <= 1'b0;
         end else begin
             txd <= txd;
             phy_frame_done <= 1'b0;
             tx_underrun <= 1'b0;
+            tx_en <= tx_en;
 
-            if (!tx_en) begin
+            if (tx_tick) begin
+                txd <= txd_next;
+                tx_en <= active;
+            end
+
+            if (!active) begin
                 if (accept_byte) begin
-                    tx_en <= 1'b1;
+                    active <= 1'b1;
                     current_byte <= phy_byte; // Sample current byte.
                     current_last <= phy_last; // Sample last byte flag.
                     nibble_index <= 1'b0; // Start at low nibble.
@@ -81,7 +87,7 @@ module tx_phy_interface (
                         nibble_index <= 1'b0;
 
                         if (current_last) begin
-                            tx_en <= 1'b0;
+                            active <= 1'b0;
                             phy_frame_done <= 1'b1;
                         end else if (pending_valid) begin
                             current_byte <= pending_byte;
@@ -100,12 +106,11 @@ module tx_phy_interface (
                             pending_valid <= 1'b0;
                         end else begin
                             // Truncated frame: no next byte available.
-                            tx_en <= 1'b0;
+                            active <= 1'b0;
                             pending_valid <= 1'b0;
                             tx_underrun <= 1'b1;
                         end
                     end
-                    txd <= txd_next;
                 end
             end
         end
