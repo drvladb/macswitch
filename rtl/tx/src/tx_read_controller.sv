@@ -27,7 +27,6 @@ module tx_read_controller import switch_pkg::*;#(
 
     // Frame Control
     output logic frame_start,
-    output logic frame_buffer_ready,
     output logic frame_data_done,
     output logic [FRAME_W-1:0] frame_num,
     output logic [LEN_W-1:0] frame_len,
@@ -118,8 +117,6 @@ module tx_read_controller import switch_pkg::*;#(
     assign last_byte = consume_byte && (bytes_sent == data_length - LEN_W'(1));
 
     assign pop_word = consume_byte && ((byte_index == 2'd3) || last_byte);
-
-    assign frame_buffer_ready = active && (word_count == 2);
 
     // Sequential registers
     always_ff @(posedge clk, negedge n_rst) begin
