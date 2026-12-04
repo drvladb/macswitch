@@ -52,8 +52,8 @@ module arbiter import switch_pkg::*;
         logic [FRAME_NUM-1:0][PORT_NO-1:0] packedv;
         packedv = '0; // avoid x
         for (int i = 0; i < PORT_NO; i++) begin
-            if (request_ready[PORT_NO_W'(i)]) begin
-                packedv[request_frame[PORT_NO_W'(i)]][PORT_NO_W'(i)] = 1'b1;
+            if (request_ready[i]) begin
+                packedv[request_frame[i]][i] = 1'b1;
             end
         end
         return packedv;
@@ -119,41 +119,41 @@ module arbiter import switch_pkg::*;
         // set read per mem
         for (int mem = 0; mem < FRAME_NUM; mem++) begin
             // set read on mem
-            if (a_grant_valid[FRAME_NUM_W'(mem)]) begin
+            if (a_grant_valid[mem]) begin
                 // there is a valid arbitrated read
-                r_enable[FRAME_NUM_W'(mem)] = 1'b1;
-                r_addr[FRAME_NUM_W'(mem)] = tx_addr[a_grant_id[FRAME_NUM_W'(mem)]];
+                r_enable[mem] = 1'b1;
+                r_addr[mem] = tx_addr[a_grant_id[mem]];
 
                 // save the winners of this cycle
-                n_prev_winner[FRAME_NUM_W'(mem)].tx_winner = 1'b1;
-                n_prev_winner[FRAME_NUM_W'(mem)].tx_winner_id = a_grant_id[FRAME_NUM_W'(mem)];
+                n_prev_winner[mem].tx_winner = 1'b1;
+                n_prev_winner[mem].tx_winner_id = a_grant_id[mem];
                 // let the tx know we accepted its request
-                tx_ready[a_grant_id[FRAME_NUM_W'(mem)]] = 1'b1; // use current grant id
+                tx_ready[a_grant_id[mem]] = 1'b1; // use current grant id
             end
             // return previous read if any
-            if (prev_winner[FRAME_NUM_W'(mem)].tx_winner) begin
+            if (prev_winner[mem].tx_winner) begin
                 // there was a previous winner
                 // let the tx know we finished its request
-                tx_done[prev_winner[FRAME_NUM_W'(mem)].tx_winner_id] = 1'b1;
-                tx_data[prev_winner[FRAME_NUM_W'(mem)].tx_winner_id] = r_data[FRAME_NUM_W'(mem)];
+                tx_done[prev_winner[mem].tx_winner_id] = 1'b1;
+                tx_data[prev_winner[mem].tx_winner_id] = r_data[mem];
                 // will get reset automatically
             end
         end
         // set write per port
         for (int port = 0; port < PORT_NO; port++) begin
             // write on mem, see note above, guaranteed to be unique
-            if (rx_valid[PORT_NO_W'(port)]) begin
-                w_enable[rx_frame[PORT_NO_W'(port)]] = 1'b1;
-                w_addr[rx_frame[PORT_NO_W'(port)]] = rx_addr[PORT_NO_W'(port)];
-                w_data[rx_frame[PORT_NO_W'(port)]] = rx_data[PORT_NO_W'(port)];
+            if (rx_valid[port]) begin
+                w_enable[rx_frame[port]] = 1'b1;
+                w_addr[rx_frame[port]] = rx_addr[port];
+                w_data[rx_frame[port]] = rx_data[port];
 
                 // save the winners of this cycle
                 // NOT NEEDED
-                // n_prev_winner[rx_frame[PORT_NO_W'(port)]].rx_winner = 1'b1;
-                // n_prev_winner[rx_frame[PORT_NO_W'(port)]].rx_winner_id = PORT_NO_W'(port);
+                // n_prev_winner[rx_frame[port]].rx_winner = 1'b1;
+                // n_prev_winner[rx_frame[port]].rx_winner_id = port;
                 // hack: ack same cycle to avoid having to store
                 // might not be hack
-                rx_ready[PORT_NO_W'(port)] = 1'b1;
+                rx_ready[port] = 1'b1;
             end
         end
     end
