@@ -40,7 +40,7 @@ module rx_controller import switch_pkg::*;
         IDLE,
         DST_MAC,
         SRC_MAC,
-        LEN,
+        TYPE,
         PAYLOAD,
         FLUSH,
         FINALIZE,
@@ -126,11 +126,11 @@ module rx_controller import switch_pkg::*;
                     state_n = DROP;
                     frame_er_n = 1'b1;
                 end else if (byte_valid) begin
-                    if (byte_cnt == 11) state_n = LEN;
+                    if (byte_cnt == 11) state_n = TYPE;
                     src_mac_n[field_cnt*8+:8] = rx_byte;
                 end
             end
-            LEN: begin
+            TYPE: begin
                 if (frame_end) begin
                     state_n = FINALIZE;
                     frame_er_n = 1'b1;

@@ -6,18 +6,27 @@ module tb_switch_top ();
 
     localparam time CLK_PERIOD = 10ns;
     localparam int DIV = 40;
+    localparam logic [15:0] ETHERTYPE = 16'h88B5;
     string test_name;
+
+    typedef struct packed {
+        logic [FRAME_LEN-1:0][7:0] data;
+        logic [FRAME_LEN_W-1:0] length;
+    } frame_t;
+
+    frame_t exp_frames [PORT_NO][$];
+    logic [MAC_W-1:0] mac_table [PORT_NO];
 
     logic clk = 1'b0;
     logic n_rst = 1'b1;
 
     // rx
-    logic rx_clk [PORT_NO] = `{default: `0};
+    logic rx_clk [PORT_NO];
     logic [3:0] rxd [PORT_NO];
     logic rx_er [PORT_NO];
     logic rx_dv [PORT_NO];
     // tx
-    logic tx_clk [PORT_NO] = `{default: `0};
+    logic tx_clk [PORT_NO];
     logic [3:0] txd [PORT_NO];
     logic tx_er [PORT_NO];
     logic tx_en [PORT_NO];
@@ -51,8 +60,10 @@ module tb_switch_top ();
 
     always begin
         repeat (DIV / 2) @(negedge clk);
-        rx_clk <= ~rx_clk;
-        tx_clk <= ~tx_clk;
+        for (int i = 0; i < PORT_NO; i++) begin
+            rx_clk[i] <= ~rx_clk[i];
+            tx_clk[i] <= ~tx_clk[i];
+        end
     end
 
     task automatic reset_dut;
@@ -62,10 +73,106 @@ module tb_switch_top ();
         repeat (2) @(negedge clk);
     endtask
 
-    task automatic send_frame(
-
+    function automatic [31:0] crc_next(
+        input logic [7:0] data_i,
+        input logic [31:0] crc_i
     );
+        integer i;
+        logic [31:0] crc;
 
+        crc = crc_i;
+
+        for (int i = 0; i < 8; i++) begin
+            if (crc[0] ^ data_i[i]) crc = (crc >> 1) ^ CRC_POLY;
+            else crc = crc >> 1;
+        end
+
+        return crc;
+    endfunction
+
+    task automatic build_frame(
+        input int frame_len,
+        input int src_port,
+        input int dst_port,
+        input logic crc_pass,
+        output logic [FRAME_LEN-1:0][7:0] frame
+    );
+        logic [31:0] crc = 32'hFFFFFFFF;
+        int fcs_idx = frame_len + 4;
+
+        frame = '0;
+
+        // preamble and SFD
+        for (int i = 0; i < 7; i++) begin
+            frame[i] = 8'h55;
+        end
+        frame[7] = 8'hD5;
+
+        // dst_mac and src_mac
+        for (int i = 0; i < 6; i++) begin
+            frame[i+8]  = mac_table[dst_port][i*8+:8];
+            frame[i+14] = mac_table[src_port][i*8+:8];
+        end
+
+        // ethertype
+        frame[20] = ETHERTYPE[15:8];
+        frame[21] = ETHERTYPE[7:0];
+
+        // payload
+        for (int i = 22; i < fcs_idx; i++) begin
+            frame[i] = $urandom();
+        end
+
+        // crc
+        for (int i = 8; i < fcs_idx; i++) begin
+            crc = crc_next(frame[i], crc);
+        end
+        crc = crc_pass ? ~crc : 32'hDEADBEEF;
+        for (int i = 0; i < 4; i++) begin
+            frame[i+fcs_idx] = crc[i*8+:8];
+        end
+    endtask
+
+    task automatic send_nibble(
+        input int port,
+        input logic [3:0] data,
+        input logic er,
+        input logic dv
+    );
+        @(negedge rx_clk[port]);
+        rxd[port] = data;
+        rx_er[port] = er;
+        rx_dv[port] = dv;
+        @(posedge rx_clk[port]);
+        // wait 3 neg edges for rising edge det and registered outputs
+        repeat (3) @(negedge clk);
+    endtask
+
+    task automatic send_frame(
+        input int src_port,
+        input int dst_port,
+        input int length,
+        input logic phy_er_en,
+        input int phy_er_delay,
+        input logic crc_pass
+    );
+        frame_t frame;
+        logic phy_er;
+
+        build_frame(length, src_port, dst_port, crc_pass, frame.data);
+        frame.length = FRAME_LEN_W'(length + 8);
+        if (crc_pass && !phy_er_en) begin
+            exp_frames[dst_port].push_back(frame);
+        end
+        @(negedge clk);
+        for (int i = 0; i < frame.length; i++) begin
+            phy_er = phy_er_en && i - 8 == phy_er_delay;
+            send_nibble(src_port, frame.data[i][3:0], phy_er, 1'b1);
+            send_nibble(src_port, frame.data[i][7:4], phy_er, 1'b1);
+        end
+        send_nibble(src_port, 4'h0, 1'b0, 1'b0);
+        test_name = "96 bits IFG";
+        repeat (960) @(negedge clk); // 96 bits IFG
     endtask
 
     task automatic monitor(
@@ -75,6 +182,16 @@ module tb_switch_top ();
     endtask
 
     initial begin
+        for (int i = 0; i < PORT_NO; i++) begin
+            rx_clk[i] = 1'b0;
+            rxd[i] = 4'h0;
+            rx_er[i] = 1'b0;
+            rx_dv[i] = 1'b0;
+            tx_clk[i] = 1'b0;
+        end
+    for (int i = 0; i < PORT_NO; i++) begin
+        mac_table[i] = 48'hAA + i * 48'h11;
+    end
         test_name = "Reset";
         reset_dut();
 
@@ -82,4 +199,3 @@ module tb_switch_top ();
     end
 
 endmodule
-
