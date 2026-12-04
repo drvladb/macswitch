@@ -12,6 +12,7 @@ module tb_switch_top ();
     typedef struct packed {
         logic [FRAME_LEN+8:0][7:0] data;
         logic [FRAME_LEN_W-1:0] length;
+        logic [PORT_NO_W-1:0] port;
     } frame_t;
 
     frame_t exp_frames [PORT_NO][$];
@@ -161,6 +162,7 @@ module tb_switch_top ();
 
         build_frame(length, src_port, dst_port, crc_pass, frame.data);
         frame.length = FRAME_LEN_W'(length + 8);
+        frame.port = src_port;
         if (crc_pass && !phy_er_en) begin
             exp_frames[dst_port].push_back(frame);
         end
@@ -195,6 +197,7 @@ module tb_switch_top ();
         for (int i = 0; i < PORT_NO; i++) begin
             build_frame(MIN_LEN, i, i, 1'b1, frames[i].data);
             frames[i].length = FRAME_LEN_W'(MIN_LEN + 8);
+            frames[i].port = i;
 
             // dst_mac = multicast (0xFFFFFFFF)
             for (int j = 0; j < 6; j++) begin
@@ -234,6 +237,10 @@ module tb_switch_top ();
 
         wait (tx_en[port]);
 
+        if (exp_frames[port].size() == 0) begin
+            $error("Unexpected TX[%0d] Transmission at %dt", port, $time());
+        end
+
         exp_frame = exp_frames[port].pop_front();
         while (tx_en[port]) begin
             @(negedge tx_clk[port]);
@@ -244,9 +251,9 @@ module tb_switch_top ();
         end
 
         if (frame !== exp_frame.data) begin
-            $error("Incorrect TX[%0d] Output at %0t", port, $time());
+            $error("Incorrect TX[%0d] frame from port %0d at %0t", port, exp_frame.port, $time());
         end else begin
-            $display("Correct TX[%0d] Output at %0t", port, $time());
+            $display("Correct TX[%0d] frame from port %0d at %0t", port, exp_frame.port, $time());
         end
 
     endtask
@@ -267,14 +274,18 @@ module tb_switch_top ();
 
         // initialize tx port monitors
         fork
-            monitor(0);
-            monitor(1);
-            monitor(2);
-            monitor(3);
+            forever monitor(0);
+            forever monitor(1);
+            forever monitor(2);
+            forever monitor(3);
         join_none
 
         test_name = "MAC Learning";
         learn_mac_table();
+
+        test_name = "MAC Eviction";
+        mac_table[0] = 48'hEE;
+        send_frame(0, 1, 100, 1'b0, 0, 1'b1);
 
         repeat (10000) @(negedge clk);
 

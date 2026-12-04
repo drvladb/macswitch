@@ -63,6 +63,19 @@ quietly virtual signal -install /tb_switch_top/DUT { (context /tb_switch_top/DUT
 quietly virtual signal -install /tb_switch_top/DUT { (context /tb_switch_top/DUT )&{\r_addr[3][8] , \r_addr[3][7] , \r_addr[3][6] , \r_addr[3][5] , \r_addr[3][4] , \r_addr[3][3] , \r_addr[3][2] , \r_addr[3][1] , \r_addr[3][0] }} r_addr3
 quietly virtual signal -install /tb_switch_top/DUT { (context /tb_switch_top/DUT )&{\r_data[3][31] , \r_data[3][30] , \r_data[3][29] , \r_data[3][28] , \r_data[3][27] , \r_data[3][26] , \r_data[3][25] , \r_data[3][24] , \r_data[3][23] , \r_data[3][22] , \r_data[3][21] , \r_data[3][20] , \r_data[3][19] , \r_data[3][18] , \r_data[3][17] , \r_data[3][16] , \r_data[3][15] , \r_data[3][14] , \r_data[3][13] , \r_data[3][12] , \r_data[3][11] , \r_data[3][10] , \r_data[3][9] , \r_data[3][8] , \r_data[3][7] , \r_data[3][6] , \r_data[3][5] , \r_data[3][4] , \r_data[3][3] , \r_data[3][2] , \r_data[3][1] , \r_data[3][0] }} r_data3
 quietly virtual signal -install /tb_switch_top/DUT { (context /tb_switch_top/DUT )&{\done_frame_num[3][1] , \done_frame_num[3][0] }} done_frame_num3
+# MAC bit 0 stays zero: reset clears it and learning requires !src_mac[0].
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[0][mac][47] , \mac_table[0][mac][46] , \mac_table[0][mac][45] , \mac_table[0][mac][44] , \mac_table[0][mac][43] , \mac_table[0][mac][42] , \mac_table[0][mac][41] , \mac_table[0][mac][40] , \mac_table[0][mac][39] , \mac_table[0][mac][38] , \mac_table[0][mac][37] , \mac_table[0][mac][36] , \mac_table[0][mac][35] , \mac_table[0][mac][34] , \mac_table[0][mac][33] , \mac_table[0][mac][32] , \mac_table[0][mac][31] , \mac_table[0][mac][30] , \mac_table[0][mac][29] , \mac_table[0][mac][28] , \mac_table[0][mac][27] , \mac_table[0][mac][26] , \mac_table[0][mac][25] , \mac_table[0][mac][24] , \mac_table[0][mac][23] , \mac_table[0][mac][22] , \mac_table[0][mac][21] , \mac_table[0][mac][20] , \mac_table[0][mac][19] , \mac_table[0][mac][18] , \mac_table[0][mac][17] , \mac_table[0][mac][16] , \mac_table[0][mac][15] , \mac_table[0][mac][14] , \mac_table[0][mac][13] , \mac_table[0][mac][12] , \mac_table[0][mac][11] , \mac_table[0][mac][10] , \mac_table[0][mac][9] , \mac_table[0][mac][8] , \mac_table[0][mac][7] , \mac_table[0][mac][6] , \mac_table[0][mac][5] , \mac_table[0][mac][4] , \mac_table[0][mac][3] , \mac_table[0][mac][2] , \mac_table[0][mac][1] , 1'b0}} mac_table_mac0
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[0][port][1] , \mac_table[0][port][0] }} mac_table_port0
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[0][cnt][9] , \mac_table[0][cnt][8] , \mac_table[0][cnt][7] , \mac_table[0][cnt][6] , \mac_table[0][cnt][5] , \mac_table[0][cnt][4] , \mac_table[0][cnt][3] , \mac_table[0][cnt][2] , \mac_table[0][cnt][1] , \mac_table[0][cnt][0] }} mac_table_cnt0
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[1][mac][47] , \mac_table[1][mac][46] , \mac_table[1][mac][45] , \mac_table[1][mac][44] , \mac_table[1][mac][43] , \mac_table[1][mac][42] , \mac_table[1][mac][41] , \mac_table[1][mac][40] , \mac_table[1][mac][39] , \mac_table[1][mac][38] , \mac_table[1][mac][37] , \mac_table[1][mac][36] , \mac_table[1][mac][35] , \mac_table[1][mac][34] , \mac_table[1][mac][33] , \mac_table[1][mac][32] , \mac_table[1][mac][31] , \mac_table[1][mac][30] , \mac_table[1][mac][29] , \mac_table[1][mac][28] , \mac_table[1][mac][27] , \mac_table[1][mac][26] , \mac_table[1][mac][25] , \mac_table[1][mac][24] , \mac_table[1][mac][23] , \mac_table[1][mac][22] , \mac_table[1][mac][21] , \mac_table[1][mac][20] , \mac_table[1][mac][19] , \mac_table[1][mac][18] , \mac_table[1][mac][17] , \mac_table[1][mac][16] , \mac_table[1][mac][15] , \mac_table[1][mac][14] , \mac_table[1][mac][13] , \mac_table[1][mac][12] , \mac_table[1][mac][11] , \mac_table[1][mac][10] , \mac_table[1][mac][9] , \mac_table[1][mac][8] , \mac_table[1][mac][7] , \mac_table[1][mac][6] , \mac_table[1][mac][5] , \mac_table[1][mac][4] , \mac_table[1][mac][3] , \mac_table[1][mac][2] , \mac_table[1][mac][1] , 1'b0}} mac_table_mac1
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[1][port][1] , \mac_table[1][port][0] }} mac_table_port1
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[1][cnt][9] , \mac_table[1][cnt][8] , \mac_table[1][cnt][7] , \mac_table[1][cnt][6] , \mac_table[1][cnt][5] , \mac_table[1][cnt][4] , \mac_table[1][cnt][3] , \mac_table[1][cnt][2] , \mac_table[1][cnt][1] , \mac_table[1][cnt][0] }} mac_table_cnt1
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[2][mac][47] , \mac_table[2][mac][46] , \mac_table[2][mac][45] , \mac_table[2][mac][44] , \mac_table[2][mac][43] , \mac_table[2][mac][42] , \mac_table[2][mac][41] , \mac_table[2][mac][40] , \mac_table[2][mac][39] , \mac_table[2][mac][38] , \mac_table[2][mac][37] , \mac_table[2][mac][36] , \mac_table[2][mac][35] , \mac_table[2][mac][34] , \mac_table[2][mac][33] , \mac_table[2][mac][32] , \mac_table[2][mac][31] , \mac_table[2][mac][30] , \mac_table[2][mac][29] , \mac_table[2][mac][28] , \mac_table[2][mac][27] , \mac_table[2][mac][26] , \mac_table[2][mac][25] , \mac_table[2][mac][24] , \mac_table[2][mac][23] , \mac_table[2][mac][22] , \mac_table[2][mac][21] , \mac_table[2][mac][20] , \mac_table[2][mac][19] , \mac_table[2][mac][18] , \mac_table[2][mac][17] , \mac_table[2][mac][16] , \mac_table[2][mac][15] , \mac_table[2][mac][14] , \mac_table[2][mac][13] , \mac_table[2][mac][12] , \mac_table[2][mac][11] , \mac_table[2][mac][10] , \mac_table[2][mac][9] , \mac_table[2][mac][8] , \mac_table[2][mac][7] , \mac_table[2][mac][6] , \mac_table[2][mac][5] , \mac_table[2][mac][4] , \mac_table[2][mac][3] , \mac_table[2][mac][2] , \mac_table[2][mac][1] , 1'b0}} mac_table_mac2
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[2][port][1] , \mac_table[2][port][0] }} mac_table_port2
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[2][cnt][9] , \mac_table[2][cnt][8] , \mac_table[2][cnt][7] , \mac_table[2][cnt][6] , \mac_table[2][cnt][5] , \mac_table[2][cnt][4] , \mac_table[2][cnt][3] , \mac_table[2][cnt][2] , \mac_table[2][cnt][1] , \mac_table[2][cnt][0] }} mac_table_cnt2
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[3][mac][47] , \mac_table[3][mac][46] , \mac_table[3][mac][45] , \mac_table[3][mac][44] , \mac_table[3][mac][43] , \mac_table[3][mac][42] , \mac_table[3][mac][41] , \mac_table[3][mac][40] , \mac_table[3][mac][39] , \mac_table[3][mac][38] , \mac_table[3][mac][37] , \mac_table[3][mac][36] , \mac_table[3][mac][35] , \mac_table[3][mac][34] , \mac_table[3][mac][33] , \mac_table[3][mac][32] , \mac_table[3][mac][31] , \mac_table[3][mac][30] , \mac_table[3][mac][29] , \mac_table[3][mac][28] , \mac_table[3][mac][27] , \mac_table[3][mac][26] , \mac_table[3][mac][25] , \mac_table[3][mac][24] , \mac_table[3][mac][23] , \mac_table[3][mac][22] , \mac_table[3][mac][21] , \mac_table[3][mac][20] , \mac_table[3][mac][19] , \mac_table[3][mac][18] , \mac_table[3][mac][17] , \mac_table[3][mac][16] , \mac_table[3][mac][15] , \mac_table[3][mac][14] , \mac_table[3][mac][13] , \mac_table[3][mac][12] , \mac_table[3][mac][11] , \mac_table[3][mac][10] , \mac_table[3][mac][9] , \mac_table[3][mac][8] , \mac_table[3][mac][7] , \mac_table[3][mac][6] , \mac_table[3][mac][5] , \mac_table[3][mac][4] , \mac_table[3][mac][3] , \mac_table[3][mac][2] , \mac_table[3][mac][1] , 1'b0}} mac_table_mac3
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[3][port][1] , \mac_table[3][port][0] }} mac_table_port3
+quietly virtual signal -install /tb_switch_top/DUT/core_top/at { (context /tb_switch_top/DUT/core_top/at )&{\mac_table[3][cnt][9] , \mac_table[3][cnt][8] , \mac_table[3][cnt][7] , \mac_table[3][cnt][6] , \mac_table[3][cnt][5] , \mac_table[3][cnt][4] , \mac_table[3][cnt][3] , \mac_table[3][cnt][2] , \mac_table[3][cnt][1] , \mac_table[3][cnt][0] }} mac_table_cnt3
 quietly WaveActivateNextPane {} 0
 add wave -noupdate -divider System
 add wave -noupdate /tb_switch_top/test_name
@@ -105,6 +118,12 @@ add wave -noupdate -group {tx_mem[0]} -color Cyan -label {r_addr[0]} /tb_switch_
 add wave -noupdate -group {tx_mem[0]} -color Cyan -label {r_data[0]} /tb_switch_top/DUT/r_data0
 add wave -noupdate -group {tx_core[0]} -color Cyan {/tb_switch_top/DUT/tx_done[0]}
 add wave -noupdate -group {tx_core[0]} -color Cyan -label {done_frame_num[0]} /tb_switch_top/DUT/done_frame_num0
+add wave -noupdate -group {sram[0]} -color Magenta -label {sram_w_enable[0]} {/tb_switch_top/gen_sram[0]/u_sram/w_enable}
+add wave -noupdate -group {sram[0]} -color Magenta -label {sram_w_addr[0]} {/tb_switch_top/gen_sram[0]/u_sram/w_addr}
+add wave -noupdate -group {sram[0]} -color Magenta -label {sram_w_data[0]} {/tb_switch_top/gen_sram[0]/u_sram/w_data}
+add wave -noupdate -group {sram[0]} -color Magenta -label {sram_r_enable[0]} {/tb_switch_top/gen_sram[0]/u_sram/r_enable}
+add wave -noupdate -group {sram[0]} -color Magenta -label {sram_r_addr[0]} {/tb_switch_top/gen_sram[0]/u_sram/r_addr}
+add wave -noupdate -group {sram[0]} -color Gold -label {sram_r_data[0]} {/tb_switch_top/gen_sram[0]/u_sram/r_data}
 add wave -noupdate -divider {Port 1}
 add wave -noupdate -expand -group {rx_mii[1]} -color Gold {/tb_switch_top/DUT/rx_clk[1]}
 add wave -noupdate -expand -group {rx_mii[1]} -color Gold -label {rxd[1]} /tb_switch_top/DUT/rxd1
@@ -142,6 +161,12 @@ add wave -noupdate -group {tx_mem[1]} -color Cyan -label {r_addr[1]} /tb_switch_
 add wave -noupdate -group {tx_mem[1]} -color Cyan -label {r_data[1]} /tb_switch_top/DUT/r_data1
 add wave -noupdate -group {tx_core[1]} -color Cyan {/tb_switch_top/DUT/tx_done[1]}
 add wave -noupdate -group {tx_core[1]} -color Cyan -label {done_frame_num[1]} /tb_switch_top/DUT/done_frame_num1
+add wave -noupdate -group {sram[1]} -color Magenta -label {sram_w_enable[1]} {/tb_switch_top/gen_sram[1]/u_sram/w_enable}
+add wave -noupdate -group {sram[1]} -color Magenta -label {sram_w_addr[1]} {/tb_switch_top/gen_sram[1]/u_sram/w_addr}
+add wave -noupdate -group {sram[1]} -color Magenta -label {sram_w_data[1]} {/tb_switch_top/gen_sram[1]/u_sram/w_data}
+add wave -noupdate -group {sram[1]} -color Magenta -label {sram_r_enable[1]} {/tb_switch_top/gen_sram[1]/u_sram/r_enable}
+add wave -noupdate -group {sram[1]} -color Magenta -label {sram_r_addr[1]} {/tb_switch_top/gen_sram[1]/u_sram/r_addr}
+add wave -noupdate -group {sram[1]} -color Gold -label {sram_r_data[1]} {/tb_switch_top/gen_sram[1]/u_sram/r_data}
 add wave -noupdate -divider {Port 2}
 add wave -noupdate -expand -group {rx_mii[2]} -color Gold {/tb_switch_top/DUT/rx_clk[2]}
 add wave -noupdate -expand -group {rx_mii[2]} -color Gold -label {rxd[2]} /tb_switch_top/DUT/rxd2
@@ -179,6 +204,12 @@ add wave -noupdate -group {tx_mem[2]} -color Cyan -label {r_addr[2]} /tb_switch_
 add wave -noupdate -group {tx_mem[2]} -color Cyan -label {r_data[2]} /tb_switch_top/DUT/r_data2
 add wave -noupdate -group {tx_core[2]} -color Cyan {/tb_switch_top/DUT/tx_done[2]}
 add wave -noupdate -group {tx_core[2]} -color Cyan -label {done_frame_num[2]} /tb_switch_top/DUT/done_frame_num2
+add wave -noupdate -group {sram[2]} -color Magenta -label {sram_w_enable[2]} {/tb_switch_top/gen_sram[2]/u_sram/w_enable}
+add wave -noupdate -group {sram[2]} -color Magenta -label {sram_w_addr[2]} {/tb_switch_top/gen_sram[2]/u_sram/w_addr}
+add wave -noupdate -group {sram[2]} -color Magenta -label {sram_w_data[2]} {/tb_switch_top/gen_sram[2]/u_sram/w_data}
+add wave -noupdate -group {sram[2]} -color Magenta -label {sram_r_enable[2]} {/tb_switch_top/gen_sram[2]/u_sram/r_enable}
+add wave -noupdate -group {sram[2]} -color Magenta -label {sram_r_addr[2]} {/tb_switch_top/gen_sram[2]/u_sram/r_addr}
+add wave -noupdate -group {sram[2]} -color Gold -label {sram_r_data[2]} {/tb_switch_top/gen_sram[2]/u_sram/r_data}
 add wave -noupdate -divider {Port 3}
 add wave -noupdate -expand -group {rx_mii[3]} -color Gold {/tb_switch_top/DUT/rx_clk[3]}
 add wave -noupdate -expand -group {rx_mii[3]} -color Gold -label {rxd[3]} /tb_switch_top/DUT/rxd3
@@ -216,33 +247,31 @@ add wave -noupdate -group {tx_mem[3]} -color Cyan -label {r_addr[3]} /tb_switch_
 add wave -noupdate -group {tx_mem[3]} -color Cyan -label {r_data[3]} /tb_switch_top/DUT/r_data3
 add wave -noupdate -group {tx_core[3]} -color Cyan {/tb_switch_top/DUT/tx_done[3]}
 add wave -noupdate -group {tx_core[3]} -color Cyan -label {done_frame_num[3]} /tb_switch_top/DUT/done_frame_num3
-add wave -noupdate -divider SRAM
-add wave -noupdate -group {sram[0]} -color Magenta -label {sram_w_enable[0]} {/tb_switch_top/gen_sram[0]/u_sram/w_enable}
-add wave -noupdate -group {sram[0]} -color Magenta -label {sram_w_addr[0]} {/tb_switch_top/gen_sram[0]/u_sram/w_addr}
-add wave -noupdate -group {sram[0]} -color Magenta -label {sram_w_data[0]} {/tb_switch_top/gen_sram[0]/u_sram/w_data}
-add wave -noupdate -group {sram[0]} -color Magenta -label {sram_r_enable[0]} {/tb_switch_top/gen_sram[0]/u_sram/r_enable}
-add wave -noupdate -group {sram[0]} -color Magenta -label {sram_r_addr[0]} {/tb_switch_top/gen_sram[0]/u_sram/r_addr}
-add wave -noupdate -group {sram[0]} -color Gold -label {sram_r_data[0]} {/tb_switch_top/gen_sram[0]/u_sram/r_data}
-add wave -noupdate -group {sram[1]} -color Magenta -label {sram_w_enable[1]} {/tb_switch_top/gen_sram[1]/u_sram/w_enable}
-add wave -noupdate -group {sram[1]} -color Magenta -label {sram_w_addr[1]} {/tb_switch_top/gen_sram[1]/u_sram/w_addr}
-add wave -noupdate -group {sram[1]} -color Magenta -label {sram_w_data[1]} {/tb_switch_top/gen_sram[1]/u_sram/w_data}
-add wave -noupdate -group {sram[1]} -color Magenta -label {sram_r_enable[1]} {/tb_switch_top/gen_sram[1]/u_sram/r_enable}
-add wave -noupdate -group {sram[1]} -color Magenta -label {sram_r_addr[1]} {/tb_switch_top/gen_sram[1]/u_sram/r_addr}
-add wave -noupdate -group {sram[1]} -color Gold -label {sram_r_data[1]} {/tb_switch_top/gen_sram[1]/u_sram/r_data}
-add wave -noupdate -group {sram[2]} -color Magenta -label {sram_w_enable[2]} {/tb_switch_top/gen_sram[2]/u_sram/w_enable}
-add wave -noupdate -group {sram[2]} -color Magenta -label {sram_w_addr[2]} {/tb_switch_top/gen_sram[2]/u_sram/w_addr}
-add wave -noupdate -group {sram[2]} -color Magenta -label {sram_w_data[2]} {/tb_switch_top/gen_sram[2]/u_sram/w_data}
-add wave -noupdate -group {sram[2]} -color Magenta -label {sram_r_enable[2]} {/tb_switch_top/gen_sram[2]/u_sram/r_enable}
-add wave -noupdate -group {sram[2]} -color Magenta -label {sram_r_addr[2]} {/tb_switch_top/gen_sram[2]/u_sram/r_addr}
-add wave -noupdate -group {sram[2]} -color Gold -label {sram_r_data[2]} {/tb_switch_top/gen_sram[2]/u_sram/r_data}
 add wave -noupdate -group {sram[3]} -color Magenta -label {sram_w_enable[3]} {/tb_switch_top/gen_sram[3]/u_sram/w_enable}
 add wave -noupdate -group {sram[3]} -color Magenta -label {sram_w_addr[3]} {/tb_switch_top/gen_sram[3]/u_sram/w_addr}
 add wave -noupdate -group {sram[3]} -color Magenta -label {sram_w_data[3]} {/tb_switch_top/gen_sram[3]/u_sram/w_data}
 add wave -noupdate -group {sram[3]} -color Magenta -label {sram_r_enable[3]} {/tb_switch_top/gen_sram[3]/u_sram/r_enable}
 add wave -noupdate -group {sram[3]} -color Magenta -label {sram_r_addr[3]} {/tb_switch_top/gen_sram[3]/u_sram/r_addr}
 add wave -noupdate -group {sram[3]} -color Gold -label {sram_r_data[3]} {/tb_switch_top/gen_sram[3]/u_sram/r_data}
+add wave -noupdate -divider {MAC Table}
+add wave -noupdate -expand -group {mac_table[0]} -color Cyan -label valid -radix binary {/tb_switch_top/DUT/core_top/at/\mac_table[0][valid] }
+add wave -noupdate -expand -group {mac_table[0]} -color Cyan -label mac -radix hexadecimal /tb_switch_top/DUT/core_top/at/mac_table_mac0
+add wave -noupdate -expand -group {mac_table[0]} -color Cyan -label port -radix unsigned /tb_switch_top/DUT/core_top/at/mac_table_port0
+add wave -noupdate -expand -group {mac_table[0]} -color Cyan -label cnt -radix unsigned /tb_switch_top/DUT/core_top/at/mac_table_cnt0
+add wave -noupdate -expand -group {mac_table[1]} -color Cyan -label valid -radix binary {/tb_switch_top/DUT/core_top/at/\mac_table[1][valid] }
+add wave -noupdate -expand -group {mac_table[1]} -color Cyan -label mac -radix hexadecimal /tb_switch_top/DUT/core_top/at/mac_table_mac1
+add wave -noupdate -expand -group {mac_table[1]} -color Cyan -label port -radix unsigned /tb_switch_top/DUT/core_top/at/mac_table_port1
+add wave -noupdate -expand -group {mac_table[1]} -color Cyan -label cnt -radix unsigned /tb_switch_top/DUT/core_top/at/mac_table_cnt1
+add wave -noupdate -expand -group {mac_table[2]} -color Cyan -label valid -radix binary {/tb_switch_top/DUT/core_top/at/\mac_table[2][valid] }
+add wave -noupdate -expand -group {mac_table[2]} -color Cyan -label mac -radix hexadecimal /tb_switch_top/DUT/core_top/at/mac_table_mac2
+add wave -noupdate -expand -group {mac_table[2]} -color Cyan -label port -radix unsigned /tb_switch_top/DUT/core_top/at/mac_table_port2
+add wave -noupdate -expand -group {mac_table[2]} -color Cyan -label cnt -radix unsigned /tb_switch_top/DUT/core_top/at/mac_table_cnt2
+add wave -noupdate -expand -group {mac_table[3]} -color Cyan -label valid -radix binary {/tb_switch_top/DUT/core_top/at/\mac_table[3][valid] }
+add wave -noupdate -expand -group {mac_table[3]} -color Cyan -label mac -radix hexadecimal /tb_switch_top/DUT/core_top/at/mac_table_mac3
+add wave -noupdate -expand -group {mac_table[3]} -color Cyan -label port -radix unsigned /tb_switch_top/DUT/core_top/at/mac_table_port3
+add wave -noupdate -expand -group {mac_table[3]} -color Cyan -label cnt -radix unsigned /tb_switch_top/DUT/core_top/at/mac_table_cnt3
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {94744935 ps} 0}
+WaveRestoreCursors {{Cursor 1} {200600000 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -258,4 +287,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {0 ps} {177481500 ps}
+WaveRestoreZoom {0 ps} {278701500 ps}
