@@ -51,16 +51,16 @@ module allocator import switch_pkg::*;
         // invalidate on inv
         // inv[i] = {frame_num, done & er}
         for (int i = 0; i < PORT_NO; i++) begin
-            if (inv[PORT_NO_W'(i)][0]) begin
-                $display("Invalidating frame %d because of a request from port %d", inv[PORT_NO_W'(i)][FRAME_NUM_W:1], i);
-                n_allocated[inv[PORT_NO_W'(i)][FRAME_NUM_W:1]] = 1'b0;
+            if (inv[i][0]) begin
+                $display("Invalidating frame %d because of a request from port %d", inv[i][FRAME_NUM_W:1], i);
+                n_allocated[inv[i][FRAME_NUM_W:1]] = 1'b0;
             end
         end
 
         // deallocate on the request of the router
         for (int i = 0; i < FRAME_NUM; i++) begin
-            if (dealloc_k[FRAME_NUM_W'(i)]) begin
-                n_allocated[FRAME_NUM_W'(i)] = 1'b0;
+            if (dealloc_k[i]) begin
+                n_allocated[i] = 1'b0;
             end
         end
 
@@ -75,9 +75,9 @@ module allocator import switch_pkg::*;
             end else begin
                 // can do an allocation
                 for (int i = 0; i < FRAME_NUM; i++) begin
-                    if (!n_allocated[FRAME_NUM_W'(i)]) begin
-                        n_allocated[FRAME_NUM_W'(i)] = 1;
-                        alloc_frame = FRAME_NUM_W'(i);
+                    if (!n_allocated[i]) begin
+                        n_allocated[i] = 1;
+                        alloc_frame = i[FRAME_NUM_W-1:0];
                         break;
                     end
                 end

@@ -63,9 +63,9 @@ module core_top import switch_pkg::*;
     logic [FRAME_NUM_W:0] alloc_err_inval [PORT_NO-1:0];
     always_comb begin
         for (int port = 0; port < PORT_NO; port++) begin
-            alloc_err_inval[PORT_NO_W'(port)] = {
-                rx_frame_num[PORT_NO_W'(port)], 
-                frame_done[PORT_NO_W'(port)] & frame_er[PORT_NO_W'(port)]
+            alloc_err_inval[port] = {
+                rx_frame_num[port], 
+                frame_done[port] & frame_er[port]
             };
         end
     end
@@ -161,7 +161,7 @@ module core_top import switch_pkg::*;
     // generate route request bus
     always_comb begin : routereqbus
         for (int port = 0; port < PORT_NO; port++) begin
-            route_req[PORT_NO_W'(port)] = frame_done[PORT_NO_W'(port)] & !frame_er[PORT_NO_W'(port)];
+            route_req[port] = frame_done[port] & !frame_er[port];
         end
     end
 

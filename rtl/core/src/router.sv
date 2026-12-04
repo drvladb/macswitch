@@ -143,12 +143,12 @@ module router import switch_pkg::*;
                 // flooding request
                 for (int i = 0; i < PORT_NO; i++) begin
                     // flood to each frame, exclude to the original port
-                    if (!fifo_full[i] && i != prev_grant_id) begin
+                    if (!fifo_full[i] && i[PORT_NO_W-1:0] != prev_grant_id) begin
                         frame_routed = 1'b1;
                         n_write_frame_num[i] = prev_rx_frame_num;
                         n_write_frame_len[i] = prev_frame_len;
                         n_write_fifo[i] = 1'b1;
-                        n_port_work[prev_rx_frame_num][PORT_NO_W'(i)] = 1'b1;
+                        n_port_work[prev_rx_frame_num][i] = 1'b1;
                     end
                 end
                 if (!frame_routed) begin
@@ -162,7 +162,7 @@ module router import switch_pkg::*;
         for (int i = 0; i < PORT_NO; i++) begin
             if (tx_done[i]) begin
                 $display("Deallocating frame %d from port %d", done_frame_num[i], i);
-                n_port_work[done_frame_num[PORT_NO_W'(i)]][PORT_NO_W'(i)] = 0;
+                n_port_work[done_frame_num[i]][i] = 0;
             end
         end
 
@@ -171,7 +171,7 @@ module router import switch_pkg::*;
         // and if any are, deallocate them
         for (int i = 0; i < FRAME_NUM; i++) begin
             if (!(|n_port_work[i]) && |port_work[i]) begin
-                n_dealloc_k[FRAME_NUM_W'(i)] = 1'b1;
+                n_dealloc_k[i] = 1'b1;
             end
         end
     end
