@@ -52,7 +52,7 @@ module allocator import switch_pkg::*;
         // inv[i] = {frame_num, done & er}
         for (int i = 0; i < PORT_NO; i++) begin
             if (inv[i][0]) begin
-                $display("Invalidating frame %d because of a request from port %d", inv[i][FRAME_NUM_W:1], i);
+                $display("Invalidating frame %0d because of a request from port %0d", inv[i][FRAME_NUM_W:1], i);
                 n_allocated[inv[i][FRAME_NUM_W:1]] = 1'b0;
             end
         end
