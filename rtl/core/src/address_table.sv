@@ -1,5 +1,6 @@
 `timescale 1ns / 10ps
 
+/* verilator lint_off VARHIDDEN */
 module address_table import switch_pkg::*;
 #(
     parameter SIZE = switch_pkg::MAC_TABLE_SIZE
@@ -31,7 +32,9 @@ module address_table import switch_pkg::*;
         .clear(1'b0),
         .count_enable(1'b1),
         .rollover_val(MAC_ROLLOVER),
+        /* verilator lint_off PINCONNECTEMPTY */
         .count_out(),
+        /* verilator lint_on PINCONNECTEMPTY */
         .rollover_flag(cnt_tick)
     );
 
@@ -106,3 +109,5 @@ module address_table import switch_pkg::*;
     end : REG
 
 endmodule
+
+/* verilator lint_off VARHIDDEN */

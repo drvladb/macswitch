@@ -14,10 +14,11 @@ common,switch_pkg,1.0.0,Switch Package,none,none,none,none
 common,generic_arbitration,1.0.0,Generic Arbitration,none,none,none,none
 
 # core
-core,core_top,1.0.0,Core Top Level,hsve:macswitch:arbiter:1.0.0;hsve:macswitch:generic_arbitration:1.0.0;hsve:macswitch:allocator:1.0.0;hsve:macswitch:router:1.0.0;hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
+core,core_top,1.0.0,Core Top Level,hsve:macswitch:arbiter:1.0.0;hsve:macswitch:generic_arbitration:1.0.0;hsve:macswitch:allocator:1.0.0;hsve:macswitch:router:1.0.0;hsve:macswitch:switch_pkg:1.0.0;hsve:macswitch:address_table:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
 core,router,1.0.0,Packet Router,hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
 core,allocator,1.0.0,Memory Frame Allocator,hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
 core,arbiter,1.0.0,Memory Access Arbiter,hsve:macswitch:generic_arbitration:1.0.0;hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
+core,address_table,1.0.0,MAC LUT,hsve:macswitch:switch_pkg:1.0.0;hsve:macswitch:flex_counter:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
 
 # rx
 rx,rx_top,1.0.0,RX Top Level,hsve:macswitch:rx_controller:1.0.0;hsve:macswitch:rx_phy_interface:1.0.0;hsve:macswitch:crc:1.0.0;hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
@@ -33,6 +34,3 @@ tx,tx_phy_interface,1.0.0,TX PHY Interface,hsve:macswitch:rising_edge_det:1.0.0;
 tx,tx_read_controller,1.0.0,TX Read Controller,hsve:macswitch:switch_pkg:1.0.0,none,none,none
 tx,tx_transmission_controller,1.0.0,TX Transmission Controller,hsve:macswitch:switch_pkg:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
 tx,tx_top,1.0.0,TX Top Level,hsve:macswitch:tx_fifo:1.0.0;hsve:macswitch:tx_read_controller:1.0.0;hsve:macswitch:tx_transmission_controller:1.0.0;hsve:macswitch:tx_phy_interface:1.0.0;hsve:macswitch:crc:1.0.0;hsve:macswitch:switch_pkg:1.0.0,none,none,none
-
-# router
-router,address_table,1.0.0,MAC LUT,hsve:macswitch:switch_pkg:1.0.0;hsve:macswitch:flex_counter:1.0.0,hsve:macswitch:switch_pkg:1.0.0,none,none
