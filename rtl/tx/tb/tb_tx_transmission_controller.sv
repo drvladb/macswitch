@@ -5,7 +5,6 @@ module tb_tx_transmission_controller ();
     parameter int FRAME_W = FRAME_NUM_W;
     parameter int LEN_W = FRAME_LEN_W;
     localparam time CLK_PERIOD = 10ns;
-    parameter int DIV = 40;
 
     string test_name = "Instantiate DUT";
     logic tx_clk = 1'b0;
