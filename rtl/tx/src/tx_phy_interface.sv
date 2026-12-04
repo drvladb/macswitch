@@ -12,6 +12,7 @@ module tx_phy_interface (
     output logic tx_en, tx_er
 );
     logic active;
+    logic pending_done;
     logic [7:0] current_byte; // Collecting the current byte.
     logic current_last; // Flag indicating that the current byte is the last byte of the frame.
     logic [3:0] txd_next; // Next nibble to be sent to the PHY.
@@ -43,6 +44,7 @@ module tx_phy_interface (
     always_ff @(posedge clk or negedge n_rst) begin
         if (!n_rst) begin
             active <= 1'b0;
+            pending_done <= 1'b0;
             current_byte <= '0;
             current_last <= 1'b0;
             pending_valid <= 1'b0;
@@ -62,6 +64,8 @@ module tx_phy_interface (
             if (tx_tick) begin
                 txd <= txd_next;
                 tx_en <= active;
+                phy_frame_done <= pending_done;
+                pending_done <= 1'b0;
             end
 
             if (!active) begin
@@ -88,7 +92,7 @@ module tx_phy_interface (
 
                         if (current_last) begin
                             active <= 1'b0;
-                            phy_frame_done <= 1'b1;
+                            pending_done <= 1'b1;
                         end else if (pending_valid) begin
                             current_byte <= pending_byte;
                             current_last <= pending_last;
