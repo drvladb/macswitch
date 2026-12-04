@@ -19,7 +19,6 @@ add wave -noupdate -expand -group Transmission -color Gold /tb_tx_read_controlle
 add wave -noupdate -expand -group {Frame Control} -color Gold /tb_tx_read_controller/dut/tx_frame_complete
 add wave -noupdate -expand -group {Frame Control} -color Gold /tb_tx_read_controller/frame_start
 add wave -noupdate -expand -group {Frame Control} -color Gold /tb_tx_read_controller/dut/frame_num
-add wave -noupdate -expand -group {Frame Control} -color Gold /tb_tx_read_controller/dut/frame_len
 add wave -noupdate -expand -group {Frame Control} -color Pink /tb_tx_read_controller/dut/frame_data_done
 TreeUpdate [SetDefaultTree]
 WaveRestoreCursors {{Cursor 1} {478366 ps} 0}

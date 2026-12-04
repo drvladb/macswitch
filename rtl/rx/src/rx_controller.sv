@@ -213,7 +213,7 @@ module rx_controller import switch_pkg::*;
             w_buf_n[word_cnt*8+:8] = rx_byte;
             if (word_cnt == 3) begin
                 if (!w_valid_n && allocated_n) begin
-                    w_addr_n = byte_cnt >> 2;
+                    w_addr_n = SRAM_ADDR_W'(byte_cnt >> 2);
                     w_data_n = w_buf_n;
                     w_valid_n = 1'b1;
                 end else begin
@@ -221,7 +221,7 @@ module rx_controller import switch_pkg::*;
                 end
             end
         end else if (state == FLUSH && word_cnt != 0 && !w_valid_n) begin
-            w_addr_n = byte_cnt >> 2;
+            w_addr_n = SRAM_ADDR_W'(byte_cnt >> 2);
             w_data_n = w_buf_n;
             w_valid_n = 1'b1;
         end

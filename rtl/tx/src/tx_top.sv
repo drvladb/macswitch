@@ -34,7 +34,6 @@ module tx_top import switch_pkg::*;
     logic tx_valid, tx_ready;
     logic frame_start, frame_data_done, tx_frame_complete;
     logic [FRAME_NUM_W-1:0] frame_num;
-    logic [FRAME_LEN_W-1:0] frame_len;
 
     logic crc_init, crc_en, crc_done;
     logic [7:0] crc_data;
@@ -76,7 +75,6 @@ module tx_top import switch_pkg::*;
         .frame_start(frame_start),
         .frame_data_done(frame_data_done),
         .frame_num(frame_num),
-        .frame_len(frame_len),
         .tx_frame_complete(tx_frame_complete)
     );
 
@@ -85,7 +83,6 @@ module tx_top import switch_pkg::*;
         .n_rst(n_rst),
         .frame_start(frame_start),
         .frame_num(frame_num),
-        .frame_len(frame_len),
         .tx_byte(tx_byte),
         .tx_valid(tx_valid),
         .tx_ready(tx_ready),

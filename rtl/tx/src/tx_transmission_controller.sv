@@ -9,15 +9,13 @@
 */
 
 module tx_transmission_controller import switch_pkg::*;#(
-    parameter int FRAME_W = FRAME_NUM_W,
-    parameter int LEN_W = FRAME_LEN_W
+    parameter int FRAME_W = FRAME_NUM_W
     )(
     input logic clk, n_rst,
 
     // TX Read Controller
     input logic frame_start,
     input logic [FRAME_W-1:0] frame_num,
-    input logic [LEN_W-1:0] frame_len,
     input logic [7:0] tx_byte,
     input logic tx_valid,
     output logic tx_ready,

@@ -14,7 +14,6 @@ module tb_tx_transmission_controller ();
     // TX Read Controller
     logic frame_start; // Input
     logic [FRAME_W-1:0] frame_num; // Input
-    logic [LEN_W-1:0] frame_len; // Input
     logic [7:0] tx_byte; // Input
     logic tx_valid; // Input
     logic tx_ready; // Output
@@ -44,7 +43,7 @@ module tb_tx_transmission_controller ();
 
     tx_transmission_controller dut (
         .clk(clk), .n_rst(n_rst),
-        .frame_start(frame_start), .frame_num(frame_num), .frame_len(frame_len),
+        .frame_start(frame_start), .frame_num(frame_num),
         .tx_byte(tx_byte), .tx_valid(tx_valid), .tx_ready(tx_ready),
         .frame_data_done(frame_data_done), .tx_frame_complete(tx_frame_complete),
         .crc_init(crc_init), .crc_en(crc_en), .crc_data_i(crc_data_i),
@@ -77,7 +76,6 @@ module tb_tx_transmission_controller ();
         @(negedge clk);
         frame_start = 1'b1; // Indicate new frame from memory.
         frame_num = frame;
-        frame_len = length;
         @(negedge clk);
         frame_start = 0;
 
@@ -172,7 +170,6 @@ module tb_tx_transmission_controller ();
     initial begin  
         frame_start = 0;
         frame_num = '0;
-        frame_len = '0;
         tx_byte = '0;
         tx_valid = '0;
         frame_data_done = '0;

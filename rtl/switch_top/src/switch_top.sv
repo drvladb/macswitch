@@ -139,7 +139,7 @@ module switch_top import switch_pkg::*;
         .tx_valid(r_valid),
         .rx_ready(w_ready),
         .tx_ready(r_ready),
-        .r_done(r_done),
+        .tx_done(r_done),
         .tx_data(r_data),
         .r_enable(sram_r_enable),
         .w_enable(sram_w_enable),
