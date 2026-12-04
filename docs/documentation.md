@@ -1,12 +1,44 @@
 # Ethernet Switch
 
 ## Overview
+This goal of this project is to build an ethernet ASIC.
+
+This project has the following items:
+1. Ethernet switch RTL
+2. Ethernet switch test benches
+3. A build system
+4. Tools to generate MII streams and fake Ethernet frames
 
 ### Architecture
+This switch design uses a store and forward design, where each frame is stored and then forwarded, in the following order (approx):
+1. Frame comes in to the RX
+2. The RX requests a frame to store the data, dropping the frame if no frame is available.
+3. The RX saves each 4 byte segment in the frame's SRAM using the arbiter.
+4. At the end the RX validates the CRC, invalidating the packet if it is wrong, and notifies the core it is done.
+5. The core pushes the frame into the FIFOs of every relevant TX (one or all except one) and learns the incoming mac.
+6. Each TX reads (with prefetching) data from the frame's SRAM using the arbiter.
+7. When done, the TX reports that it is done.
+8. Once all TXs are done with a frame, it is deallocated and freed for the next Ethernet frame.
+
 
 ### Functional Units
+The **Core Top** orchestrates the movement of frames from being read RX to being written in the TX.
+
+The **Arbiter** handles read and write requests from the simple dual port SRAM.
+
+The **RX Top** receives ethernet frames from the PHY chip and provides them to the arbiter which stores them into memory.
+
+The **TX Top** sends ethernet frames to the PHY chip and reads them from memory (controlled by the arbiter).
 
 ### Top Level Behavior
+
+The Ethernet switch receives frames through 10 Mb/s MII interfaces, where each MAC receiver assembles incoming data into bytes and stores them in a frame buffer while checking frame length and CRC. After a complete frame passes validation, the switch learns its source MAC address and input port in a MAC address table, then looks up the destination address to select an output port. Each selected MAC transmitter reads the buffered frame, generates the required Ethernet framing and CRC, and transmits it through MII.
+
+Unknown destinations will cause the frame to be forwarded to all ports except for the input port. An address hit means the frame is routed to the corresponding output port. MAC address `FF:FF:FF:FF:FF:FF` is reserved for broadcasting frames and should not be learned.
+
+All modules operate from a common system clock, with the switch clock being an integer multiple of the 2.5 MHz MII clock.
+
+<!-- TODO: include the top level diagram -->
 
 ### Key Specifications
 
