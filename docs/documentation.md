@@ -379,25 +379,35 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 | clk | Input | Core clock used by the interface and rising-edge detector |
 | n_rst | Input | Async active low reset |
 | tx_clk | Input | MII clock, synchronous to clk|
-| tx_byte\[7:0\] | Input | |
-| frame_active | Input | |
+| phy_byte\[7:0\] | Input | Byte obtained from PHY to be transmitted |
+| phy_valid | Input | Input from transmission controller indicating transmission pulse |
+| phy_last | Input | Indicates the last byte is transmitting from transmission controller |
+| phy_ready | Output | Signal that PHY can take and transmit another byte |
+| phy_frame_done | Output | Signal to indicate the frame is complete |
+| tx_underrun | Output | Signal to indicate the PHY ran out of bytes |
 | txd\[3:0\] | Output | 4 bit nibble to PHY |
-| tx_er | Output | |
-| tx_en | Output | |
+| tx_er | Output | Unused signal: error testing |
+| tx_en | Output | Signal indicates PHY is transmitting |
 
-#### TX MAC Controller
-
-> [!Note]
-> TODO: complete rest of module ports
+#### TX Read Controller
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| fifo_empty | Input | Communication that FIFO storage is empty |
+| fifo_frame\[FRAME_NUM_W-1:0\] | Input | FIFO frame contents |
+| fifo_length\[FRAME_LEN_W-1:0\] | Input | FIFO frame length descriptor |
+| fifo_pop | Output | Signal to move FIFO pointer |
 | r_ready | Input | Arbiter can accept the read request |
 | r_done | Input | One-core-cycle pulse indicating read completion and valid r_data |
 | r_data\[31:0\] | Input | Returned memory word, captured when r_done is high |
 | r_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to read from |
 | r_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within the frame |
 | r_valid | Output | Read request valid; held until accepted with r_ready |
+| tx_byte\[7:0\] | Output | Byte to be processed by transmission controller |
+| tx_valid | Output | Indicates the TX is retrieving words |
+| tx_ready | Input | Indicates that TX is ready to receive words from memory |
 
 #### TX FIFO
 
