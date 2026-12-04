@@ -244,9 +244,9 @@ module tb_switch_top ();
         end
 
         if (frame !== exp_frame.data) begin
-            $error("Incorrect TX[%d] Output at %t", port, $time());
+            $error("Incorrect TX[%0d] Output at %0t", port, $time());
         end else begin
-            $display("Correct TX[%d] Output at %t", port, $time());
+            $display("Correct TX[%0d] Output at %0t", port, $time());
         end
 
     endtask
@@ -265,6 +265,7 @@ module tb_switch_top ();
         test_name = "Reset";
         reset_dut();
 
+        // initialize tx port monitors
         fork
             monitor(0);
             monitor(1);
@@ -275,6 +276,7 @@ module tb_switch_top ();
         test_name = "MAC Learning";
         learn_mac_table();
 
+        repeat (100000) @(negedge clk);
 
         $finish;
     end
