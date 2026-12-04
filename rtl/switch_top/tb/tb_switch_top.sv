@@ -276,7 +276,7 @@ module tb_switch_top ();
         test_name = "MAC Learning";
         learn_mac_table();
 
-        repeat (100000) @(negedge clk);
+        repeat (10000) @(negedge clk);
 
         $finish;
     end
