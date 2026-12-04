@@ -447,3 +447,4 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 * Verilog Single Port RAM, [ChipVerify](https://chipverify.com/verilog/verilog-single-port-ram)
 * SystemVerilog Queue, [ChipVerify](https://chipverify.com/systemverilog/systemverilog-queue)
 * Verilog Delay Control, [ChipVerify](https://chipverify.com/verilog/verilog-delay-control)
+* SystemVerilog Forever Loop, [ChipVerify](https://chipverify.com/systemverilog/systemverilog-forever-loop)
