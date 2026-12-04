@@ -59,7 +59,7 @@ module address_table import switch_pkg::*;
             end
         end
         if (req_valid) begin
-            if (!src_hit && src_mac[40]) begin
+            if (!src_hit && !src_mac[0]) begin
                 mac_table_n[free_idx].valid = 1'b1;
                 mac_table_n[free_idx].mac = src_mac;
                 mac_table_n[free_idx].port = src_port;

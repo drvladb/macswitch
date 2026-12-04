@@ -10,7 +10,7 @@ module tb_switch_top ();
     string test_name;
 
     typedef struct packed {
-        logic [FRAME_LEN-1:0][7:0] data;
+        logic [FRAME_LEN+8:0][7:0] data;
         logic [FRAME_LEN_W-1:0] length;
     } frame_t;
 
@@ -95,7 +95,7 @@ module tb_switch_top ();
         input int src_port,
         input int dst_port,
         input logic crc_pass,
-        output logic [FRAME_LEN-1:0][7:0] frame
+        output logic [FRAME_LEN+8:0][7:0] frame
     );
         logic [31:0] crc = 32'hFFFFFFFF;
         int fcs_idx = frame_len + 4;
@@ -175,9 +175,77 @@ module tb_switch_top ();
         repeat (960) @(negedge clk); // 96 bits IFG
     endtask
 
-    task automatic monitor(
-
+    task automatic send_learning_frame(
+        input int port,
+        input frame_t frame
     );
+        repeat (port) @(negedge rx_clk[port]);
+        for (int i = 0; i < frame.length; i++) begin
+            send_nibble(port, frame.data[i][3:0], 1'b0, 1'b1);
+            send_nibble(port, frame.data[i][7:4], 1'b0, 1'b1);
+        end
+        send_nibble(port, 4'h0, 1'b0, 1'b0);
+        repeat (960) @(negedge clk);
+    endtask
+
+    task automatic learn_mac_table;
+        frame_t frames [PORT_NO];
+        logic [31:0] crc;
+
+        for (int i = 0; i < PORT_NO; i++) begin
+            build_frame(MIN_LEN, i, i, 1'b1, frames[i].data);
+            frames[i].length = FRAME_LEN_W'(MIN_LEN + 8);
+
+            // dst_mac = multicast (0xFFFFFFFF)
+            for (int j = 0; j < 6; j++) begin
+                frames[i].data[j+8] = 8'hFF;
+            end
+
+            crc = 32'hFFFFFFFF;
+            for (int j = 8; j < MIN_LEN + 4; j++) begin
+                crc = crc_next(frames[i].data[j], crc);
+            end
+            crc = ~crc;
+            for (int j = 0; j < 4; j++) begin
+                frames[i].data[MIN_LEN+4+j] = crc[j*8+:8];
+            end
+
+            for (int j = 0; j < PORT_NO; j++) begin
+                if (i != j) begin
+                    exp_frames[j].push_back(frames[i]);
+                end
+            end
+        end
+
+        fork
+            send_learning_frame(0, frames[0]);
+            send_learning_frame(1, frames[1]);
+            send_learning_frame(2, frames[2]);
+            send_learning_frame(3, frames[3]);
+        join
+    endtask
+
+    task automatic monitor(
+        input int port
+    );
+        logic [FRAME_LEN+7:0][7:0] frame;
+        frame_t exp_frame;
+
+        wait (tx_en[port]);
+
+        exp_frame = exp_frames[port].pop_front();
+        while (tx_en[port]) begin
+            @(negedge tx_clk[port]);
+            frame[i][3:0] = txd[port];
+            @(negedge tx_clk[port]);
+            frame[i][7:4] = txd[port];
+        end
+
+        if (frame !== exp_frame.data) begin
+            $error("Incorrect TX[%d] Output at %t", port, $time());
+        end else begin
+            $display("Correct TX[%d] Output at %t", port, $time());
+        end
 
     endtask
 
@@ -189,11 +257,21 @@ module tb_switch_top ();
             rx_dv[i] = 1'b0;
             tx_clk[i] = 1'b0;
         end
-    for (int i = 0; i < PORT_NO; i++) begin
-        mac_table[i] = 48'hAA + i * 48'h11;
-    end
+        for (int i = 0; i < PORT_NO; i++) begin
+            mac_table[i] = 48'hAA + i * 48'h11;
+        end
         test_name = "Reset";
         reset_dut();
+
+        fork
+            monitor(0);
+            monitor(1);
+            monitor(2);
+            monitor(3);
+        join_none
+
+        test_name = "MAC Learning";
+        learn_mac_table();
 
         $finish;
     end

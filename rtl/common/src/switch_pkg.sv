@@ -5,7 +5,7 @@ package switch_pkg;
     localparam PORT_NO = 4;
     localparam PORT_NO_W = $clog2(PORT_NO);
 
-    localparam FRAME_NUM = 16;
+    localparam FRAME_NUM = 4;
     localparam FRAME_LEN = 1518;
     localparam FRAME_NUM_W = $clog2(FRAME_NUM);
     localparam FRAME_LEN_W = $clog2(FRAME_LEN + 1);
