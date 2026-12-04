@@ -23,7 +23,6 @@ module tx_top import switch_pkg::*;
     input logic [31:0] r_data,
     // core
     output logic tx_done,
-    output logic tx_drop,
     output logic [FRAME_NUM_W-1:0] tx_done_frame
 );
 
@@ -104,7 +103,6 @@ module tx_top import switch_pkg::*;
         .phy_frame_done(phy_frame_done),
         .tx_underrun(tx_underrun),
         .tx_done(tx_done),
-        .tx_drop(tx_drop),
         .tx_done_frame(tx_done_frame)
     );
 
@@ -134,4 +132,3 @@ module tx_top import switch_pkg::*;
     );
 
 endmodule
->>>>>>> Stashed changes
