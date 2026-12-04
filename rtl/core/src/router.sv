@@ -120,10 +120,10 @@ module router import switch_pkg::*;
 
         // routing (use prev for everything except mac table outputs)
         if (prev_grant_valid) begin
-            $display("> Doing a route of frame %0d (len %0d)", prev_rx_frame_num, prev_frame_len);
+            $display("[router]: > Doing a route of frame %0d (len %0d)", prev_rx_frame_num, prev_frame_len);
             // do rounting
             if (cache_hit && !fifo_full[dest_port]) begin
-                $display("Known route to port %0d", dest_port);
+                $display("[router]: Known route to port %0d", dest_port);
                 // not a flooding request
                 n_write_frame_num[dest_port] = prev_rx_frame_num;
                 n_write_frame_len[dest_port] = prev_frame_len;
@@ -138,7 +138,7 @@ module router import switch_pkg::*;
 
             // check flooding
             if (!cache_hit) begin
-                $display("Flooding");
+                $display("[router]: Flooding");
                 frame_routed = 1'b0;
                 // flooding request
                 for (int i = 0; i < PORT_NO; i++) begin
@@ -161,7 +161,7 @@ module router import switch_pkg::*;
         // tx deallocation processing
         for (int i = 0; i < PORT_NO; i++) begin
             if (tx_done[i]) begin
-                $display("port %0d tx finished transmitting frame %0d", i, done_frame_num[i]);
+                $display("[router]: port %0d tx finished transmitting frame %0d", i, done_frame_num[i]);
                 n_port_work[done_frame_num[i]][i] = 0;
             end
         end

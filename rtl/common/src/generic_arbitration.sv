@@ -27,7 +27,7 @@ module generic_arbitration #(
         for (int i = 0; i < N; i++) begin
             if ((1 << i) == val) return i[SN-1:0];
         end
-        $display("Reached 0 condition for oneone2id");
+        $display("[generic_arbitration]: Reached 0 condition for oneone2id");
         return '0; // catch in sim
     endfunction
 
