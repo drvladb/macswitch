@@ -60,7 +60,7 @@ module tb_tx_transmission_controller ();
         repeat (2) @(negedge clk);
     endtask
 
-     logic [7:0] data [0:FRAME_LEN-1]; // Data bus for testing.
+     logic [FRAME_LEN-1:0][7:0] data; // Data bus for testing.
 
     task automatic init_data(input int length);
         for (int i = 0; i < length - 4; i++)

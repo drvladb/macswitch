@@ -17,7 +17,7 @@ module allocator import switch_pkg::*;
     // allocation input (one per, controlled by arbitration)
     input logic en, // do allocation
     // deallocation of frames by error on rx input
-    input logic [FRAME_NUM_W:0] inv [PORT_NO],
+    input logic [PORT_NO-1:0][FRAME_NUM_W:0] inv,
     // deallocation of frames by them being done according to the router
     // input logic dealloc,
     input logic [FRAME_NUM-1:0] dealloc_k,

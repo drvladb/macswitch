@@ -15,39 +15,39 @@ module arbiter import switch_pkg::*;
     input logic clk, n_rst,
 
     // requests (inputs) from RX <= writes only
-    input logic [SRAM_ADDR_W-1:0] rx_addr [PORT_NO],
-    input logic [31:0] rx_data [PORT_NO],
-    input logic [FRAME_NUM_W-1:0] rx_frame [PORT_NO],
-    input logic rx_valid [PORT_NO],
+    input logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] rx_addr,
+    input logic [PORT_NO-1:0][31:0] rx_data,
+    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] rx_frame,
+    input logic [PORT_NO-1:0] rx_valid,
 
     // requests (inputs) from TX <= reads only
-    input logic [SRAM_ADDR_W-1:0] tx_addr [PORT_NO],
-    input logic [FRAME_NUM_W-1:0] tx_frame [PORT_NO],
-    input logic tx_valid [PORT_NO],
+    input logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] tx_addr,
+    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] tx_frame,
+    input logic [PORT_NO-1:0] tx_valid,
 
     // responses (outputs) to RX <= writes
-    output logic rx_ready [PORT_NO],
+    output logic [PORT_NO-1:0] rx_ready,
 
     // responses (outputs) to TX <= reads
-    output logic tx_ready [PORT_NO],
-    output logic tx_done [PORT_NO],
-    output logic [31:0] tx_data [PORT_NO],
+    output logic [PORT_NO-1:0] tx_ready,
+    output logic [PORT_NO-1:0] tx_done,
+    output logic [PORT_NO-1:0][31:0] tx_data,
 
     // sram signals
-    output logic r_enable [FRAME_NUM],
-    output logic w_enable [FRAME_NUM],
-    output logic [SRAM_ADDR_W-1:0] w_addr [FRAME_NUM],
-    output logic [SRAM_ADDR_W-1:0] r_addr [FRAME_NUM],
-    input logic [31:0] r_data [FRAME_NUM],
-    output logic [31:0] w_data [FRAME_NUM]
+    output logic [FRAME_NUM-1:0] r_enable,
+    output logic [FRAME_NUM-1:0] w_enable,
+    output logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] w_addr,
+    output logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] r_addr,
+    input logic [FRAME_NUM-1:0][31:0] r_data,
+    output logic [FRAME_NUM-1:0][31:0] w_data
 );
     // pack requests into the format of
     // frame 0: ports 0000001 where port 0 is 1 = has a request on that frame
     // array needs to be double packed or else it isn't language complient 
     // (i suppose you can also use an output var to clean it up)
     function automatic logic [FRAME_NUM-1:0][PORT_NO-1:0] pack_requests (
-        logic request_ready [PORT_NO], 
-        logic [FRAME_NUM_W-1:0] request_frame [PORT_NO]
+        logic [PORT_NO-1:0] request_ready,
+        logic [PORT_NO-1:0][FRAME_NUM_W-1:0] request_frame
     );
         logic [FRAME_NUM-1:0][PORT_NO-1:0] packedv;
         packedv = '0; // avoid x
@@ -69,8 +69,8 @@ module arbiter import switch_pkg::*;
     end
 
     // arbitration, only for tx, see above
-    logic a_grant_valid [FRAME_NUM-1:0];
-    logic [PORT_NO_W-1:0] a_grant_id [FRAME_NUM-1:0];
+    logic [FRAME_NUM-1:0] a_grant_valid;
+    logic [FRAME_NUM-1:0][PORT_NO_W-1:0] a_grant_id;
     genvar g;
     generate
         for (g = 0; g < FRAME_NUM; g++) begin
@@ -85,8 +85,8 @@ module arbiter import switch_pkg::*;
     // prev_winner saving
     // each frame has a winner saved, and bit 0 is whether there was a winner
     // todo: use a struct?
-    prev_win_t prev_winner [FRAME_NUM-1:0];
-    prev_win_t n_prev_winner [FRAME_NUM-1:0];
+    prev_win_t [FRAME_NUM-1:0] prev_winner;
+    prev_win_t [FRAME_NUM-1:0] n_prev_winner;
 
     always_ff @(posedge clk, negedge n_rst) begin
         if (!n_rst) begin

@@ -14,11 +14,11 @@ module sram import switch_pkg::*;
 
     localparam logic[31:0] BAD = 32'hDEADBEEF;
 
-    logic [31:0] mem [SRAM_DEPTH];
+    logic [SRAM_DEPTH-1:0][31:0] mem;
 
     always_ff @(posedge clk or negedge n_rst) begin
         if (!n_rst) begin
-            mem <= '{default: BAD};
+            mem <= {SRAM_DEPTH{BAD}};
             r_data <= BAD;
         end else begin
             if (w_enable) begin

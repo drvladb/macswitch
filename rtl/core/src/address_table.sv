@@ -16,7 +16,7 @@ module address_table import switch_pkg::*;
 
     logic req_done_n, dst_hit_n;
     logic [PORT_NO_W-1:0] dst_port_n;
-    mac_entry_t mac_table [TABLE_SIZE], mac_table_n [TABLE_SIZE];
+    mac_entry_t [TABLE_SIZE-1:0] mac_table, mac_table_n;
     logic [$clog2(TABLE_SIZE)-1:0] free_idx, smallest_idx;
     logic [$clog2(MAC_MAX_CNT)-1:0] smallest_cnt;
     logic src_hit;
@@ -97,7 +97,7 @@ module address_table import switch_pkg::*;
             req_done <= 1'b0;
             dst_hit <= 1'b0;
             dst_port <= '0;
-            mac_table <= '{default: '0};
+            mac_table <= '0;
         end else begin
             req_done <= req_done_n;
             dst_hit <= dst_hit_n;

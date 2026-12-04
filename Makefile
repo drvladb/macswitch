@@ -16,7 +16,6 @@ setup_tools:
 	bash scripts/setuptools.sh
 	date > setup_tools
 
-
 list_cores: setup_tools
 	@$(FUSESOC) list-cores
 
@@ -75,7 +74,6 @@ veryclean: clean
 # should be able to run multiple times and not interfere (by overwrite)
 gen_support: setup_tools
 	.venv/bin/python3 scripts/gen_support.py
-
 
 # picks up core locations thorugh fusesoc.conf
 # default command: fusesoc run --build-root $(BUILD) --setup --build --target $(2) --tool $(3) $(MG):$(COURSE):$(1)
