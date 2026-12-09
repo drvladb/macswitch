@@ -16,10 +16,10 @@ module tb_allocator ();
 
     // DUT signals
     logic en;
-    logic [PORT_NO-1:0][FRAME_NUM_W:0] inv;
-    logic [FRAME_NUM-1:0] dealloc_k;
+    logic [PORT_NO-1:0][SRAM_NUM_W:0] inv;
+    logic [SRAM_NUM-1:0] dealloc_k;
     logic alloc_done, alloc_err;
-    logic [FRAME_NUM_W-1:0] alloc_frame;
+    logic [SRAM_NUM_W-1:0] alloc_frame;
 
     // DUT
     allocator dut (.*);
@@ -87,12 +87,12 @@ module tb_allocator ();
 
         testname = "Allocate until full";
         $display("Test %s (%0d)", testname, testpass + testfail + 1);
-        for (int i = 0; i < FRAME_NUM; i++) begin
+        for (int i = 0; i < SRAM_NUM; i++) begin
             advance_for_write();
             en = 1;
             advance_for_read();
             updatetestresults(alloc_done && !alloc_err, "Allocation failed");
-            updatetestresults(alloc_frame == i[FRAME_NUM_W-1:0], $sformatf("Wrong frame allocated (is %0d)", alloc_frame));
+            updatetestresults(alloc_frame == i[SRAM_NUM_W-1:0], $sformatf("Wrong frame allocated (is %0d)", alloc_frame));
             advance_for_write();
             en = 0;
         end
@@ -122,7 +122,7 @@ module tb_allocator ();
         testname = "Basic test: Invalidate and reuse frame";
         $display("Test %s (%0d)", testname, testpass + testfail + 1);
         advance_for_write();
-        inv[0] = {FRAME_NUM_W'(0), 1'b1};
+        inv[0] = {SRAM_NUM_W'(0), 1'b1};
         advance_for_write();
         inv[0] = '0;
         en = 1;

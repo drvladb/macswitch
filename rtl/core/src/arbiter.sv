@@ -8,8 +8,8 @@ module arbiter import switch_pkg::*;
     parameter PORT_NO_W = switch_pkg::PORT_NO_W,
     parameter FRAME_LEN = switch_pkg::FRAME_LEN,
     parameter SRAM_ADDR_W = switch_pkg::SRAM_ADDR_W,
-    parameter FRAME_NUM = switch_pkg::FRAME_NUM,
-    parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W
+    parameter SRAM_NUM = switch_pkg::SRAM_NUM,
+    parameter SRAM_NUM_W = switch_pkg::SRAM_NUM_W
 ) (
     // system
     input logic clk, n_rst,
@@ -17,12 +17,12 @@ module arbiter import switch_pkg::*;
     // requests (inputs) from RX <= writes only
     input logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] rx_addr,
     input logic [PORT_NO-1:0][31:0] rx_data,
-    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] rx_frame,
+    input logic [PORT_NO-1:0][SRAM_NUM_W-1:0] rx_frame,
     input logic [PORT_NO-1:0] rx_valid,
 
     // requests (inputs) from TX <= reads only
     input logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] tx_addr,
-    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] tx_frame,
+    input logic [PORT_NO-1:0][SRAM_NUM_W-1:0] tx_frame,
     input logic [PORT_NO-1:0] tx_valid,
 
     // responses (outputs) to RX <= writes
@@ -34,22 +34,22 @@ module arbiter import switch_pkg::*;
     output logic [PORT_NO-1:0][31:0] tx_data,
 
     // sram signals
-    output logic [FRAME_NUM-1:0] r_enable,
-    output logic [FRAME_NUM-1:0] w_enable,
-    output logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] w_addr,
-    output logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] r_addr,
-    input logic [FRAME_NUM-1:0][31:0] r_data,
-    output logic [FRAME_NUM-1:0][31:0] w_data
+    output logic [SRAM_NUM-1:0] r_enable,
+    output logic [SRAM_NUM-1:0] w_enable,
+    output logic [SRAM_NUM-1:0][SRAM_ADDR_W-1:0] w_addr,
+    output logic [SRAM_NUM-1:0][SRAM_ADDR_W-1:0] r_addr,
+    input logic [SRAM_NUM-1:0][31:0] r_data,
+    output logic [SRAM_NUM-1:0][31:0] w_data
 );
     // pack requests into the format of
     // frame 0: ports 0000001 where port 0 is 1 = has a request on that frame
     // array needs to be double packed or else it isn't language complient 
     // (i suppose you can also use an output var to clean it up)
-    function automatic logic [FRAME_NUM-1:0][PORT_NO-1:0] pack_requests (
+    function automatic logic [SRAM_NUM-1:0][PORT_NO-1:0] pack_requests (
         logic [PORT_NO-1:0] request_ready,
-        logic [PORT_NO-1:0][FRAME_NUM_W-1:0] request_frame
+        logic [PORT_NO-1:0][SRAM_NUM_W-1:0] request_frame
     );
-        logic [FRAME_NUM-1:0][PORT_NO-1:0] packedv;
+        logic [SRAM_NUM-1:0][PORT_NO-1:0] packedv;
         packedv = '0; // avoid x
         for (int i = 0; i < PORT_NO; i++) begin
             if (request_ready[i]) begin
@@ -63,17 +63,17 @@ module arbiter import switch_pkg::*;
     // importantly, only one rx will be writing to a frame at a time
     // so no arbitration is required and it's request can be passed through directly
     // make sure to verify this with $onehot in tb
-    logic [FRAME_NUM-1:0][PORT_NO-1:0] tx_req;
+    logic [SRAM_NUM-1:0][PORT_NO-1:0] tx_req;
     always_comb begin : packreqs
         tx_req = pack_requests(tx_valid, tx_frame);
     end
 
     // arbitration, only for tx, see above
-    logic [FRAME_NUM-1:0] a_grant_valid;
-    logic [FRAME_NUM-1:0][PORT_NO_W-1:0] a_grant_id;
+    logic [SRAM_NUM-1:0] a_grant_valid;
+    logic [SRAM_NUM-1:0][PORT_NO_W-1:0] a_grant_id;
     genvar g;
     generate
-        for (g = 0; g < FRAME_NUM; g++) begin
+        for (g = 0; g < SRAM_NUM; g++) begin
             /* verilator lint_off PINCONNECTEMPTY */
             generic_arbitration #(.N(PORT_NO)) ga (.clk, .n_rst, .requests(tx_req[g]), .grant_valid(a_grant_valid[g]), .grant_id(a_grant_id[g]), .grant());
             /* verilator lint_on PINCONNECTEMPTY */
@@ -85,12 +85,12 @@ module arbiter import switch_pkg::*;
     // prev_winner saving
     // each frame has a winner saved, and bit 0 is whether there was a winner
     // todo: use a struct?
-    prev_win_t [FRAME_NUM-1:0] prev_winner;
-    prev_win_t [FRAME_NUM-1:0] n_prev_winner;
+    prev_win_t [SRAM_NUM-1:0] prev_winner;
+    prev_win_t [SRAM_NUM-1:0] n_prev_winner;
 
     always_ff @(posedge clk, negedge n_rst) begin
         if (!n_rst) begin
-            for (int i = 0; i < FRAME_NUM; i++) prev_winner[i] <= prev_win_reset;
+            for (int i = 0; i < SRAM_NUM; i++) prev_winner[i] <= prev_win_reset;
         end else begin
             prev_winner <= n_prev_winner;
         end
@@ -100,7 +100,7 @@ module arbiter import switch_pkg::*;
     // paths are registered than it will still work (no timing guarantees)
     always_comb begin : sram_and_data
         // sram defaults
-        for (int i = 0; i < FRAME_NUM; i++) begin
+        for (int i = 0; i < SRAM_NUM; i++) begin
             r_enable[i] = 1'b0;
             w_enable[i] = 1'b0;
             r_addr[i] = '0;
@@ -117,7 +117,7 @@ module arbiter import switch_pkg::*;
             tx_data[i] = 32'hDEADBEEF;
         end
         // set read per mem
-        for (int mem = 0; mem < FRAME_NUM; mem++) begin
+        for (int mem = 0; mem < SRAM_NUM; mem++) begin
             // set read on mem
             if (a_grant_valid[mem]) begin
                 // there is a valid arbitrated read

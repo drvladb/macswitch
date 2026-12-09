@@ -13,19 +13,19 @@ module rx_controller import switch_pkg::*;
     // memory
     input logic w_ready,
     output logic w_valid,
-    output logic [FRAME_NUM_W-1:0] w_frame,
+    output logic [SRAM_NUM_W-1:0] w_frame,
     output logic [SRAM_ADDR_W-1:0] w_addr,
     output logic [31:0] w_data,
     // allocator
     input logic alloc_ready,
     input logic alloc_done,
     input logic alloc_er,
-    input logic [FRAME_NUM_W-1:0] alloc_frame_num,
+    input logic [SRAM_NUM_W-1:0] alloc_frame_num,
     output logic alloc_valid,
     // switch core
     output logic frame_done,
     output logic frame_er,
-    output logic [FRAME_NUM_W-1:0] frame_num,
+    output logic [SRAM_NUM_W-1:0] frame_num,
     output logic [FRAME_LEN_W-1:0] frame_len,
     output logic [47:0] src_mac,
     output logic [47:0] dst_mac,
@@ -57,7 +57,7 @@ module rx_controller import switch_pkg::*;
     logic alloc_valid_n, allocated_n, alloc_rsvp_n;
 
     logic w_valid_n, w_drop;
-    logic [FRAME_NUM_W-1:0] w_frame_n;
+    logic [SRAM_NUM_W-1:0] w_frame_n;
     logic [SRAM_ADDR_W-1:0] w_addr_n;
     logic [31:0] w_data_n, w_buf, w_buf_n;
     logic [1:0] word_cnt;
@@ -158,7 +158,7 @@ module rx_controller import switch_pkg::*;
                     state_n = IDLE;
                     frame_done_n = 1'b1;
                 end
-                if (error || byte_cnt < MIN_LEN || (crc_valid && crc_i != CRC_RESIDUAL)) begin
+                if (error || byte_cnt < FRAME_MIN_LEN || (crc_valid && crc_i != CRC_RESIDUAL)) begin
                     frame_er_n = 1'b1;
                 end
                 frame_len_n = byte_cnt;

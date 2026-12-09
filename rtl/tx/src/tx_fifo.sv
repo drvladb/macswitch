@@ -10,7 +10,7 @@
 
 module tx_fifo import switch_pkg::*; #(
     parameter int DEPTH = FIFO_DEPTH,
-    parameter int FRAME_W = FRAME_NUM_W,
+    parameter int FRAME_W = SRAM_NUM_W,
     parameter int LEN_W = FRAME_LEN_W
 )(
     input logic clk, n_rst,

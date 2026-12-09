@@ -14,20 +14,20 @@ module tb_tx_top ();
 
     // FIFO Signals 
     logic write_fifo; // Input
-    logic [FRAME_NUM_W-1:0] write_frame_num; // Input
+    logic [SRAM_NUM_W-1:0] write_frame_num; // Input
     logic [FRAME_LEN_W-1:0] write_frame_len; // Input
     logic fifo_full; // Output
 
     // Memory/Arbiter Signals
     logic r_valid; // Output
     logic r_ready, r_done; // Input
-    logic [FRAME_NUM_W-1:0] r_frame; // Output
+    logic [SRAM_NUM_W-1:0] r_frame; // Output
     logic [SRAM_ADDR_W-1:0] r_addr; // Output
     logic [31:0] r_data; // Input
     
     // Core Signals
     logic tx_done; // Output
-    logic [FRAME_NUM_W-1:0] tx_done_frame; // Output
+    logic [SRAM_NUM_W-1:0] tx_done_frame; // Output
 
     logic [31:0] crc_reg;
 
@@ -70,7 +70,7 @@ module tb_tx_top ();
 
     task automatic return_word(
         input logic [SRAM_ADDR_W-1:0] expected_addr,
-        input logic [FRAME_NUM_W-1:0] expected_frame,
+        input logic [SRAM_NUM_W-1:0] expected_frame,
         input logic [31:0] word // 4 bytes of data to return
         );
         // Wait until DUT requests memory through r_valid.
@@ -98,7 +98,7 @@ module tb_tx_top ();
     endtask
     
     task automatic send_descriptor(
-        input logic [FRAME_NUM_W-1:0] frame,
+        input logic [SRAM_NUM_W-1:0] frame,
         input logic [FRAME_LEN_W-1:0] length
     );
         // Wait until FIFO has space.
@@ -151,11 +151,11 @@ module tb_tx_top ();
         // Test 1: Single Frame
         test_name = "Test 1: Single Frame";
         crc_reg = 32'hFFFFFFFF;
-        send_descriptor(FRAME_NUM_W'(1), FRAME_LEN_W'(64)); // Send a 64-byte frame, requests 60 bytes.
+        send_descriptor(SRAM_NUM_W'(1), FRAME_LEN_W'(64)); // Send a 64-byte frame, requests 60 bytes.
         for (int w = 0; w < 15; w++) begin // 1 word is 4 bytes, therefore should return 15 words. Each word contains the byte it should be transmitting.
             return_word(
                 SRAM_ADDR_W'(w),
-                FRAME_NUM_W'(1),
+                SRAM_NUM_W'(1),
                 {8'(4*w + 3), 8'(4*w + 2), 8'(4*w + 1), 8'(4*w)}
             );
             for (int k = 0; k <= 3; k++)
@@ -165,7 +165,7 @@ module tb_tx_top ();
         // Wait until entire frame is transmitted
         @(posedge tx_done);
 
-        if (tx_done_frame !== FRAME_NUM_W'(1))
+        if (tx_done_frame !== SRAM_NUM_W'(1))
             $fatal(1, "Incorrect completed frame");
 
         $display("Frame 1 completed!");
@@ -173,11 +173,11 @@ module tb_tx_top ();
 
         test_name = "Test 2: Same Frame";
         crc_reg = 32'hFFFFFFFF;
-        send_descriptor(FRAME_NUM_W'(2), FRAME_LEN_W'(64)); // Send a 64-byte frame, requests 60 bytes.
+        send_descriptor(SRAM_NUM_W'(2), FRAME_LEN_W'(64)); // Send a 64-byte frame, requests 60 bytes.
         for (int w = 0; w < 15; w++) begin // 1 word is 4 bytes, therefore should return 15 words. Each word contains the byte it should be transmitting.
             return_word(
                 SRAM_ADDR_W'(w),
-                FRAME_NUM_W'(2),
+                SRAM_NUM_W'(2),
                 {8'(4*w + 3), 8'(4*w + 2), 8'(4*w + 1), 8'(4*w)}
             );
             for (int k = 0; k <= 3; k++)
@@ -187,7 +187,7 @@ module tb_tx_top ();
         // Wait until entire frame is transmitted
         @(posedge tx_done);
 
-        if (tx_done_frame !== FRAME_NUM_W'(2))
+        if (tx_done_frame !== SRAM_NUM_W'(2))
             $fatal(1, "Incorrect completed frame");
 
         $display("Frame 1 completed!");

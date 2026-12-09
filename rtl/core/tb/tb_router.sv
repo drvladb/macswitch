@@ -18,14 +18,14 @@ module tb_router ();
     logic cache_done, cache_hit;
     logic [PORT_NO_W-1:0] dest_port;
     logic [PORT_NO_W:0] grant;
-    logic [FRAME_NUM_W-1:0] rx_frame_num;
+    logic [SRAM_NUM_W-1:0] rx_frame_num;
     logic [FRAME_LEN_W-1:0] frame_len;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] done_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] done_frame_num;
     logic [PORT_NO-1:0] tx_done, fifo_full;
     logic [PORT_NO-1:0] write_fifo;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] write_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] write_frame_num;
     logic [PORT_NO-1:0][FRAME_LEN_W-1:0] write_frame_len;
-    logic [FRAME_NUM-1:0] dealloc_k;
+    logic [SRAM_NUM-1:0] dealloc_k;
 
     // DUT
     router dut (.*);
@@ -91,7 +91,7 @@ module tb_router ();
 
     task automatic route_frame (
         input logic [PORT_NO_W-1:0] port,
-        input logic [FRAME_NUM_W-1:0] frame,
+        input logic [SRAM_NUM_W-1:0] frame,
         input logic [FRAME_LEN_W-1:0] len,
         input logic known_mac,
         input logic [PORT_NO_W-1:0] destination_port
@@ -118,7 +118,7 @@ module tb_router ();
     // report that a tx has finished transmitting (1 cycle pluse only)
     task automatic report_tx_done (
         input logic [PORT_NO_W-1:0] port,
-        input logic [FRAME_NUM_W-1:0] frame
+        input logic [SRAM_NUM_W-1:0] frame
     );
         advance_for_write();
         tx_done[port] = 1;
@@ -132,7 +132,7 @@ module tb_router ();
     // function to validate flooding
     function automatic void validate_flooding (
         input int source_port,
-        input logic [FRAME_NUM_W-1:0] frame,
+        input logic [SRAM_NUM_W-1:0] frame,
         input logic [FRAME_LEN_W-1:0] len
     );
         for (int i = 0; i < PORT_NO; i++) begin
@@ -180,7 +180,7 @@ module tb_router ();
         for (int i = 1; i < PORT_NO; i++) begin
             report_tx_done(i[PORT_NO_W-1:0], 'd0);
             advance_for_read();
-            updatetestresults(dealloc_k == FRAME_NUM'(i == PORT_NO - 1), "Flooded frame should be deallocated after the last tx");
+            updatetestresults(dealloc_k == SRAM_NUM'(i == PORT_NO - 1), "Flooded frame should be deallocated after the last tx");
         end
 
         testname = "Basic test: Full fifos shoudl drop frame";
