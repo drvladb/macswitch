@@ -35,11 +35,10 @@ module tb_router ();
 
     // reset task
     task automatic reset_dut;
-        @(negedge clk);
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
-        @(posedge clk);
+        repeat (2) @(negedge clk);
     endtask
 
     // advance to approprate location for writing
