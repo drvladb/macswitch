@@ -17,12 +17,12 @@ module tb_arbiter ();
     // DUT signals
     logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] rx_addr, tx_addr;
     logic [PORT_NO-1:0][31:0] rx_data, tx_data;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] rx_frame, tx_frame;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] rx_frame, tx_frame;
     logic [PORT_NO-1:0] rx_valid, tx_valid;
     logic [PORT_NO-1:0] rx_ready, tx_ready, tx_done;
-    logic [FRAME_NUM-1:0] r_enable, w_enable;
-    logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] w_addr, r_addr;
-    logic [FRAME_NUM-1:0][31:0] r_data, w_data;
+    logic [SRAM_NUM-1:0] r_enable, w_enable;
+    logic [SRAM_NUM-1:0][SRAM_ADDR_W-1:0] w_addr, r_addr;
+    logic [SRAM_NUM-1:0][31:0] r_data, w_data;
     logic [PORT_NO-1:0] saved_ready;
 
     // DUT
@@ -33,11 +33,10 @@ module tb_arbiter ();
 
     // reset task
     task automatic reset_dut;
-        @(negedge clk);
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
-        @(posedge clk);
+        repeat (2) @(negedge clk);
     endtask
     // advance to approprate location for writing
     task advance_for_write;
@@ -98,30 +97,30 @@ module tb_arbiter ();
         for (int i = 0; i < PORT_NO; i++) begin
             advance_for_write();
             rx_valid[i] = 1;
-            rx_frame[i] = FRAME_NUM_W'(i % FRAME_NUM);
+            rx_frame[i] = SRAM_NUM_W'(i % SRAM_NUM);
             rx_addr[i] = SRAM_ADDR_W'(i);
             rx_data[i] = 32'hAA + i;
             advance_for_read();
             updatetestresults(rx_ready == (PORT_NO'(1) << i), "Wrong port ");
-            updatetestresults(w_enable == (FRAME_NUM'(1) << (i % FRAME_NUM)), "Wrong fframe");
-            updatetestresults(w_addr[i % FRAME_NUM] == SRAM_ADDR_W'(i), "Wrong write address");
-            updatetestresults(w_data[i % FRAME_NUM] == 32'hAA + i, "Wrong write data");
+            updatetestresults(w_enable == (SRAM_NUM'(1) << (i % SRAM_NUM)), "Wrong fframe");
+            updatetestresults(w_addr[i % SRAM_NUM] == SRAM_ADDR_W'(i), "Wrong write address");
+            updatetestresults(w_data[i % SRAM_NUM] == 32'hAA + i, "Wrong write data");
             advance_for_write();
             rx_valid[i] = 0; // reset back to 0
         end
 
         testname = "Basic test: Read from each port";
         $display("Test %s (%0d)", testname, testpass + testfail + 1);
-        for (int i = 0; i < FRAME_NUM; i++) begin
+        for (int i = 0; i < SRAM_NUM; i++) begin
             advance_for_write();
             tx_valid[i] = 1;
-            tx_frame[i] = FRAME_NUM_W'(i);
+            tx_frame[i] = SRAM_NUM_W'(i);
             tx_addr[i] = SRAM_ADDR_W'(i);
             r_data[i] = 32'hAA + i;
             advance_for_read();
             // casting is aids, but will work because it's a constant (or guaranteed to be positive)
             updatetestresults(tx_ready == (PORT_NO'(1) << i), "Wrong port");
-            updatetestresults(r_enable == (FRAME_NUM'(1) << i), "Wrong frame");
+            updatetestresults(r_enable == (SRAM_NUM'(1) << i), "Wrong frame");
             updatetestresults(r_addr[i] == SRAM_ADDR_W'(i), "Wrong read address");
             advance_for_write();
             tx_valid[i] = 0;

@@ -13,7 +13,7 @@ module tb_rx_top ();
     logic alloc_fail;
     int w_delay, w_cur_delay;
     logic exp_frame_er;
-    logic [FRAME_NUM_W-1:0] exp_frame_num;
+    logic [SRAM_NUM_W-1:0] exp_frame_num;
     logic [FRAME_LEN_W-1:0] exp_frame_len;
     logic [47:0] exp_dst_mac, exp_src_mac;
     logic [31:0] crc_reg;
@@ -27,16 +27,16 @@ module tb_rx_top ();
     logic rx_er, rx_dv;
     // memory
     logic w_ready, w_valid;
-    logic [FRAME_NUM_W-1:0] w_frame;
+    logic [SRAM_NUM_W-1:0] w_frame;
     logic [SRAM_ADDR_W-1:0] w_addr;
     logic [31:0] w_data;
     // allocator
     logic alloc_ready, alloc_done, alloc_er;
-    logic [FRAME_NUM_W-1:0] alloc_frame_num;
+    logic [SRAM_NUM_W-1:0] alloc_frame_num;
     logic alloc_valid;
     // switch core
     logic frame_done, frame_er;
-    logic [FRAME_NUM_W-1:0] frame_num;
+    logic [SRAM_NUM_W-1:0] frame_num;
     logic [FRAME_LEN_W-1:0] frame_len;
     logic [47:0] src_mac, dst_mac;
 

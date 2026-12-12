@@ -8,8 +8,8 @@ module router import switch_pkg::*;
     parameter PORT_NO_W = switch_pkg::PORT_NO_W,
     parameter FRAME_LEN = switch_pkg::FRAME_LEN,
     parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W,
-    parameter FRAME_NUM = switch_pkg::FRAME_NUM,
-    parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W
+    parameter SRAM_NUM = switch_pkg::SRAM_NUM,
+    parameter SRAM_NUM_W = switch_pkg::SRAM_NUM_W
 ) (
     // system
     input logic clk, n_rst,
@@ -20,37 +20,37 @@ module router import switch_pkg::*;
     // routering input, arb
     input logic [PORT_NO_W:0] grant,
     // routering input, port
-    input logic [FRAME_NUM_W-1:0] rx_frame_num,
+    input logic [SRAM_NUM_W-1:0] rx_frame_num,
     input logic [FRAME_LEN_W-1:0] frame_len,
     // tx inputs
-    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] done_frame_num,
+    input logic [PORT_NO-1:0][SRAM_NUM_W-1:0] done_frame_num,
     input logic [PORT_NO-1:0] tx_done,
     input logic [PORT_NO-1:0] fifo_full,
 
     // outputs
     // tx fifo putter
     output logic [PORT_NO-1:0] write_fifo,
-    output logic [PORT_NO-1:0][FRAME_NUM_W-1:0] write_frame_num,
+    output logic [PORT_NO-1:0][SRAM_NUM_W-1:0] write_frame_num,
     output logic [PORT_NO-1:0][FRAME_LEN_W-1:0] write_frame_len,
     // deallocation
-    output logic [FRAME_NUM-1:0] dealloc_k
+    output logic [SRAM_NUM-1:0] dealloc_k
 );
     // local parameter
-    // localparam PORT_NO_X_FRAME_NUM = switch_pkg::FRAME_NUM * switch_pkg::FRAME_NUM;
+    // localparam PORT_NO_X_FRAME_NUM = switch_pkg::SRAM_NUM * switch_pkg::SRAM_NUM;
 
     // grant unpack
     logic [PORT_NO_W-1:0] prev_grant_id;
     logic prev_grant_valid;
 
     // ports working on tracker
-    logic [FRAME_NUM-1:0][PORT_NO-1:0] port_work;
-    logic [FRAME_NUM-1:0][PORT_NO-1:0] n_port_work;
+    logic [SRAM_NUM-1:0][PORT_NO-1:0] port_work;
+    logic [SRAM_NUM-1:0][PORT_NO-1:0] n_port_work;
 
     // port tracker reg
     always_ff @(posedge clk or negedge n_rst) begin : pw_reg
         if (!n_rst) begin
             // init for, to all 0
-            for (int i = 0; i < FRAME_NUM; i++) port_work[i] <= '0;
+            for (int i = 0; i < SRAM_NUM; i++) port_work[i] <= '0;
         end else begin
             port_work <= n_port_work;
         end
@@ -62,7 +62,7 @@ module router import switch_pkg::*;
     // routering input, arb
     logic [PORT_NO_W:0] prev_grant;
     // routering input, port
-    logic [FRAME_NUM_W-1:0] prev_rx_frame_num;
+    logic [SRAM_NUM_W-1:0] prev_rx_frame_num;
     logic [FRAME_LEN_W-1:0] prev_frame_len;
 
     always_ff @(posedge clk or negedge n_rst) begin : prev_route_reg
@@ -81,10 +81,10 @@ module router import switch_pkg::*;
 
     // also register fifo writes & dealloc writes to reduce critical path
     logic [PORT_NO-1:0] n_write_fifo;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] n_write_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] n_write_frame_num;
     logic [PORT_NO-1:0][FRAME_LEN_W-1:0] n_write_frame_len;
     // deallocation
-    logic [FRAME_NUM-1:0] n_dealloc_k;
+    logic [SRAM_NUM-1:0] n_dealloc_k;
 
     always_ff @(posedge clk or negedge n_rst) begin : out_reg
         if (!n_rst) begin
@@ -169,7 +169,7 @@ module router import switch_pkg::*;
         // frame deallocation
         // check if any non zero rows are now zero
         // and if any are, deallocate them
-        for (int i = 0; i < FRAME_NUM; i++) begin
+        for (int i = 0; i < SRAM_NUM; i++) begin
             if (!(|n_port_work[i]) && |port_work[i]) begin
                 n_dealloc_k[i] = 1'b1;
             end

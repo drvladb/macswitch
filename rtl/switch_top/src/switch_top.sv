@@ -13,43 +13,43 @@ module switch_top import switch_pkg::*;
     output logic [PORT_NO-1:0] tx_er,
     output logic [PORT_NO-1:0] tx_en,
     // sram
-    input logic [FRAME_NUM-1:0][31:0] sram_r_data,
-    output logic [FRAME_NUM-1:0] sram_w_enable,
-    output logic [FRAME_NUM-1:0] sram_r_enable,
-    output logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] sram_w_addr,
-    output logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] sram_r_addr,
-    output logic [FRAME_NUM-1:0][31:0] sram_w_data
+    input logic [SRAM_NUM-1:0][31:0] sram_r_data,
+    output logic [SRAM_NUM-1:0] sram_w_enable,
+    output logic [SRAM_NUM-1:0] sram_r_enable,
+    output logic [SRAM_NUM-1:0][SRAM_ADDR_W-1:0] sram_w_addr,
+    output logic [SRAM_NUM-1:0][SRAM_ADDR_W-1:0] sram_r_addr,
+    output logic [SRAM_NUM-1:0][31:0] sram_w_data
 );
 
     logic [PORT_NO-1:0] w_ready;
     logic [PORT_NO-1:0] w_valid;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] w_frame;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] w_frame;
     logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] w_addr;
     logic [PORT_NO-1:0][31:0] w_data;
 
     logic [PORT_NO-1:0] r_ready;
     logic [PORT_NO-1:0] r_done;
     logic [PORT_NO-1:0] r_valid;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] r_frame;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] r_frame;
     logic [PORT_NO-1:0][SRAM_ADDR_W-1:0] r_addr;
     logic [PORT_NO-1:0][31:0] r_data;
 
     logic [PORT_NO-1:0] fifo_full;
     logic [PORT_NO-1:0] write_fifo;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] write_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] write_frame_num;
     logic [PORT_NO-1:0][FRAME_LEN_W-1:0] write_frame_len;
     logic [PORT_NO-1:0] tx_done;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] done_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] done_frame_num;
 
     logic [PORT_NO-1:0] alloc_valid;
     logic [PORT_NO-1:0] alloc_ready;
     logic [PORT_NO-1:0] alloc_done;
     logic [PORT_NO-1:0] alloc_er;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] alloc_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] alloc_frame_num;
 
     logic [PORT_NO-1:0] frame_done;
     logic [PORT_NO-1:0] frame_er;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] rx_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] rx_frame_num;
     logic [PORT_NO-1:0][FRAME_LEN_W-1:0] frame_len;
     logic [PORT_NO-1:0][MAC_W-1:0] src_mac;
     logic [PORT_NO-1:0][MAC_W-1:0] dst_mac;

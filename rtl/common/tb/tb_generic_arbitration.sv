@@ -30,11 +30,10 @@ module tb_generic_arbitration ();
 
     // reset task
     task automatic reset_dut;
-        @(negedge clk);
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
-        @(posedge clk);
+        repeat (2) @(negedge clk);
     endtask
 
     task print_tb_stats;

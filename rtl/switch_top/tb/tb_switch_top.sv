@@ -32,18 +32,18 @@ module tb_switch_top ();
     logic [PORT_NO-1:0] tx_er;
     logic [PORT_NO-1:0] tx_en;
     // sram
-    logic [FRAME_NUM-1:0][31:0] sram_r_data;
-    logic [FRAME_NUM-1:0] sram_w_enable;
-    logic [FRAME_NUM-1:0] sram_r_enable;
-    logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] sram_w_addr;
-    logic [FRAME_NUM-1:0][SRAM_ADDR_W-1:0] sram_r_addr;
-    logic [FRAME_NUM-1:0][31:0] sram_w_data;
+    logic [SRAM_NUM-1:0][31:0] sram_r_data;
+    logic [SRAM_NUM-1:0] sram_w_enable;
+    logic [SRAM_NUM-1:0] sram_r_enable;
+    logic [SRAM_NUM-1:0][SRAM_ADDR_W-1:0] sram_w_addr;
+    logic [SRAM_NUM-1:0][SRAM_ADDR_W-1:0] sram_r_addr;
+    logic [SRAM_NUM-1:0][31:0] sram_w_data;
 
     switch_top DUT (.*);
 
     genvar i;
     generate
-        for (i = 0; i < FRAME_NUM; i++) begin : gen_sram
+        for (i = 0; i < SRAM_NUM; i++) begin : gen_sram
             sram u_sram (
                 .clk(clk),
                 .n_rst(n_rst),
@@ -164,7 +164,7 @@ module tb_switch_top ();
         frame.length = FRAME_LEN_W'(length + 8);
         frame.port = src_port;
         // make sure to account for all conditions that cause invalid frames
-        if (crc_pass && !phy_er_en && length >= MIN_LEN && length <= FRAME_LEN) begin
+        if (crc_pass && !phy_er_en && length >= FRAME_MIN_LEN && length <= FRAME_LEN) begin
             exp_frames[dst_port].push_back(frame);
         end
         @(negedge clk);
@@ -198,8 +198,8 @@ module tb_switch_top ();
         logic [31:0] crc;
 
         for (int i = 0; i < PORT_NO; i++) begin
-            build_frame(MIN_LEN, i, i, 1'b1, frames[i].data);
-            frames[i].length = FRAME_LEN_W'(MIN_LEN + 8);
+            build_frame(FRAME_MIN_LEN, i, i, 1'b1, frames[i].data);
+            frames[i].length = FRAME_LEN_W'(FRAME_MIN_LEN + 8);
             frames[i].port = i;
 
             // dst_mac = multicast (0xFFFFFFFF)
@@ -208,12 +208,12 @@ module tb_switch_top ();
             end
 
             crc = 32'hFFFFFFFF;
-            for (int j = 8; j < MIN_LEN + 4; j++) begin
+            for (int j = 8; j < FRAME_MIN_LEN + 4; j++) begin
                 crc = crc_next(frames[i].data[j], crc);
             end
             crc = ~crc;
             for (int j = 0; j < 4; j++) begin
-                frames[i].data[MIN_LEN+4+j] = crc[j*8+:8];
+                frames[i].data[FRAME_MIN_LEN+4+j] = crc[j*8+:8];
             end
 
             for (int j = 0; j < PORT_NO; j++) begin

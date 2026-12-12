@@ -9,30 +9,30 @@ module core_top import switch_pkg::*;
     parameter PORT_NO_W = switch_pkg::PORT_NO_W,
     parameter FRAME_LEN = switch_pkg::FRAME_LEN,
     parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W,
-    parameter FRAME_NUM = switch_pkg::FRAME_NUM,
-    parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W
+    parameter SRAM_NUM = switch_pkg::SRAM_NUM,
+    parameter SRAM_NUM_W = switch_pkg::SRAM_NUM_W
 ) (
     input logic clk, n_rst,
     // rx inputs 
     input logic [PORT_NO-1:0] alloc,
     input logic [PORT_NO-1:0] frame_done,
     input logic [PORT_NO-1:0] frame_er,
-    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] rx_frame_num,
+    input logic [PORT_NO-1:0][SRAM_NUM_W-1:0] rx_frame_num,
     input logic [PORT_NO-1:0][FRAME_LEN_W-1:0] frame_len,
     input logic [PORT_NO-1:0][MAC_W-1:0] src_mac,
     input logic [PORT_NO-1:0][MAC_W-1:0] dst_mac,
     // rx ouputs
-    output logic [PORT_NO-1:0][FRAME_NUM_W-1:0] alloc_frame_num,
+    output logic [PORT_NO-1:0][SRAM_NUM_W-1:0] alloc_frame_num,
     output logic [PORT_NO-1:0] alloc_ready, // this is when they first handshake, extract from arb
     output logic [PORT_NO-1:0] alloc_done,
     output logic [PORT_NO-1:0] alloc_er,
     // tx inputs
-    input logic [PORT_NO-1:0][FRAME_NUM_W-1:0] done_frame_num,
+    input logic [PORT_NO-1:0][SRAM_NUM_W-1:0] done_frame_num,
     input logic [PORT_NO-1:0] tx_done,
     input logic [PORT_NO-1:0] fifo_full,
     // rx ouputs
     output logic [PORT_NO-1:0] write_fifo,
-    output logic [PORT_NO-1:0][FRAME_NUM_W-1:0] write_frame_num,
+    output logic [PORT_NO-1:0][SRAM_NUM_W-1:0] write_frame_num,
     output logic [PORT_NO-1:0][FRAME_LEN_W-1:0] write_frame_len
 );
     // arbitration for the allocator
@@ -60,7 +60,7 @@ module core_top import switch_pkg::*;
 
     // allocator infra
     // in: invalidate on error from phy signals
-    logic [PORT_NO-1:0][FRAME_NUM_W:0] alloc_err_inval;
+    logic [PORT_NO-1:0][SRAM_NUM_W:0] alloc_err_inval;
     always_comb begin
         for (int port = 0; port < PORT_NO; port++) begin
             alloc_err_inval[port] = {
@@ -71,12 +71,12 @@ module core_top import switch_pkg::*;
     end
     // in: specify logics for router => alloc
     logic router_dealloc;
-    logic [FRAME_NUM-1:0] router_dealloc_k;
+    logic [SRAM_NUM-1:0] router_dealloc_k;
 
     // out: output logics
     logic i_alloc_done;
     logic i_alloc_err;
-    logic [FRAME_NUM_W-1:0] i_alloc_frame;
+    logic [SRAM_NUM_W-1:0] i_alloc_frame;
 
     // alloc itself
     allocator alloc_m(
@@ -96,7 +96,7 @@ module core_top import switch_pkg::*;
     // save alloc_grant_id, alloc_en, err, frame for two cycles
     logic prev_alloc_en, prev_alloc_err, prev_alloc_done;
     logic prev_prev_alloc_en, prev_prev_alloc_err, prev_prev_alloc_done;
-    logic [FRAME_NUM_W-1:0] prev_alloc_frame, prev_prev_alloc_frame;
+    logic [SRAM_NUM_W-1:0] prev_alloc_frame, prev_prev_alloc_frame;
     logic [PORT_NO_W-1:0] prev_alloc_grant_id, prev_prev_alloc_grant_id;
 
     always_ff @( posedge clk, negedge n_rst ) begin : blockName

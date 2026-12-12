@@ -11,29 +11,29 @@ module tx_top import switch_pkg::*;
     output logic tx_er,
     // fifo
     input logic write_fifo,
-    input logic [FRAME_NUM_W-1:0] write_frame_num,
+    input logic [SRAM_NUM_W-1:0] write_frame_num,
     input logic [FRAME_LEN_W-1:0] write_frame_len,
     output logic fifo_full,
     // memory
     output logic r_valid,
     input logic r_ready,
     input logic r_done,
-    output logic [FRAME_NUM_W-1:0] r_frame,
+    output logic [SRAM_NUM_W-1:0] r_frame,
     output logic [SRAM_ADDR_W-1:0] r_addr,
     input logic [31:0] r_data,
     // core
     output logic tx_done,
-    output logic [FRAME_NUM_W-1:0] tx_done_frame
+    output logic [SRAM_NUM_W-1:0] tx_done_frame
 );
 
     logic fifo_empty, fifo_pop;
-    logic [FRAME_NUM_W-1:0] fifo_frame;
+    logic [SRAM_NUM_W-1:0] fifo_frame;
     logic [FRAME_LEN_W-1:0] fifo_length;
 
     logic [7:0] tx_byte;
     logic tx_valid, tx_ready;
     logic frame_start, frame_data_done, tx_frame_complete;
-    logic [FRAME_NUM_W-1:0] frame_num;
+    logic [SRAM_NUM_W-1:0] frame_num;
 
     logic crc_init, crc_en, crc_done;
     logic [7:0] crc_data;

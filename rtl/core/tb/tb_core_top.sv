@@ -22,25 +22,25 @@ module tb_core_top ();
     // RX in
     logic [PORT_NO-1:0] alloc;
     logic [PORT_NO-1:0] frame_done, frame_er;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] rx_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] rx_frame_num;
     logic [PORT_NO-1:0][FRAME_LEN_W-1:0] frame_len;
     logic [PORT_NO-1:0][MAC_W-1:0] src_mac, dst_mac;
 
     // TX inputs
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] done_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] done_frame_num;
     logic [PORT_NO-1:0] tx_done, fifo_full;
 
     // Allocation (RX) out
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] alloc_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] alloc_frame_num;
     logic [PORT_NO-1:0] alloc_ready, alloc_done;
     logic [PORT_NO-1:0] alloc_er;
 
     // TX outputs
     logic [PORT_NO-1:0] write_fifo;
-    logic [PORT_NO-1:0][FRAME_NUM_W-1:0] write_frame_num;
+    logic [PORT_NO-1:0][SRAM_NUM_W-1:0] write_frame_num;
     logic [PORT_NO-1:0][FRAME_LEN_W-1:0] write_frame_len;
 
-    logic [FRAME_NUM_W-1:0] saved_frame;
+    logic [SRAM_NUM_W-1:0] saved_frame;
 
     // Connects ports to signals with matching names.
     // DUT
@@ -51,11 +51,10 @@ module tb_core_top ();
 
     // reset task
     task automatic reset_dut;
-        @(negedge clk);
         n_rst = 1'b0;
         repeat (2) @(negedge clk);
         n_rst = 1'b1;
-        @(posedge clk);
+        repeat (2) @(negedge clk);
     endtask
 
     // advance to approprate location for writing
@@ -116,7 +115,7 @@ module tb_core_top ();
     // allocate a frame from a certain port
     task automatic request_allocation_of_frame(
         input logic [PORT_NO_W-1:0] port,
-        output logic [FRAME_NUM_W-1:0] frame_num
+        output logic [SRAM_NUM_W-1:0] frame_num
     );
         advance_for_write();
         // raise alloc flag
@@ -150,7 +149,7 @@ module tb_core_top ();
 
     task automatic report_rx_done (
         input logic [PORT_NO_W-1:0] port,
-        input logic [FRAME_NUM_W-1:0] frame,
+        input logic [SRAM_NUM_W-1:0] frame,
         input logic [FRAME_LEN_W-1:0] len, 
         input logic [MAC_W-1:0] source_mac,
         input logic [MAC_W-1:0] destination_mac,
@@ -177,7 +176,7 @@ module tb_core_top ();
     // report that a tx has finished transmitting (1 cycle pulse)
     task automatic report_tx_done (
         input logic [PORT_NO_W-1:0] port,
-        input logic [FRAME_NUM_W-1:0] frame
+        input logic [SRAM_NUM_W-1:0] frame
     );
         advance_for_write();
         tx_done[port] = 1;
@@ -190,7 +189,7 @@ module tb_core_top ();
     // function to validate flooding
     function automatic void validate_flooding (
         input int source_port,
-        input logic [FRAME_NUM_W-1:0] frame,
+        input logic [SRAM_NUM_W-1:0] frame,
         input logic [FRAME_LEN_W-1:0] len
     );
         for (int i = 0; i < PORT_NO; i++) begin
@@ -206,8 +205,8 @@ module tb_core_top ();
         end
     endfunction
 
-    logic [FRAME_NUM_W-1:0] out_frame;
-    logic [FRAME_NUM_W-1:0] reuse_frame;
+    logic [SRAM_NUM_W-1:0] out_frame;
+    logic [SRAM_NUM_W-1:0] reuse_frame;
 
     initial begin
         testname = "Init everything to default values";
@@ -248,7 +247,7 @@ module tb_core_top ();
 
         // report a success for each frame
         for (int i = 0; i < PORT_NO; i++) begin
-            report_tx_done(i[FRAME_NUM_W-1:0], out_frame);
+            report_tx_done(i[SRAM_NUM_W-1:0], out_frame);
         end
         repeat(2) @(negedge clk);
         advance_for_write();

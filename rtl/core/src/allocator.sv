@@ -9,25 +9,25 @@ module allocator import switch_pkg::*;
     parameter PORT_NO_W = switch_pkg::PORT_NO_W,
     parameter FRAME_LEN = switch_pkg::FRAME_LEN,
     parameter FRAME_LEN_W = switch_pkg::FRAME_LEN_W,
-    parameter FRAME_NUM = switch_pkg::FRAME_NUM,
-    parameter FRAME_NUM_W = switch_pkg::FRAME_NUM_W
+    parameter SRAM_NUM = switch_pkg::SRAM_NUM,
+    parameter SRAM_NUM_W = switch_pkg::SRAM_NUM_W
 ) (
     // system
     input logic clk, n_rst,
     // allocation input (one per, controlled by arbitration)
     input logic en, // do allocation
     // deallocation of frames by error on rx input
-    input logic [PORT_NO-1:0][FRAME_NUM_W:0] inv,
+    input logic [PORT_NO-1:0][SRAM_NUM_W:0] inv,
     // deallocation of frames by them being done according to the router
     // input logic dealloc,
-    input logic [FRAME_NUM-1:0] dealloc_k,
+    input logic [SRAM_NUM-1:0] dealloc_k,
 
     // output of an allocation
     output logic alloc_done,
     output logic alloc_err,
-    output logic [FRAME_NUM_W-1:0] alloc_frame
+    output logic [SRAM_NUM_W-1:0] alloc_frame
 );
-    logic [FRAME_NUM-1:0] n_allocated, allocated;
+    logic [SRAM_NUM-1:0] n_allocated, allocated;
 
     // allocation saving
     always_ff @(posedge clk or negedge n_rst) begin
@@ -52,13 +52,13 @@ module allocator import switch_pkg::*;
         // inv[i] = {frame_num, done & er}
         for (int i = 0; i < PORT_NO; i++) begin
             if (inv[i][0]) begin
-                $display("[allocator]: Invalidating frame %0d because of a request from port %0d", inv[i][FRAME_NUM_W:1], i);
-                n_allocated[inv[i][FRAME_NUM_W:1]] = 1'b0;
+                $display("[allocator]: Invalidating frame %0d because of a request from port %0d", inv[i][SRAM_NUM_W:1], i);
+                n_allocated[inv[i][SRAM_NUM_W:1]] = 1'b0;
             end
         end
 
         // deallocate on the request of the router
-        for (int i = 0; i < FRAME_NUM; i++) begin
+        for (int i = 0; i < SRAM_NUM; i++) begin
             if (dealloc_k[i]) begin
                 n_allocated[i] = 1'b0;
             end
@@ -74,10 +74,10 @@ module allocator import switch_pkg::*;
                 alloc_err = 1;
             end else begin
                 // can do an allocation
-                for (int i = 0; i < FRAME_NUM; i++) begin
+                for (int i = 0; i < SRAM_NUM; i++) begin
                     if (!n_allocated[i]) begin
                         n_allocated[i] = 1;
-                        alloc_frame = i[FRAME_NUM_W-1:0];
+                        alloc_frame = i[SRAM_NUM_W-1:0];
                         break;
                     end
                 end

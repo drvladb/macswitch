@@ -2,7 +2,7 @@
 
 module tb_tx_transmission_controller ();
     import switch_pkg::*;
-    parameter int FRAME_W = FRAME_NUM_W;
+    parameter int FRAME_W = SRAM_NUM_W;
     parameter int LEN_W = FRAME_LEN_W;
     localparam time CLK_PERIOD = 10ns;
 

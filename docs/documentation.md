@@ -1,6 +1,7 @@
 # Ethernet Switch
 
 ## Overview
+
 This goal of this project is to build an ethernet ASIC.
 
 This project has the following items:
@@ -10,6 +11,7 @@ This project has the following items:
 4. Tools to generate MII streams and fake Ethernet frames
 
 ### Architecture
+
 This switch design uses a store and forward design, where each frame is stored and then forwarded, in the following order (approx):
 1. Frame comes in to the RX
 2. The RX requests a frame to store the data, dropping the frame if no frame is available.
@@ -22,6 +24,7 @@ This switch design uses a store and forward design, where each frame is stored a
 
 
 ### Functional Units
+
 The **Core Top** orchestrates the movement of frames from being read RX to being written in the TX.
 
 The **Arbiter** handles read and write requests from the simple dual port SRAM.
@@ -76,6 +79,7 @@ All modules operate from a common system clock, with the switch clock being an i
 [^top]: This is a top level specification (e.g. it has an impact at the top level and is testable at the top level).
 
 ### MII/RMII
+
 The Media-Independent Interface (MII) is a protocol agnostic signalling method commonly used to communicate ethernet packets over not ethernet (in this case regular PCB traces). MII consists of signals for both RX and TX:
 
 - The RX signals are `rx_clk`, `rxd[3:0]`, `rx_dv`, `rx_er`, `crs`, and `col`. 
@@ -91,6 +95,7 @@ For MII both `rx_clk` and `tx_clk` are 2.5/25 MHz (for 10 Mbps and 100 Mbps resp
 
 
 ### Common Elements
+
 Within this design, there's a few common design elements. Wherever relevant, their behaviour is further described.
 
 1. Arbitration
@@ -119,12 +124,12 @@ The replacement policy follows a semi-LRU policy in this order of priority:
 
 ## Arbiter and Memory Operation
 
-RX writes use `w_valid` and `w_ready`; TX reads use `r_valid`, `r_ready`, and `r_done`. All signals use the core clock.
+At the arbiter interface, RX writes use `rx_valid` and `rx_ready`. TX reads use `tx_valid`, `tx_ready`, and `tx_done`. These connect to `w_valid`/`w_ready` on `rx_top` and `r_valid`/`r_ready`/`r_done` on `tx_top`. All signals use the core clock.
 
 - RX/TX asserts valid when a request is available, without waiting for ready. While valid is high and ready is low, valid and the request's address, frame number, and write data must remain stable.
 - A request is accepted on a rising core-clock edge with valid and ready both high. After acceptance, the requester may release or replace its request fields.
-- The arbiter services one transaction at a time and asserts ready only when it can reserve service for the selected request.
-- `r_done` is a one-core-cycle completion pulses sent only to the requesting port, exactly once per accepted request. `r_data` is valid alongside `r_done`.
+- The arbiter independently selects one TX read per SRAM frame bank, allowing reads to different banks in parallel. RX writes target their allocated banks. Each bank is owned by at most one RX writer.
+- Each accepted read produces a completion for its requesting TX in the following core cycle. `tx_data` is valid alongside `tx_done` at the arbiter, these connect to `r_data` and `r_done` on `tx_top`.
 
 ## RX Operation
 
@@ -142,11 +147,11 @@ The `rx_phy_interface` relies on a rising edge detector to generate an enable si
 
 The TX is responsible for obtaining frames stored in the shared memory, packaging them for transmitting, and sending them to the PHY through MII/RMII.
 
-The TX contains several submodules: `tx_phy_interface`, `tx_controller`, `tx_read_controller`, `tx_fifo` and `crc`.
+The TX contains several submodules: `tx_phy_interface`, `tx_transmission_controller`, `tx_read_controller`, `tx_fifo` and `crc`.
 
-- `tx_phy_interface` receives bytes from the tx_controller and serializes them into MII/RMII output signals synchronized to the PHY transmission clock.
-- `tx_controller` manages Ethernet frame transmission, including generating the preamble (7 bytes of 0x55), SFD (0xD5), padding if necessary, and regenerated FCS. It also enforces the 96-bit interframe gap and reports transmission completion to the router.
-- `tx_read_controller` retrieves 32-bit frame data from shared memory through the arbiter, buffers the returned words, and converts them into an 8-bit byte stream for the tx_controller. It excludes the stored four-byte FCS.
+- `tx_phy_interface` receives bytes from the tx_transmission_controller and serializes them into MII/RMII output signals synchronized to the PHY transmission clock.
+- `tx_transmission_controller` manages Ethernet frame transmission, including generating the preamble (7 bytes of 0x55), SFD (0xD5), padding if necessary, and regenerated FCS. It also enforces the 96-bit interframe gap and reports transmission completion to the router.
+- `tx_read_controller` retrieves 32-bit frame data from shared memory through the arbiter, buffers the returned words, and converts them into an 8-bit byte stream for the tx_transmission_controller. It excludes the stored four-byte FCS.
 - `tx_fifo` stores frame descriptors containing the frame number and length received from the router, allowing frames to be queued while the transmitter is busy.
 - `crc` is identical to the crc module utilized in RX operation. 
 
@@ -158,98 +163,132 @@ Top level paramters for synthesis-time design parametrization
 
 | Parameter Name | Bounds | Description |
 | --------- | --------- | ----------- |
-| PORT_NO | `[3, 16]`, default `4` | The number of full-duplex ports to be spawned in the final design, normally dicates `[n]` |
-| PORT_NO_W | `$clog2(PORT_NO)` | Bus width of `PORT_NO` |
-| FRAME_NUM | `[4, 32]`, default `16` | Number of SRAM frames |
+| PORT_NO | `[3, 16]`, default `4` | Number of full-duplex ports. Size of the outer packed dimension on per-port interfaces |
+| PORT_NO_W | `$clog2(PORT_NO)` | Width in bits of a port index |
 | FRAME_LEN | `[1518, 9000]`, default `1518` | Maximum size of a single frame in bytes |
-| FRAME_NUM_W | `$clog2(FRAME_NUM)` | Bus width of `FRAME_NUM` |
-| FRAME_LEN_W | `$clog2(FRAME_LEN + 1)` | Bus width of `FRAME_LEN` |
-| MIN_LEN | `64` | Minimum size of a singe frame in bytes |
+| FRAME_LEN_W | `$clog2(FRAME_LEN + 1)` | Width in bits of a frame length in bytes |
+| MAC_W | `48` | MAC address width in bits |
+| FRAME_MIN_LEN | `64` | Minimum size of a singe frame in bytes |
+| FIFO_DEPTH | default `4` | Number of descriptors in each TX FIFO |
 | TABLE_SIZE | default `4` | Number of entries in address table |
-| MAC_MAX_CNT | default `100` | Max value for address table age out counter |
-| MAC_ROLLOVER | default `100` | Rollover value for counter tick to decrement counter value |
-| MAC_ROLLOVER_W |`$clog2(MAC_ROLLOVER + 1)` | Bus width of MAC_ROLLOVER |
+| MAC_MAX_CNT | default `1000` | Max value for address table age out counter |
+| MAC_ROLLOVER | default `1000` | Rollover value for counter tick to decrement counter value |
+| MAC_ROLLOVER_W | `$clog2(MAC_ROLLOVER + 1)` | Width in bits of the MAC age-out tick counter |
+| SRAM_NUM | `[4, 32]`, default `4` | Number of SRAM frames |
+| SRAM_NUM_W | `$clog2(SRAM_NUM)` | Width in bits of a frame index |
+| SRAM_DEPTH | `(FRAME_LEN / 4) + 1` | Size of SRAM to hold `FRAME_LEN` |
+| SRAM_ADDR_W | `$clog2(SRAM_DEPTH)` | Width in bits of a word address within a frame |
 | CRC_POLY | `0xEDB88320` | Bit reflected of IEEE 802.3 CRC polynomial `0x04C11DB7` |
 | CRC_RESIDUAL | `0x2144DF1C` | Expected CRC output including FCS |
-| SRAM_DEPTH | `(FRAME_LEN / 4) + 1` | Size of SRAM to hold `FRAME_LEN` |
-| SRAM_ADDR_W | `$clog2(SRAM_DEPTH)` | Bus width of `SRAM_DEPTH` |
 
-### Module Defintions
+### Module Definitions
 
-#### Switch Top Level
+#### Switch Top Level (`switch_top`)
 
-> [!NOTE] 
->  `[n] a [b:0]` signifies a signal `a`, which is an unpacked array size `n` with a width of `b+1` (`[b:0]`), for an effective size of `a * b`.
+> [!NOTE]
+> Packed dimensions appear before the signal name. For example, \[N-1:0\]\[B-1:0\] a has N elements of B bits, totaling N * B bits.
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core Clock |
 | n_rst | Input | Async active low reset |
-| \[PORT_NO\] rx_clk | Input | \[RX\] A clock input from every port MII for RX |
-| \[PORT_NO\] rxd \[3:0\] | Input | \[RX\] Recieved frame data, packet msb = lsb (rcv order) |
-| \[PORT_NO\] rx_er | Input | \[RX\] Recieving packet invalidation requests |
-| \[PORT_NO\] rx_dv | Input | \[RX\] Recieving packet data valid |
-| \[PORT_NO\] tx_clk | Input | \[TX\] A clock input per port MII for TX (eg when the PHY expects data) |
-| \[PORT_NO\] txd \[3:0\] | Output | \[TX\] Data to send as part of the packet |
-| \[PORT_NO\] tx_er | Output | \[TX\] PHY purposeful invalidation signal |
-| \[PORT_NO\] tx_en | Output | \[TX\] Start TX transaction |
-| \[FRAME_NUM\] sram_r_data\[31:0\] | Input | \[SRAM\] Read data from each frame of SRAM to the arbiter |
-| \[FRAME_NUM\] sram_w_enable | Output | \[SRAM\] Write enable for each frame of SRAM |
-| \[FRAME_NUM\] sram_r_enable | Output | \[SRAM\] Read enable for each frame of SRAM |
-| \[FRAME_NUM\] sram_w_addr\[SRAM_ADDR_W-1:0\] | Output | \[SRAM\] Word offset within each frame of SRAM for writes |
-| \[FRAME_NUM\] sram_r_addr\[SRAM_ADDR_W-1:0\] | Output | \[SRAM\] Word offset within each frame of SRAM for reads |
-| \[FRAME_NUM\] sram_w_data\[31:0\] | Output | \[SRAM\] Write data from the arbiter to each frame of SRAM |
+| \[PORT_NO-1:0\] rx_clk | Input | \[RX\] A clock input from every port MII for RX |
+| \[PORT_NO-1:0\]\[3:0\] rxd | Input | \[RX\] Recieved frame data, packet msb = lsb (rcv order) |
+| \[PORT_NO-1:0\] rx_er | Input | \[RX\] Recieving packet invalidation requests |
+| \[PORT_NO-1:0\] rx_dv | Input | \[RX\] Recieving packet data valid |
+| \[PORT_NO-1:0\] tx_clk | Input | \[TX\] A clock input per port MII for TX (eg when the PHY expects data) |
+| \[PORT_NO-1:0\]\[3:0\] txd | Output | \[TX\] Data to send as part of the packet |
+| \[PORT_NO-1:0\] tx_er | Output | \[TX\] PHY purposeful invalidation signal |
+| \[PORT_NO-1:0\] tx_en | Output | \[TX\] Start TX transaction |
+| \[SRAM_NUM-1:0\]\[31:0\] sram_r_data | Input | \[SRAM\] Read data from each frame of SRAM to the arbiter |
+| \[SRAM_NUM-1:0\] sram_w_enable | Output | \[SRAM\] Write enable for each frame of SRAM |
+| \[SRAM_NUM-1:0\] sram_r_enable | Output | \[SRAM\] Read enable for each frame of SRAM |
+| \[SRAM_NUM-1:0\]\[SRAM_ADDR_W-1:0\] sram_w_addr | Output | \[SRAM\] Word offset within each frame of SRAM for writes |
+| \[SRAM_NUM-1:0\]\[SRAM_ADDR_W-1:0\] sram_r_addr | Output | \[SRAM\] Word offset within each frame of SRAM for reads |
+| \[SRAM_NUM-1:0\]\[31:0\] sram_w_data | Output | \[SRAM\] Write data from the arbiter to each frame of SRAM |
 
-#### Router Top Level (`core_top`)
-
-| Port Name | Direction | Description |
-| --------- | --------- | ----------- |
-| clk | Input | Core clock |
-| n_rst | Input | Async active low reset |
-| RX Controls | | |
-| \[PORT_NO\] alloc_ready | Output | Allocator can accept the allocate request |
-| \[PORT_NO\] alloc_done | Output | Allocation complete, does not guarantee success |
-| \[PORT_NO\] alloc_er | Output | Allocation failed, valid when alloc_done is high |
-| \[PORT_NO\] alloc_frame_num\[FRAME_NUM_W-1:0\] | Output | Allocated frame number |
-| \[PORT_NO\] frame_done | Input | Frame validation complete, does not guarantee success |
-| \[PORT_NO\] frame_er | Input | Frame validation failed, valid when frame_done is high |
-| \[PORT_NO\] frame_num\[FRAME_NUM_W-1:0\] | Input | Allocated frame index, when frame is done |
-| \[PORT_NO\] frame_len\[FRAME_LEN_W-1:0\] | Input | Frame length excluding preamble and SFD, when frame is done |
-| \[PORT_NO\] src_mac\[47:0\] | Input | Metadata for MAC learning |
-| \[PORT_NO\] dst_mac\[47:0\] | Input | Metadata for MAC LUT and router |
-| TX Controls | | |
-| \[PORT_NO\] frame_num\[FRAME_NUM_W-1:0\] | Input | Allocated frame index, when frame is done |
-| \[PORT_NO\] tx_done | Input | Frame tx complete (everything handed off to phy) |
-| \[PORT_NO\] fifo_full | Input | The TX's send fifo is full, and it can not take any more reqs, this should not happen |
-| \[PORT_NO\] write_fifo | Ouput | Write to TX's fifo |
-| \[PORT_NO\] write_frame_len\[FRAME_LEN_W-1:0\] | Output | Frame length in memory, excluding preamble and SFD |
-| \[PORT_NO\] frame_num\[FRAME_NUM_W-1:0\] | Input | Frame index to read frame from |
-
-#### Arbiter
+#### Core Top Level (`core_top`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
-| \[FRAME_NUM_W\] read | Output | SRAM read request |
-| \[FRAME_NUM_W\] write | Output | SRAM write request |
-| \[FRAME_NUM_W\] data_i\[31:0\] | Output | SRAM write to data |
-| \[FRAME_NUM_W\] data_o\[31:0\] | Input | SRAM read from data |
-| RX Writes| | |
-| \[PORT_NO\] w_addr\[SRAM_ADDR_W-1:0\] | Input | Word offset within a frame for write transaction |
-| \[PORT_NO\] w_data\[31:0\] | Input | 32 bit data assembled from 4 rx_bytes |
-| \[PORT_NO\] w_frame\[FRAME_NUM_W-1:0\] | Input | Frame number to write to |
-| \[PORT_NO\] w_valid | Input | Write request valid; held until accepted with w_ready |
-| \[PORT_NO\] w_ready | Output | Arbiter can accept this port's write request |
-| TX Reads | | |
-| \[PORT_NO\] r_addr\[SRAM_ADDR_W-1:0\] | Input | Word offset within a frame for read |
-| \[PORT_NO\] r_frame\[FRAME_NUM_W-1:0\] | Input | Frame number to read from |
-| \[PORT_NO\] r_valid | Input | Read request valid; held until accepted with r_ready |
-| \[PORT_NO\] r_ready | Output | Arbiter can accept this port's read request |
-| \[PORT_NO\] r_done | Output | One-core-cycle pulse indicating read completion and valid r_data |
-| \[PORT_NO\] r_data\[31:0\] | Output | Returned memory word, valid with r_done |
+| \[PORT_NO-1:0\] alloc | Input | Allocation request from RX controllers |
+| \[PORT_NO-1:0\] alloc_ready | Output | Allocator can accept the allocate request |
+| \[PORT_NO-1:0\] alloc_done | Output | Allocation complete, does not guarantee success |
+| \[PORT_NO-1:0\] alloc_er | Output | Allocation failed, valid when alloc_done is high |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W-1:0\] alloc_frame_num | Output | Allocated frame number |
+| \[PORT_NO-1:0\] frame_done | Input | Frame validation complete, does not guarantee success |
+| \[PORT_NO-1:0\] frame_er | Input | Frame validation failed, valid when frame_done is high |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W-1:0\] rx_frame_num | Input | Allocated frame index, when frame is done |
+| \[PORT_NO-1:0\]\[FRAME_LEN_W-1:0\] frame_len | Input | Frame length excluding preamble and SFD, when frame is done |
+| \[PORT_NO-1:0\]\[MAC_W-1:0\] src_mac | Input | Metadata for MAC learning |
+| \[PORT_NO-1:0\]\[MAC_W-1:0\] dst_mac | Input | Metadata for MAC LUT and router |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W-1:0\] done_frame_num | Input | Allocated frame index, when frame is done |
+| \[PORT_NO-1:0\] tx_done | Input | Frame tx complete (everything handed off to phy) |
+| \[PORT_NO-1:0\] fifo_full | Input | The TX's send fifo is full, and it can not take any more reqs, this should not happen |
+| \[PORT_NO-1:0\] write_fifo | Output | Write to TX's fifo |
+| \[PORT_NO-1:0\]\[FRAME_LEN_W-1:0\] write_frame_len | Output | Frame length in memory, excluding preamble and SFD |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W-1:0\] write_frame_num | Output | Frame index to read frame from |
 
-#### Memory
+#### Allocator (`allocator`)
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| en | Input | Allocate one free frame |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W:0\] inv | Input | Per-RX invalidation: bits \[SRAM_NUM_W:1\] hold the frame index. Bit \[0\] requests invalidation |
+| \[SRAM_NUM-1:0\] dealloc_k | Input | Per-frame deallocation requests from the router |
+| alloc_done | Output | Allocation request processed. Success is indicated by low alloc_err |
+| alloc_err | Output | Allocation failed because no free frame is available |
+| \[SRAM_NUM_W-1:0\] alloc_frame | Output | Allocated frame index, valid when alloc_done is high and alloc_err is low |
+
+#### Router (`router`)
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| cache_done | Input | MAC table completion input. Currently unused by the router logic |
+| cache_hit | Input | Destination MAC was found in the address table |
+| \[PORT_NO_W-1:0\] dest_port | Input | Destination port selected by the address table on a hit |
+| \[PORT_NO_W:0\] grant | Input | Selected RX: bits \[PORT_NO_W:1\] hold the source port index. Bit \[0\] indicates a valid grant |
+| \[SRAM_NUM_W-1:0\] rx_frame_num | Input | Frame index from the selected RX |
+| \[FRAME_LEN_W-1:0\] frame_len | Input | Stored length of the selected frame in bytes |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W-1:0\] done_frame_num | Input | Completed frame index for each TX, valid with tx_done |
+| \[PORT_NO-1:0\] tx_done | Input | Per-TX frame completion indication |
+| \[PORT_NO-1:0\] fifo_full | Input | Per-TX descriptor FIFO full indication |
+| \[PORT_NO-1:0\] write_fifo | Output | Per-TX descriptor enqueue request |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W-1:0\] write_frame_num | Output | Frame index to enqueue for each TX |
+| \[PORT_NO-1:0\]\[FRAME_LEN_W-1:0\] write_frame_len | Output | Stored frame length to enqueue for each TX |
+| \[SRAM_NUM-1:0\] dealloc_k | Output | Per-frame deallocation request when no TX needs the frame |
+
+#### Arbiter (`arbiter`)
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| \[SRAM_NUM-1:0\] r_enable | Output | SRAM read request |
+| \[SRAM_NUM-1:0\] w_enable | Output | SRAM write request |
+| \[SRAM_NUM-1:0\]\[31:0\] w_data | Output | SRAM write to data |
+| \[SRAM_NUM-1:0\]\[31:0\] r_data | Input | SRAM read from data |
+| \[SRAM_NUM-1:0\]\[SRAM_ADDR_W-1:0\] w_addr | Output | Write word address within each SRAM frame bank |
+| \[SRAM_NUM-1:0\]\[SRAM_ADDR_W-1:0\] r_addr | Output | Read word address within each SRAM frame bank |
+| \[PORT_NO-1:0\]\[SRAM_ADDR_W-1:0\] rx_addr | Input | Word offset within a frame for write transaction |
+| \[PORT_NO-1:0\]\[31:0\] rx_data | Input | 32 bit data assembled from 4 rx_bytes |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W-1:0\] rx_frame | Input | Frame number to write to |
+| \[PORT_NO-1:0\] rx_valid | Input | Write request valid. Held until accepted with rx_ready |
+| \[PORT_NO-1:0\] rx_ready | Output | Arbiter can accept this port's write request |
+| \[PORT_NO-1:0\]\[SRAM_ADDR_W-1:0\] tx_addr | Input | Word offset within a frame for read |
+| \[PORT_NO-1:0\]\[SRAM_NUM_W-1:0\] tx_frame | Input | Frame number to read from |
+| \[PORT_NO-1:0\] tx_valid | Input | Read request valid. Held until accepted with tx_ready |
+| \[PORT_NO-1:0\] tx_ready | Output | Arbiter can accept this port's read request |
+| \[PORT_NO-1:0\] tx_done | Output | One-core-cycle pulse indicating read completion and valid tx_data |
+| \[PORT_NO-1:0\]\[31:0\] tx_data | Output | Returned memory word, valid with tx_done |
+
+#### Memory (`sram`)
 
 Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes.
 
@@ -261,157 +300,223 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 | n_rst | Input | Async active low reset |
 | w_enable | Input | Active high write enable signal |
 | r_enable | Input | Active high read enable signal |
-| w_addr \[SRAM_ADDR_W-1:0\] | Input | Write address |
-| r_addr \[SRAM_ADDR_W-1:0\] | Input | Read address |
-| w_data\[31:0\] | Input | Write data |
-| r_data\[31:0\] | Output | Read data |
+| \[SRAM_ADDR_W-1:0\] w_addr | Input | Write address |
+| \[SRAM_ADDR_W-1:0\] r_addr | Input | Read address |
+| \[31:0\] w_data | Input | Write data |
+| \[31:0\] r_data | Output | Read data |
 
-#### MAC Address Table
-
-| Parameter Name | Bounds | Description |
-| ------------- | ------ | ----------- |
-| SIZE | `[4, 32]`, default `16` | Number of entries in the MAC table |
+#### MAC Address Table (`address_table`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low rest |
 | req_valid | Input | Valid MAC table request for learning and searching from RX |
-| src_port\[PORT_NO_W-1:0\] | Input | Source port number to be learned/updated |
-| src_mac\[47:0\] | Input | Source MAC address to be learned/updated |
-| dst_mac\[47:0\] | Input | Destination MAC address to be searched in MAC table for port number |
+| \[PORT_NO_W-1:0\] src_port | Input | Source port number to be learned/updated |
+| \[47:0\] src_mac | Input | Source MAC address to be learned/updated |
+| \[47:0\] dst_mac | Input | Destination MAC address to be searched in MAC table for port number |
 | req_done | Output | MAC table request done |
 | dst_hit | Output | Successful MAC table hit for `dst_mac` |
-| dst_port\[PORT_NO_W-1:0\] | Output | Destination port number |
+| \[PORT_NO_W-1:0\] dst_port | Output | Destination port number |
 
-#### RX Top Level
+#### RX Top Level (`rx_top`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
-| rx_clk | Input | MII clock, synchronous to clk|
-| rxd\[3:0\] | Input | 4 bit nibble from PHY |
+| rx_clk | Input | MII clock, synchronous to clk |
+| \[3:0\] rxd | Input | 4 bit nibble from PHY |
 | rx_er | Input | Error signal from PHY |
 | rx_dv | Input | Active high signal indicating rxd data valid |
 | w_ready | Input | Arbiter can accept the write request |
-| w_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to write to |
-| w_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within a frame for write transaction |
-| w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
-| w_valid | Output | Write request valid; held until accepted with w_ready |
+| \[SRAM_NUM_W-1:0\] w_frame | Output | Frame number to write to |
+| \[SRAM_ADDR_W-1:0\] w_addr | Output | Word offset within a frame for write transaction |
+| \[31:0\] w_data | Output | 32 bit data assembled from 4 rx_bytes |
+| w_valid | Output | Write request valid. Held until accepted with w_ready |
 | alloc_ready | Input | Allocator can accept the allocate request |
 | alloc_done | Input | Allocation complete, does not guarantee success |
 | alloc_er | Input | Allocation failed, valid when alloc_done is high |
-| alloc_frame_num\[FRAME_NUM_W-1:0\] | Input | Allocated frame number |
-| alloc_valid | Output | Allocate request valid; held until accepted with alloc_ready |
+| \[SRAM_NUM_W-1:0\] alloc_frame_num | Input | Allocated frame number |
+| alloc_valid | Output | Allocate request valid. Held until accepted with alloc_ready |
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
-| frame_num\[FRAME_NUM_W-1:0\] | Output | Allocated frame index |
-| frame_len\[FRAME_LEN_W-1:0\] | Output | Frame length excluding preamble and SFD |
-| src_mac\[47:0\] | Output | Metadata for MAC learning |
-| dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
+| \[SRAM_NUM_W-1:0\] frame_num | Output | Allocated frame index |
+| \[FRAME_LEN_W-1:0\] frame_len | Output | Frame length excluding preamble and SFD |
+| \[47:0\] src_mac | Output | Metadata for MAC learning |
+| \[47:0\] dst_mac | Output | Metadata for MAC LUT and router |
 
-#### RX PHY Interface
+#### RX PHY Interface (`rx_phy_interface`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock used by the interface and rising-edge detector |
 | n_rst | Input | Async active low reset |
-| rx_clk | Input | MII clock, synchronous to clk|
-| rxd\[3:0\] | Input | 4 bit nibble from PHY |
+| rx_clk | Input | MII clock, synchronous to clk |
+| \[3:0\] rxd | Input | 4 bit nibble from PHY |
 | rx_er | Input | Error signal from PHY |
 | rx_dv | Input | Active high signal indicating rxd data valid |
-| rx_byte\[7:0\] | Output | Assmebled byte from rxd starting after preamble and SFD |
+| \[7:0\] rx_byte | Output | Assmebled byte from rxd starting after preamble and SFD |
 | byte_valid | Output | Indicates new valid byte in rx_byte |
 | frame_start | Output | Indicates SFD detected for new frame |
 | frame_end | Output | Indicates end of frame when rx_dv goes low |
 | phy_er | Output | Latched rx_er to indicate PHY errors |
 
-#### RX MAC Controller
+#### RX MAC Controller (`rx_controller`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
-| rx_byte\[7:0\] | Input | Assembled byte from rxd starting after preabmle and SFD |
+| \[7:0\] rx_byte | Input | Assembled byte from rxd starting after preabmle and SFD |
 | byte_valid | Input | Indicates new valid byte in rx_byte |
 | frame_start | Input | Indicates SFD detected for new frame |
 | frame_end | Input | Indicates end of frame when rx_dv goes low |
 | phy_er | Input | Latched rx_er to indicate PHY errors |
 | w_ready | Input | Arbiter can accept the write request |
-| w_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to write to |
-| w_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within a frame for write transaction |
-| w_data\[31:0\] | Output | 32 bit data assembled from 4 rx_bytes |
-| w_valid | Output | Write request valid; held until accepted with w_ready |
+| \[SRAM_NUM_W-1:0\] w_frame | Output | Frame number to write to |
+| \[SRAM_ADDR_W-1:0\] w_addr | Output | Word offset within a frame for write transaction |
+| \[31:0\] w_data | Output | 32 bit data assembled from 4 rx_bytes |
+| w_valid | Output | Write request valid. Held until accepted with w_ready |
 | alloc_ready | Input | Allocator can accept the allocate request |
 | alloc_done | Input | Allocation complete, does not guarantee success |
 | alloc_er | Input | Allocation failed, valid when alloc_done is high |
-| alloc_frame_num\[FRAME_NUM_W-1:0\] | Input | Allocated frame number |
-| alloc_valid | Output | Allocate request valid; held until accepted with alloc_ready |
+| \[SRAM_NUM_W-1:0\] alloc_frame_num | Input | Allocated frame number |
+| alloc_valid | Output | Allocate request valid. Held until accepted with alloc_ready |
 | frame_done | Output | Frame validation complete, does not guarantee success |
 | frame_er | Output | Frame validation failed, valid when frame_done is high |
-| frame_num\[FRAME_NUM_W-1:0\] | Output | Allocated frame index |
-| frame_len\[FRAME_LEN_W-1:0\] | Output | Frame length excluding preamble and SFD |
-| src_mac\[47:0\] | Output | Metadata for MAC learning |
-| dst_mac\[47:0\] | Output | Metadata for MAC LUT and router |
-| crc_i\[31:0\] | Input | Current CRC output |
+| \[SRAM_NUM_W-1:0\] frame_num | Output | Allocated frame index |
+| \[FRAME_LEN_W-1:0\] frame_len | Output | Frame length excluding preamble and SFD |
+| \[47:0\] src_mac | Output | Metadata for MAC learning |
+| \[47:0\] dst_mac | Output | Metadata for MAC LUT and router |
+| \[31:0\] crc_i | Input | Current CRC output |
+| crc_done | Input | Current CRC calculation completed |
 | crc_init | Output | Initialize CRC for new frame |
 | crc_en | Output | Enable CRC calculation |
 
-#### TX Top Level
-
-> [!Note]
-> TODO: complete rest of module ports
+#### TX Top Level (`tx_top`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| tx_clk | Input | MII transmit clock from PHY, treated as synchronous to clk |
+| \[3:0\] txd | Output | 4-bit transmit nibble to PHY |
+| tx_en | Output | Transmit enable to PHY |
+| tx_er | Output | PHY transmit error output. Tied low in the current implementation |
+| write_fifo | Input | Enqueue a frame descriptor from the router when the FIFO is not full |
+| \[SRAM_NUM_W-1:0\] write_frame_num | Input | Frame index to enqueue |
+| \[FRAME_LEN_W-1:0\] write_frame_len | Input | Stored frame length in bytes, including FCS and excluding preamble and SFD |
+| fifo_full | Output | Descriptor FIFO is full |
+| r_valid | Output | Read request valid. Held until accepted with r_ready |
 | r_ready | Input | Arbiter can accept the read request |
 | r_done | Input | One-core-cycle pulse indicating read completion and valid r_data |
-| r_data\[31:0\] | Input | Returned memory word, captured when r_done is high |
-| r_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to read from |
-| r_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within the frame |
-| r_valid | Output | Read request valid; held until accepted with r_ready |
+| \[SRAM_NUM_W-1:0\] r_frame | Output | Frame number to read from |
+| \[SRAM_ADDR_W-1:0\] r_addr | Output | Word offset within the frame |
+| \[31:0\] r_data | Input | Returned memory word, captured when r_done is high |
+| tx_done | Output | Frame transmission finished or aborted. Releases the frame for this TX |
+| \[SRAM_NUM_W-1:0\] tx_done_frame | Output | Frame index associated with tx_done |
 
-#### TX PHY Interface
+#### TX PHY Interface (`tx_phy_interface`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock used by the interface and rising-edge detector |
 | n_rst | Input | Async active low reset |
-| tx_clk | Input | MII clock, synchronous to clk|
-| phy_byte\[7:0\] | Input | Byte obtained from PHY to be transmitted |
+| tx_clk | Input | MII clock, synchronous to clk |
+| \[7:0\] phy_byte | Input | Byte obtained from PHY to be transmitted |
 | phy_valid | Input | Input from transmission controller indicating transmission pulse |
 | phy_last | Input | Indicates the last byte is transmitting from transmission controller |
 | phy_ready | Output | Signal that PHY can take and transmit another byte |
 | phy_frame_done | Output | Signal to indicate the frame is complete |
 | tx_underrun | Output | Signal to indicate the PHY ran out of bytes |
-| txd\[3:0\] | Output | 4 bit nibble to PHY |
+| \[3:0\] txd | Output | 4 bit nibble to PHY |
 | tx_er | Output | Unused signal: error testing |
 | tx_en | Output | Signal indicates PHY is transmitting |
 
-#### TX Read Controller
+#### TX Read Controller (`tx_read_controller`)
+
+| Parameter Name | Default | Description |
+| --------- | --------- | ----------- |
+| FRAME_W | `SRAM_NUM_W` | Frame index width |
+| LEN_W | `FRAME_LEN_W` | Stored frame length width |
+| ADDR_W | `SRAM_ADDR_W` | Word address width within a frame |
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
 | clk | Input | Core clock |
 | n_rst | Input | Async active low reset |
 | fifo_empty | Input | Communication that FIFO storage is empty |
-| fifo_frame\[FRAME_NUM_W-1:0\] | Input | FIFO frame contents |
-| fifo_length\[FRAME_LEN_W-1:0\] | Input | FIFO frame length descriptor |
+| \[FRAME_W-1:0\] fifo_frame | Input | FIFO frame contents |
+| \[LEN_W-1:0\] fifo_length | Input | FIFO frame length descriptor |
 | fifo_pop | Output | Signal to move FIFO pointer |
 | r_ready | Input | Arbiter can accept the read request |
 | r_done | Input | One-core-cycle pulse indicating read completion and valid r_data |
-| r_data\[31:0\] | Input | Returned memory word, captured when r_done is high |
-| r_frame\[FRAME_NUM_W-1:0\] | Output | Frame number to read from |
-| r_addr\[SRAM_ADDR_W-1:0\] | Output | Word offset within the frame |
-| r_valid | Output | Read request valid; held until accepted with r_ready |
-| tx_byte\[7:0\] | Output | Byte to be processed by transmission controller |
+| \[31:0\] r_data | Input | Returned memory word, captured when r_done is high |
+| \[FRAME_W-1:0\] r_frame | Output | Frame number to read from |
+| \[ADDR_W-1:0\] r_addr | Output | Word offset within the frame |
+| r_valid | Output | Read request valid. Held until accepted with r_ready |
+| \[7:0\] tx_byte | Output | Byte to be processed by transmission controller |
 | tx_valid | Output | Indicates the TX is retrieving words |
 | tx_ready | Input | Indicates that TX is ready to receive words from memory |
+| frame_start | Output | Pulse indicating a new frame descriptor has been loaded |
+| frame_data_done | Output | Pulse after the last stored data byte, excluding FCS, is accepted |
+| \[FRAME_W-1:0\] frame_num | Output | Current frame index sent to the transmission controller |
+| tx_frame_complete | Input | Transmission controller has completed the frame and interframe gap |
 
-#### TX FIFO
+#### TX Transmission Controller (`tx_transmission_controller`)
 
-#### CRC
+| Parameter Name | Default | Description |
+| --------- | --------- | ----------- |
+| FRAME_W | `SRAM_NUM_W` | Frame index width |
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| frame_start | Input | Read controller has loaded a new frame descriptor |
+| \[FRAME_W-1:0\] frame_num | Input | Frame index associated with frame_start |
+| \[7:0\] tx_byte | Input | Frame data byte from the read controller, excluding the stored FCS |
+| tx_valid | Input | Read controller presents a valid tx_byte |
+| tx_ready | Output | Controller can accept tx_byte |
+| frame_data_done | Input | Read controller has handed off the final frame data byte |
+| tx_frame_complete | Output | Frame processing and interframe gap are complete. Read controller may advance |
+| crc_init | Output | Initialize CRC for the new frame |
+| crc_en | Output | Enable CRC calculation for an accepted data byte |
+| \[7:0\] crc_data_i | Output | Data byte supplied to the CRC module |
+| crc_done | Input | CRC calculation for the current byte is complete |
+| \[31:0\] crc_out | Input | Calculated CRC used to generate the transmitted FCS |
+| \[7:0\] phy_byte | Output | Byte supplied to the PHY interface, including preamble, SFD, data, and FCS |
+| phy_valid | Output | phy_byte is valid |
+| phy_last | Output | phy_byte is the final FCS byte |
+| phy_ready | Input | PHY interface can accept phy_byte |
+| phy_frame_done | Input | PHY interface has finished transmitting the frame |
+| tx_underrun | Input | PHY interface aborted the frame because no next byte was available |
+| tx_done | Output | Frame transmission finished or aborted. Releases the frame for this TX |
+| \[FRAME_W-1:0\] tx_done_frame | Output | Frame index associated with tx_done |
+
+#### TX FIFO (`tx_fifo`)
+
+| Parameter Name | Default | Description |
+| --------- | --------- | ----------- |
+| DEPTH | `FIFO_DEPTH` | Number of queued frame descriptors |
+| FRAME_W | `SRAM_NUM_W` | Frame index width |
+| LEN_W | `FRAME_LEN_W` | Stored frame length width |
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| push | Input | Enqueue frame_in and length_in when not full |
+| pop | Input | Remove the oldest descriptor when not empty |
+| \[FRAME_W-1:0\] frame_in | Input | Frame index to enqueue |
+| \[LEN_W-1:0\] length_in | Input | Stored frame length in bytes to enqueue |
+| \[FRAME_W-1:0\] frame_out | Output | Oldest queued frame index, valid when not empty |
+| \[LEN_W-1:0\] length_out | Output | Oldest queued frame length, valid when not empty |
+| full | Output | FIFO cannot accept another descriptor |
+| empty | Output | FIFO contains no descriptors |
+
+#### CRC (`crc`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
@@ -419,11 +524,11 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 | n_rst | Input | Async active low reset |
 | init | Input | Initialize CRC for new frame |
 | en | Input | Enable CRC for calculation |
-| data_i\[7:0\] | Input | Input byte of data |
+| \[7:0\] data_i | Input | Input byte of data |
 | done | Output | Active high pulse indicating CRC calculation complete |
-| crc_o\[31:0\] | Output | Current CRC output |
+| \[31:0\] crc_o | Output | Current CRC output |
 
-#### Rising Edge Detector
+#### Rising Edge Detector (`rising_edge_det`)
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
@@ -432,11 +537,27 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 | in | Input | Serial input |
 | det | Output | Registered active high signal for rising edge detected |
 
-#### Flex Counter
+#### Generic Arbitration (`generic_arbitration`)
 
-| Parmeter Name | Bounds | Description |
+| Parameter Name | Default | Description |
+| --------- | --------- | ----------- |
+| N | `4` | Number of requesters |
+| DO_NOT_RESERVE | `1'b0` | When 1, a served requester must lower its request before it can be granted again |
+
+| Port Name | Direction | Description |
+| --------- | --------- | ----------- |
+| clk | Input | Core clock |
+| n_rst | Input | Async active low reset |
+| \[N-1:0\] requests | Input | One request bit per requester |
+| grant_valid | Output | An eligible request has been selected |
+| \[N-1:0\] grant | Output | One-hot selected requester. Meaningful only when grant_valid is high |
+| \[SN-1:0\] grant_id | Output | Index of the selected requester. Meaningful only when grant_valid is high |
+
+#### Flex Counter (`flex_counter`)
+
+| Parameter Name | Bounds | Description |
 | ------------- | ------ | ----------- |
-| Size | Any, default `8` | Width of the counter register |
+| SIZE | Any, default `8` | Width of the counter register |
 
 | Port Name | Direction | Description |
 | --------- | --------- | ----------- |
@@ -444,8 +565,8 @@ Simple dual port SRAM model (equivalent to FFRAM). A word is 32 bits, or 4 bytes
 | n_rst | Input | Async active low reset |
 | clear | Input | Sync active high clear signal, highest priority |
 | count_enable | Input | Sync active high enable counting signal |
-| rollover_val\[SIZE-1:0\] | Input | Value to rollover counter back to 1 |
-| count_out\[SIZE-1:0\] | Output | Counter value |
+| \[SIZE-1:0\] rollover_val | Input | Value to rollover counter back to 1 |
+| \[SIZE-1:0\] count_out | Output | Counter value |
 | rollover_flag | Output | Active high pulse for rollover |
 
 ### References
